@@ -1,0 +1,24 @@
+{% extends "base.twig" %}
+
+{% block title %}Página Não Encontrada - Carris{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center align-items-center" style="min-height: 60vh;">
+    <div class="col-xl-6 text-center">
+        <div class="error-inner">
+            <h1 class="display-1 fw-bold text-primary">404</h1>
+            <h4 class="mb-3">
+                <i class="fa fa-exclamation-triangle text-warning"></i> 
+                Página não encontrada!
+            </h4>
+            <p class="mb-4 text-muted">
+                A página que você está procurando não existe ou foi movida.
+            </p>
+            <a href="/" class="btn btn-primary">
+                <i class="fa fa-home me-2"></i> Voltar para o Início
+            </a>
+        </div>
+    </div>
+</div>
+{% endblock %}
+

@@ -1,0 +1,74 @@
+{% extends "jogos/layout.twig" %}
+
+{% block title %}Tetris{% endblock %}
+
+{% block wrap_class %} jogos-wrap--tetris{% endblock %}
+{% block main_class %} jogos-main--tetris{% endblock %}
+
+{% block html_attrs %} class="jogos-game-active"{% endblock %}
+
+{% block viewport_meta %}<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">{% endblock %}
+
+{% block head %}
+<link href="{{ game_asset('/assets/jogos/mobile-game.css') }}" rel="stylesheet">
+<link href="{{ game_asset('/assets/jogos/tetris/tetris.css') }}" rel="stylesheet">
+{% endblock %}
+
+{% block header %}
+<a href="/jogos" class="tetris-back" aria-label="Voltar aos jogos">
+    <span class="tetris-back__chevron" aria-hidden="true">&lt;</span>
+    <span>Voltar</span>
+</a>
+{% endblock %}
+
+{% block content %}
+<div class="tetris-play-row">
+    <div class="tetris-board-col">
+        <div class="tetris-canvas-wrap" id="tetris-canvas-wrap">
+            <canvas id="tetris-canvas" aria-label="Campo de jogo Tetris"></canvas>
+            <div class="tetris-overlay" id="tetris-overlay" role="dialog" aria-modal="true" aria-labelledby="tetris-overlay-title">
+                <h2 class="tetris-overlay__title" id="tetris-overlay-title">Pronto para jogar</h2>
+                <p class="tetris-overlay__sub" id="tetris-overlay-sub">Deslize no ecrã para mover</p>
+            </div>
+        </div>
+    </div>
+
+    <aside class="tetris-sidebar" aria-label="Informações do jogo">
+        <div class="tetris-next-block">
+            <h2 class="tetris-next__title">Próximos:</h2>
+            <div class="tetris-next-list">
+                <canvas class="tetris-next-preview" id="tetris-next-0" width="64" height="64" aria-hidden="true"></canvas>
+                <canvas class="tetris-next-preview" id="tetris-next-1" width="64" height="64" aria-hidden="true"></canvas>
+            </div>
+        </div>
+
+        <div class="tetris-card">
+            <span class="tetris-card__label">Linhas</span>
+            <div class="tetris-card__divider"></div>
+            <span class="tetris-card__value" id="tetris-lines">0</span>
+        </div>
+
+        <div class="tetris-card">
+            <span class="tetris-card__label">Nível</span>
+            <div class="tetris-card__divider"></div>
+            <span class="tetris-card__value tetris-card__value--sm" id="tetris-level">00/20</span>
+        </div>
+
+        <div class="tetris-card tetris-card--points">
+            <span class="tetris-card__label">Pontos</span>
+            <div class="tetris-card__divider"></div>
+            <div class="tetris-card__value-row">
+                <span class="tetris-card__value" id="tetris-score">0</span>
+                <span class="tetris-badge" id="tetris-badge">+0</span>
+            </div>
+        </div>
+    </aside>
+</div>
+
+<p class="tetris-highscore">Recorde: <strong id="tetris-highscore-value">0</strong></p>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ game_asset('/assets/jogos/mobile-game.js') }}" defer></script>
+<script src="{{ game_asset('/assets/jogos/tetris/tetris.js') }}" defer></script>
+{% endblock %}

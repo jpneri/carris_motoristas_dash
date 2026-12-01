@@ -1,0 +1,603 @@
+{% extends "base.twig" %}
+
+{% block content %}
+<!-- Start - Page Title & Breadcrumb -->
+<div class="page-title">
+	<nav aria-label="breadcrumb">
+		<ol class="breadcrumb">
+			<li class="breadcrumb-item active" aria-current="page"><strong>Visão Geral</strong></li>
+		</ol>
+	</nav>
+</div>
+<!-- End - Page Title & Breadcrumb -->
+
+<div class="container-fluid">
+	<div class="row">
+		<!-- KPI Cards -->
+		<div class="col-xl-3 col-sm-6 mb-4">
+			<div class="card overflow-hidden">
+				<div class="card-body p-0">
+					<div class="d-flex justify-content-between pb-0 px-3 pt-3">
+						<div class="clearfix">
+							<h6 class="mb-0">Utilizadores Ativos</h6>
+							<h3>{{ estatisticas.utilizadores_ativos|default(0) }}</h3>
+						</div>
+						<div class="avatar avatar-sm avatar-primary border-0">
+							<svg width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+								<path d="M10 10C12.7614 10 15 7.76142 15 5C15 2.23858 12.7614 0 10 0C7.23858 0 5 2.23858 5 5C5 7.76142 7.23858 10 10 10Z" fill="var(--bs-primary)"/>
+								<path d="M10 12.5C6.6625 12.5 0 14.175 0 17.5V20H20V17.5C20 14.175 13.3375 12.5 10 12.5Z" fill="var(--bs-primary)"/>
+							</svg>
+						</div>
+					</div>
+					<div class="px-3 pb-3 pt-2" style="min-height: 60px;">
+						<canvas id="chartUtilizadores" height="60"></canvas>
+					</div>
+				</div>
+			</div>
+		</div>
+
+		<div class="col-xl-3 col-sm-6 mb-4">
+			<div class="card">
+				<div class="card-body d-flex align-items-center py-2 px-3 ps-0">
+					<div class="recompensas-chart-container">
+						<canvas id="chartRecompensas" width="80" height="80"></canvas>
+						<div class="recompensas-value">{{ estatisticas.recompensas.completas|default(0) }}</div>
+					</div>
+					<div class="clearfix ms-3">
+						<h6>Recompensas</h6>
+						<div class="fs-13"><i class="fa-solid fa-circle text-success me-1 fs-12"></i> Completas</div>
+						<div class="fs-13"><i class="fa-solid fa-circle text-info me-1 fs-12"></i> Aguardando Retirada</div>
+						<div class="fs-13"><i class="fa-solid fa-circle text-dark me-1 fs-12"></i> Pendentes</div>
+					</div>
+				</div>
+			</div>
+		</div>
+
+		<div class="col-xl-3 col-sm-6 mb-4">
+			<div class="card overflow-hidden">
+				<div class="card-body p-0">
+					<div class="d-flex justify-content-between pb-0 px-3 pt-3">
+						<div class="clearfix">
+							<h6 class="mb-0">Economia Total</h6>
+							<h3>${{ estatisticas.economia_total|default(0)|number_format(2, ',', '.') }}</h3>
+						</div>
+						<div class="avatar avatar-sm avatar-danger border-0">
+							<svg width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+								<path d="M10 0C4.48 0 0 4.48 0 10C0 15.52 4.48 20 10 20C15.52 20 20 15.52 20 10C20 4.48 15.52 0 10 0ZM11.41 16.09V14.09H8.59V16.09H11.41ZM11.41 12.09V4.09H8.59V12.09H11.41Z" fill="var(--bs-danger)"/>
+							</svg>
+						</div>
+					</div>
+					<div class="px-3 pb-3">
+						<canvas id="chartEconomia" height="40"></canvas>
+					</div>
+				</div>
+			</div>
+		</div>
+
+		<div class="col-xl-3 col-sm-6 mb-4">
+			<div class="card">
+				<div class="card-body px-3 pt-3">
+					<div class="d-flex justify-content-between">
+						<div class="clearfix">
+							<h6 class="mb-0">Interações em Aberto</h6>
+							<h3>{{ estatisticas.interacoes.abertas|default(0) }}</h3>
+						</div>
+						<div class="avatar avatar-sm avatar-primary border-0">
+							<svg width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+								<path d="M16.6667 2.5H3.33333C2.41286 2.5 1.66667 3.24619 1.66667 4.16667V15.8333C1.66667 16.7538 2.41286 17.5 3.33333 17.5H16.6667C17.5871 17.5 18.3333 16.7538 18.3333 15.8333V4.16667C18.3333 3.24619 17.5871 2.5 16.6667 2.5ZM16.6667 15.8333H3.33333V6.66667H16.6667V15.8333Z" fill="var(--bs-primary)"/>
+							</svg>
+						</div>
+					</div>
+					<div class="mt-3">
+						<div class="d-flex justify-content-between mb-2">
+							<p class="mb-0">Interações Não Finalizadas</p>
+							<p class="mb-0">{{ estatisticas.interacoes.abertas|default(0) }}/{{ estatisticas.interacoes.total|default(0) }}</p>
+						</div>
+						<div class="progress">
+							{% set percentual_interacoes = estatisticas.interacoes.total > 0 ? (estatisticas.interacoes.abertas / estatisticas.interacoes.total * 100) : 0 %}
+							<div class="progress-bar bg-primary" style="width: {{ percentual_interacoes }}%;" role="progressbar"></div>
+						</div>
+					</div>
+				</div>
+			</div>
+		</div>
+	</div>
+
+	<!-- Main Chart -->
+	<div class="row">
+		<div class="col-xl-12">
+			<div class="card overflow-hidden">
+				<div class="card-header border-0 pb-0 flex-wrap">
+					<h4 class="card-title">Visão Geral</h4>
+					<ul class="nav nav-pills nav-pills-sm nav-pills-bg gap-2" role="tablist" id="periodoFiltros">
+						<li class="nav-item" role="presentation">
+							<button class="nav-link" type="button" data-periodo="semanal">Semanal</button>
+						</li>
+						<li class="nav-item" role="presentation">
+							<button class="nav-link" type="button" data-periodo="mensal">Mensal</button>
+						</li>
+						<li class="nav-item" role="presentation">
+							<button class="nav-link active" type="button" data-periodo="anual">Anual</button>
+						</li>
+						<li class="nav-item" role="presentation">
+							<button class="nav-link" type="button" data-periodo="todos">Todos</button>
+						</li>
+					</ul>
+				</div>
+				<div class="card-body p-0">
+					<canvas id="visaoGeralChart" height="300"></canvas>
+				</div>
+				<div class="card-footer p-0 border-0">
+					<div class="row text-center g-0">
+						<div class="col-sm-3 col-6 border-end border-top p-3">
+							<h5 class="mb-0" id="footer-recompensas-disponiveis">{{ estatisticas.recompensas_disponiveis|default(0)|number_format(0, ',', '.') }}</h5>
+							<span>Recompensas Disponíveis</span>
+						</div>
+						<div class="col-sm-3 col-6 border-end border-top p-3">
+							<h5 class="mb-0 text-primary" id="footer-trocas-realizadas">{{ estatisticas.trocas_realizadas|default(0)|number_format(0, ',', '.') }}</h5>
+							<span>Trocas Realizadas</span>
+						</div>
+						<div class="col-sm-3 col-6 border-end border-top p-3">
+							<h5 class="mb-0" id="footer-economia-real">${{ estatisticas.economia_real|default(0)|number_format(2, ',', '.') }}</h5>
+							<span>Economia Real</span>
+						</div>
+						<div class="col-sm-3 col-6 border-top p-3">
+							<h5 class="mb-0 text-success" id="footer-aulas-assistidas">{{ estatisticas.aulas_assistidas_horas|default(0)|number_format(0, ',', '.') }}h</h5>
+							<span>Aulas Assistidas</span>
+						</div>
+					</div>
+				</div>
+			</div>
+		</div>
+	</div>
+
+	<!-- Tabela Engajamento por Utilizador -->
+	<div class="row">
+		<div class="col-xl-12">
+			<div class="card">
+				<div class="card-header border-0">
+					<h4 class="card-title">Engajamento por Utilizador</h4>
+				</div>
+				<div class="card-body px-0">
+					<div class="table-responsive">
+						<table class="table table-hover text-nowrap">
+							<thead class="table-light">
+								<tr>
+									<th>
+										<span>Nome</span>
+										<i class="fas fa-sort ms-1"></i>
+									</th>
+									<th>
+										<span>E-mail</span>
+										<i class="fas fa-sort ms-1"></i>
+									</th>
+									<th>
+										<span>Trocas Realizadas</span>
+										<i class="fas fa-sort ms-1"></i>
+									</th>
+									<th>
+										<span>Interações Concluídas</span>
+										<i class="fas fa-sort ms-1"></i>
+									</th>
+									<th>
+										<span>Operador</span>
+										<i class="fas fa-sort ms-1"></i>
+									</th>
+								</tr>
+							</thead>
+							<tbody>
+								{% if engajamento.dados is empty %}
+								<tr>
+									<td colspan="5" style="text-align: center; padding: 2rem; color: #6c757d;">
+										Nenhum utilizador encontrado
+									</td>
+								</tr>
+								{% else %}
+									{% for usuario in engajamento.dados %}
+								<tr>
+									<td>{{ usuario.nome }}</td>
+									<td>{{ usuario.email }}</td>
+									<td>{{ usuario.trocas_realizadas }}</td>
+									<td>{{ usuario.interacoes_concluidas }}</td>
+									<td>{{ usuario.operador_nome|default('-') }}</td>
+								</tr>
+									{% endfor %}
+								{% endif %}
+							</tbody>
+						</table>
+					</div>
+					<div class="d-flex justify-content-between align-items-center px-3 py-3 border-top">
+						<div>
+							{% set inicio = ((engajamento.pagina - 1) * engajamento.por_pagina) + 1 %}
+							{% set fim = inicio + engajamento.dados|length - 1 %}
+							<span>Mostrando {{ inicio }} a {{ fim }} de {{ engajamento.total }} entradas</span>
+						</div>
+						<div class="d-flex gap-2">
+							{% if engajamento.pagina > 1 %}
+							<a href="?pagina_engajamento={{ engajamento.pagina - 1 }}" class="btn btn-sm btn-outline-primary">
+								<i class="fas fa-chevron-left"></i>
+							</a>
+							{% else %}
+							<button class="btn btn-sm btn-outline-primary" disabled>
+								<i class="fas fa-chevron-left"></i>
+							</button>
+							{% endif %}
+							
+							{% for p in 1..engajamento.total_paginas %}
+								{% if engajamento.total_paginas <= 5 %}
+									{# Mostrar todas as páginas se houver 5 ou menos #}
+									{% if p == engajamento.pagina %}
+									<button class="btn btn-sm btn-primary">{{ p }}</button>
+									{% else %}
+									<a href="?pagina_engajamento={{ p }}" class="btn btn-sm btn-outline-primary">{{ p }}</a>
+									{% endif %}
+								{% elseif p == 1 or p == engajamento.total_paginas %}
+									{# Sempre mostrar primeira e última página #}
+									{% if p == engajamento.pagina %}
+									<button class="btn btn-sm btn-primary">{{ p }}</button>
+									{% else %}
+									<a href="?pagina_engajamento={{ p }}" class="btn btn-sm btn-outline-primary">{{ p }}</a>
+									{% endif %}
+								{% elseif (p >= engajamento.pagina - 1 and p <= engajamento.pagina + 1) %}
+									{# Mostrar 1 página antes e depois da atual (máximo 3 páginas) #}
+									{% if p == engajamento.pagina %}
+									<button class="btn btn-sm btn-primary">{{ p }}</button>
+									{% else %}
+									<a href="?pagina_engajamento={{ p }}" class="btn btn-sm btn-outline-primary">{{ p }}</a>
+									{% endif %}
+								{% elseif (p == 2 and engajamento.pagina > 3) or (p == engajamento.total_paginas - 1 and engajamento.pagina < engajamento.total_paginas - 2) %}
+									{# Mostrar ellipsis quando necessário #}
+									<span style="padding: 0 8px;">...</span>
+								{% endif %}
+							{% endfor %}
+							
+							{% if engajamento.pagina < engajamento.total_paginas %}
+							<a href="?pagina_engajamento={{ engajamento.pagina + 1 }}" class="btn btn-sm btn-outline-primary">
+								<i class="fas fa-chevron-right"></i>
+							</a>
+							{% else %}
+							<button class="btn btn-sm btn-outline-primary" disabled>
+								<i class="fas fa-chevron-right"></i>
+							</button>
+							{% endif %}
+						</div>
+					</div>
+				</div>
+			</div>
+		</div>
+	</div>
+</div>
+
+<style>
+.recompensas-chart-container {
+	position: relative;
+	width: 80px;
+	height: 80px;
+}
+
+.recompensas-value {
+	position: absolute;
+	top: 50%;
+	left: 50%;
+	transform: translate(-50%, -50%);
+	font-size: 18px;
+	font-weight: bold;
+}
+
+#chartUtilizadores, #chartEconomia {
+	width: 100% !important;
+	height: 60px !important;
+	min-height: 60px;
+}
+
+#visaoGeralChart {
+	width: 100% !important;
+	height: 300px !important;
+}
+</style>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+	// Gráfico de linha para Utilizadores Ativos (azul)
+	const ctxUtilizadores = document.getElementById('chartUtilizadores');
+	if (ctxUtilizadores) {
+		// Dados dinâmicos dos últimos 7 dias
+		const utilizadoresAtivos7Dias = {{ estatisticas.utilizadores_ativos_7dias|default([])|json_encode|raw }};
+		
+		// Gerar labels dos últimos 7 dias
+		const labelsDias = [];
+		const diasSemana = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
+		for (let i = 6; i >= 0; i--) {
+			const data = new Date();
+			data.setDate(data.getDate() - i);
+			labelsDias.push(diasSemana[data.getDay()]);
+		}
+		
+		const chartUtilizadores = new Chart(ctxUtilizadores, {
+			type: 'line',
+			data: {
+				labels: labelsDias,
+				datasets: [{
+					label: 'Utilizadores Ativos',
+					data: utilizadoresAtivos7Dias,
+					borderColor: '#007bff',
+					backgroundColor: 'rgba(0, 123, 255, 0.1)',
+					tension: 0.4,
+					fill: true,
+					pointRadius: 0
+				}]
+			},
+			options: {
+				responsive: true,
+				maintainAspectRatio: false,
+				layout: {
+					padding: {
+						top: 5,
+						bottom: 5,
+						left: 0,
+						right: 0
+					}
+				},
+				plugins: {
+					legend: { display: false },
+					tooltip: { enabled: false }
+				},
+				scales: {
+					y: { 
+						display: false,
+						beginAtZero: true,
+						grace: '5%'
+					},
+					x: { 
+						display: false,
+						grid: { display: false }
+					}
+				}
+			}
+		});
+	}
+
+	// Gráfico de rosca para Recompensas
+	const ctxRecompensas = document.getElementById('chartRecompensas');
+	if (ctxRecompensas) {
+		const recompensasCompletas = {{ estatisticas.recompensas.completas|default(0) }};
+		const recompensasAguardando = {{ estatisticas.recompensas.aguardando|default(0) }};
+		const recompensasPendentes = {{ estatisticas.recompensas.pendentes|default(0) }};
+		
+		const chartRecompensas = new Chart(ctxRecompensas, {
+			type: 'doughnut',
+			data: {
+				labels: ['Completas', 'Aguardando Retirada', 'Pendentes'],
+				datasets: [{
+					data: [recompensasCompletas, recompensasAguardando, recompensasPendentes],
+					backgroundColor: ['#28a745', '#17a2b8', '#343a40'],
+					borderWidth: 0
+				}]
+			},
+			options: {
+				responsive: true,
+				maintainAspectRatio: true,
+				plugins: {
+					legend: { display: false },
+					tooltip: { enabled: false }
+				},
+				cutout: '70%'
+			}
+		});
+	}
+
+	// Gráfico de linha para Economia (vermelho)
+	const ctxEconomia = document.getElementById('chartEconomia');
+	if (ctxEconomia) {
+		// Dados dinâmicos dos últimos 7 dias
+		const economia7Dias = {{ estatisticas.economia_7dias|default([])|json_encode|raw }};
+		
+		// Gerar labels dos últimos 7 dias
+		const labelsDiasEconomia = [];
+		const diasSemanaEconomia = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
+		for (let i = 6; i >= 0; i--) {
+			const data = new Date();
+			data.setDate(data.getDate() - i);
+			labelsDiasEconomia.push(diasSemanaEconomia[data.getDay()]);
+		}
+		
+		const chartEconomia = new Chart(ctxEconomia, {
+			type: 'line',
+			data: {
+				labels: labelsDiasEconomia,
+				datasets: [{
+					label: 'Economia',
+					data: economia7Dias,
+					borderColor: '#dc3545',
+					backgroundColor: 'rgba(220, 53, 69, 0.1)',
+					tension: 0.4,
+					fill: true,
+					pointRadius: 0
+				}]
+			},
+			options: {
+				responsive: true,
+				maintainAspectRatio: false,
+				layout: {
+					padding: {
+						top: 5,
+						bottom: 5,
+						left: 0,
+						right: 0
+					}
+				},
+				plugins: {
+					legend: { display: false },
+					tooltip: { enabled: false }
+				},
+				scales: {
+					y: { 
+						display: false,
+						beginAtZero: true,
+						grace: '5%'
+					},
+					x: { 
+						display: false,
+						grid: { display: false }
+					}
+				}
+			}
+		});
+	}
+
+	// Gráfico principal Visão Geral
+	const ctxVisaoGeral = document.getElementById('visaoGeralChart');
+	let chartVisaoGeral = null;
+	
+		if (ctxVisaoGeral) {
+		// Dados dinâmicos do PHP
+		const trocasIniciadas = {{ graficos.trocas_iniciadas|default([])|json_encode|raw }};
+		const utilizadoresCadastrados = {{ graficos.utilizadores_cadastrados|default([])|json_encode|raw }};
+		const utilizadoresAtivos = {{ graficos.utilizadores_ativos_mes|default([])|json_encode|raw }};
+		
+		// Calcular max e stepSize dinamicamente
+		const todosDados = [...trocasIniciadas, ...utilizadoresCadastrados, ...utilizadoresAtivos];
+		const maxValor = Math.max(...todosDados, 1); // Mínimo 1 para evitar divisão por zero
+		const maxY = Math.ceil(maxValor * 1.2); // Adicionar 20% de margem
+		const stepSize = Math.ceil(maxY / 4); // Aproximadamente 4 divisões
+		
+		chartVisaoGeral = new Chart(ctxVisaoGeral, {
+			type: 'bar',
+			data: {
+				labels: ['Jan', 'Fev', 'Mar', 'Abr', 'Mai', 'Jun', 'Jul', 'Ago', 'Set', 'Out', 'Nov', 'Dec'],
+				datasets: [
+					{
+						label: 'Trocas Iniciadas',
+						type: 'bar',
+						data: trocasIniciadas,
+						backgroundColor: '#007bff',
+						borderColor: '#007bff',
+						borderWidth: 0,
+						borderRadius: 6
+					},
+					{
+						label: 'Utilizadores Cadastrados',
+						type: 'line',
+						data: utilizadoresCadastrados,
+						borderColor: '#28a745',
+						backgroundColor: 'rgba(40, 167, 69, 0.1)',
+						fill: true,
+						tension: 0.4,
+						pointRadius: 0
+					},
+					{
+						label: 'Utilizadores Ativos',
+						type: 'line',
+						data: utilizadoresAtivos,
+						borderColor: '#dc3545',
+						borderDash: [5, 5],
+						backgroundColor: 'transparent',
+						fill: false,
+						tension: 0.4,
+						pointRadius: 0
+					}
+				]
+			},
+			options: {
+				responsive: true,
+				maintainAspectRatio: false,
+				plugins: {
+					legend: {
+						display: true,
+						position: 'top'
+					}
+				},
+				scales: {
+					y: {
+						beginAtZero: true,
+						max: maxY,
+						ticks: {
+							stepSize: stepSize
+						}
+					}
+				}
+			}
+		});
+		
+		// Event listeners para os botões de filtro
+		const filtros = document.querySelectorAll('#periodoFiltros button[data-periodo]');
+		filtros.forEach(btn => {
+			btn.addEventListener('click', function() {
+				// Remover active de todos
+				filtros.forEach(b => b.classList.remove('active'));
+				// Adicionar active no clicado
+				this.classList.add('active');
+				
+				const periodo = this.getAttribute('data-periodo');
+				
+				// Fazer requisição AJAX para buscar dados do período
+				fetch(`/dashboard/graficos?periodo=${periodo}`, {
+					method: 'GET',
+					headers: {
+						'Accept': 'application/json'
+					}
+				})
+				.then(response => response.json())
+				.then(data => {
+					if (data.success && data.dados) {
+						// Atualizar dados do gráfico
+						chartVisaoGeral.data.labels = data.dados.labels || chartVisaoGeral.data.labels;
+						chartVisaoGeral.data.datasets[0].data = data.dados.trocas_iniciadas || [];
+						chartVisaoGeral.data.datasets[1].data = data.dados.utilizadores_cadastrados || [];
+						chartVisaoGeral.data.datasets[2].data = data.dados.utilizadores_ativos_mes || [];
+						
+						// Recalcular max e stepSize dinamicamente
+						const todosDadosAtualizados = [
+							...(data.dados.trocas_iniciadas || []),
+							...(data.dados.utilizadores_cadastrados || []),
+							...(data.dados.utilizadores_ativos_mes || [])
+						];
+						const maxValorAtualizado = Math.max(...todosDadosAtualizados, 1);
+						const maxYAtualizado = Math.ceil(maxValorAtualizado * 1.2);
+						const stepSizeAtualizado = Math.ceil(maxYAtualizado / 4);
+						
+						chartVisaoGeral.options.scales.y.max = maxYAtualizado;
+						chartVisaoGeral.options.scales.y.ticks.stepSize = stepSizeAtualizado;
+						
+						chartVisaoGeral.update();
+						
+						// Atualizar dados do footer se existirem
+						if (data.dados.estatisticas) {
+							const stats = data.dados.estatisticas;
+							
+							// Recompensas Disponíveis
+							const recompensasEl = document.getElementById('footer-recompensas-disponiveis');
+							if (recompensasEl) {
+								recompensasEl.textContent = stats.recompensas_disponiveis?.toLocaleString('pt-BR') || '0';
+							}
+							
+							// Trocas Realizadas
+							const trocasEl = document.getElementById('footer-trocas-realizadas');
+							if (trocasEl) {
+								trocasEl.textContent = stats.trocas_realizadas?.toLocaleString('pt-BR') || '0';
+							}
+							
+							// Economia Real
+							const economiaEl = document.getElementById('footer-economia-real');
+							if (economiaEl) {
+								const valor = stats.economia_real || 0;
+								economiaEl.textContent = '$' + valor.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+							}
+							
+							// Aulas Assistidas
+							const aulasEl = document.getElementById('footer-aulas-assistidas');
+							if (aulasEl) {
+								aulasEl.textContent = (stats.aulas_assistidas_horas || 0).toLocaleString('pt-BR') + 'h';
+							}
+						}
+					}
+				})
+				.catch(error => {
+					console.error('Erro ao buscar dados:', error);
+				});
+			});
+		});
+	}
+});
+</script>
+{% endblock %}

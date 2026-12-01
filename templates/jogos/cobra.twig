@@ -1,0 +1,62 @@
+{% extends "jogos/layout.twig" %}
+
+{% block title %}Cobra{% endblock %}
+
+{% block wrap_class %} jogos-wrap--cobra{% endblock %}
+{% block main_class %} jogos-main--cobra{% endblock %}
+
+{% block html_attrs %} class="jogos-game-active"{% endblock %}
+
+{% block viewport_meta %}<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">{% endblock %}
+
+{% block head %}
+<link href="{{ game_asset('/assets/jogos/mobile-game.css') }}" rel="stylesheet">
+<link href="{{ game_asset('/assets/jogos/cobra/cobra.css') }}" rel="stylesheet">
+{% endblock %}
+
+{% block header %}
+<a href="/jogos" class="cobra-back" aria-label="Voltar aos jogos">
+    <span class="cobra-back__chevron" aria-hidden="true">&lt;</span>
+    <span>Voltar</span>
+</a>
+{% endblock %}
+
+{% block content %}
+<div class="cobra-stage">
+    <div class="cobra-canvas-wrap" id="cobra-canvas-wrap">
+        <canvas id="cobra-canvas" aria-label="Área de jogo da cobrinha"></canvas>
+        <div class="cobra-overlay" id="cobra-overlay" role="dialog" aria-modal="true" aria-labelledby="cobra-overlay-title">
+            <h2 class="cobra-overlay__title" id="cobra-overlay-title">Pronto para jogar</h2>
+            <p class="cobra-overlay__sub" id="cobra-overlay-sub">Use as setas ou deslize no ecrã</p>
+        </div>
+    </div>
+</div>
+
+<div class="cobra-controls">
+    <button type="button" class="cobra-btn" id="cobra-btn-pause" disabled>Pausar</button>
+    <button type="button" class="cobra-btn" id="cobra-btn-restart">Reiniciar</button>
+</div>
+
+<section class="cobra-results" aria-label="Resultados">
+    <h2 class="cobra-results__title">Resultados:</h2>
+    <div class="cobra-results__panel">
+        <div class="cobra-results__row">
+            <span class="cobra-results__label">Nível:</span>
+            <span class="cobra-results__value" id="cobra-level">00/20</span>
+        </div>
+        <div class="cobra-results__row">
+            <span class="cobra-results__label">Pontos:</span>
+            <div class="cobra-results__value-wrap">
+                <span class="cobra-results__value" id="cobra-points">0 Pts</span>
+                <span class="cobra-badge" id="cobra-badge">+0</span>
+            </div>
+        </div>
+    </div>
+    <p class="cobra-highscore">Recorde: <strong id="cobra-highscore-value">0</strong></p>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ game_asset('/assets/jogos/mobile-game.js') }}" defer></script>
+<script src="{{ game_asset('/assets/jogos/cobra/cobra.js') }}" defer></script>
+{% endblock %}

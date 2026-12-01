@@ -1,0 +1,1179 @@
+{% extends "base.twig" %}
+
+{% block content %}
+<div class="container-fluid recompensa-detail-page">
+    <!-- Header Section -->
+    <div class="recompensa-detail-header">
+        <!-- Breadcrumb -->
+        <div class="page-title">
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item">
+                        <a href="/">Admin</a>
+                    </li>
+                    <li class="breadcrumb-item">
+                        <a href="/recompensa">Recompensas</a>
+                    </li>
+                    <li class="breadcrumb-item active" aria-current="page">
+                        <strong>{{ recompensa.nome|default('Recompensa') }}</strong>
+                    </li>
+                </ol>
+            </nav>
+        </div>
+        
+        <div class="recompensa-title-section">
+            <h1 class="recompensa-main-title">{{ recompensa.nome|default('Recompensa') }}</h1>
+            <button type="button" class="btn-editar-recompensa" data-bs-toggle="offcanvas" data-bs-target="#offcanvasEditRecompensa" id="btnEditarRecompensa">
+                Editar
+            </button>
+        </div>
+    </div>
+
+    <!-- Statistics Section -->
+    <div class="recompensa-stats-section">
+        <div class="stats-container">
+            <div class="stat-item">
+                <div class="stat-number stat-orange">{{ dias_ativo }}</div>
+                <div class="stat-label">Dias</div>
+                <div class="stat-subtitle">Ativo</div>
+            </div>
+            <div class="stat-divider"></div>
+            <div class="stat-item">
+                <div class="stat-number stat-purple">{{ dias_para_expirar }}</div>
+                <div class="stat-label">Dias</div>
+                <div class="stat-subtitle">Para expirar</div>
+            </div>
+            <div class="stat-divider"></div>
+            <div class="stat-item">
+                <div class="stat-number stat-red">{{ estatisticas.total_trocas|default(0) }}</div>
+                <div class="stat-label">Retiradas</div>
+                <div class="stat-subtitle">Status de Trocas</div>
+            </div>
+            <div class="stat-divider"></div>
+            <div class="stat-item">
+                <div class="stat-number stat-blue">{{ estatisticas.disponiveis|default(0) }}</div>
+                <div class="stat-label">Disponíveis</div>
+                <div class="stat-subtitle">Status de Trocas</div>
+            </div>
+            <div class="stat-divider"></div>
+            <div class="stat-item">
+                <div class="stat-number stat-green">{{ estatisticas.confirmadas|default(0) }}</div>
+                <div class="stat-label">Confirmadas</div>
+                <div class="stat-subtitle">Status de Trocas</div>
+            </div>
+            <div class="stat-divider"></div>
+            <div class="stat-item">
+                <div class="stat-number stat-red">{{ estatisticas.pendentes|default(0) }}</div>
+                <div class="stat-label">Pendentes</div>
+                <div class="stat-subtitle">Status de Trocas</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Details Section -->
+    <div class="recompensa-details-section">
+        <div class="details-container">
+            <!-- Left Column - Image -->
+            <div class="details-image-column">
+                {% if recompensa.imagem_caminho %}
+                    <img src="/{{ recompensa.imagem_caminho }}" 
+                         alt="{{ recompensa.nome }}" 
+                         class="recompensa-image"
+                         onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+                    <div class="recompensa-image-placeholder" style="display: none;">
+                        <i class="fas fa-image"></i>
+                        <p>Sem imagem</p>
+                    </div>
+                {% elseif recompensa.imagem_base64 %}
+                    <img src="data:{{ recompensa.imagem_mime_type|default('image/jpeg') }};base64,{{ recompensa.imagem_base64 }}" 
+                         alt="{{ recompensa.nome }}" 
+                         class="recompensa-image">
+                {% else %}
+                    <div class="recompensa-image-placeholder">
+                        <i class="fas fa-image"></i>
+                        <p>Sem imagem</p>
+                    </div>
+                {% endif %}
+            </div>
+
+            <!-- Right Column - Details -->
+            <div class="details-info-column">
+                <h2 class="recompensa-detail-name">{{ recompensa.nome }}</h2>
+                
+                <div class="recompensa-cost">
+                    {{ recompensa.custo_recompensa }} 
+                    {% if recompensa.moeda_tipo == 'ouro' %}
+                        Pontos Ouro
+                    {% elseif recompensa.moeda_tipo == 'prata' %}
+                        Pontos Prata
+                    {% else %}
+                        Pontos Ouro-Prata
+                    {% endif %}
+                </div>
+
+                <div class="recompensa-status-badge">
+                    {% if recompensa.status == 'publicado' %}Publicado
+                    {% elseif recompensa.status == 'rascunho' %}Rascunho
+                    {% elseif recompensa.status == 'expirado' %}Expirado
+                    {% else %}{{ recompensa.status|capitalize }}{% endif %}
+                </div>
+
+                <div class="recompensa-attributes">
+                    <div class="attribute-item">
+                        <span class="attribute-label">Tipo:</span>
+                        <span class="attribute-value">{{ recompensa.tipo|capitalize }}</span>
+                    </div>
+                    <div class="attribute-item">
+                        <span class="attribute-label">Categoria:</span>
+                        <span class="attribute-value">{{ recompensa.categoria_nome|default('Sem categoria') }}</span>
+                    </div>
+                    <div class="attribute-item">
+                        <span class="attribute-label">Estoque:</span>
+                        <span class="attribute-value">{{ recompensa.quantidade_estoque }}</span>
+                    </div>
+                    <div class="attribute-item">
+                        <span class="attribute-label">Data de Expiração:</span>
+                        <span class="attribute-value">
+                            {% if recompensa.data_expiracao %}
+                                {{ recompensa.data_expiracao|date('d/m/Y') }}
+                            {% else %}
+                                N/A
+                            {% endif %}
+                        </span>
+                    </div>
+                    <div class="attribute-item">
+                        <span class="attribute-label">Prazo para Retirada / Resposta:</span>
+                        <span class="attribute-value">
+                            {% if recompensa.prazo_retirada_dias %}
+                                {{ recompensa.prazo_retirada_dias }} dias
+                            {% else %}
+                                N/A
+                            {% endif %}
+                        </span>
+                    </div>
+                </div>
+
+                <div class="recompensa-operators">
+                    <span class="operators-label">Operador(s):</span>
+                    <div class="operators-tags">
+                        {% if operadores_nomes|length > 0 %}
+                            {% for operador in operadores_nomes %}
+                                <span class="operator-tag">{{ operador }}</span>
+                            {% endfor %}
+                        {% else %}
+                            <span class="no-operators">Nenhum operador específico</span>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <div class="recompensa-description">
+                    <p>{{ recompensa.descricao|nl2br }}</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.recompensa-detail-page {
+    background-color: #f5f5f5;
+    min-height: 100vh;
+    padding: 0;
+}
+
+/* Header Section */
+.recompensa-detail-header {
+    background-color: #ffffff;
+    padding: 20px 40px;
+    border-bottom: 1px solid #e0e0e0;
+}
+
+.recompensa-title-section {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.recompensa-main-title {
+    font-size: 28px;
+    font-weight: 700;
+    color: #2c3e50;
+    margin: 0;
+}
+
+.btn-editar-recompensa {
+    background-color: #337ab7;
+    color: #ffffff;
+    padding: 10px 24px;
+    border-radius: 4px;
+    text-decoration: none;
+    font-size: 14px;
+    font-weight: 500;
+    transition: background-color 0.3s;
+}
+
+.btn-editar-recompensa:hover {
+    background-color: #286090;
+    color: #ffffff;
+    text-decoration: none;
+}
+
+/* Statistics Section */
+.recompensa-stats-section {
+    background-color: #ffffff;
+    margin: 20px 40px;
+    border-radius: 8px;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    padding: 30px 40px;
+}
+
+.stats-container {
+    display: flex;
+    align-items: center;
+    justify-content: space-around;
+    flex-wrap: wrap;
+    gap: 20px;
+}
+
+.stat-item {
+    flex: 1;
+    min-width: 120px;
+    text-align: center;
+}
+
+.stat-number {
+    font-size: 32px;
+    font-weight: 700;
+    margin-bottom: 5px;
+    line-height: 1;
+}
+
+.stat-number.stat-orange {
+    color: #ff9800;
+}
+
+.stat-number.stat-purple {
+    color: #9c27b0;
+}
+
+.stat-number.stat-red {
+    color: #f44336;
+}
+
+.stat-number.stat-blue {
+    color: #2196f3;
+}
+
+.stat-number.stat-green {
+    color: #4caf50;
+}
+
+.stat-label {
+    font-size: 14px;
+    font-weight: 600;
+    color: #2c3e50;
+    margin-bottom: 3px;
+}
+
+.stat-subtitle {
+    font-size: 12px;
+    color: #6c757d;
+    margin-top: 3px;
+}
+
+.stat-divider {
+    width: 1px;
+    height: 60px;
+    background-color: #e0e0e0;
+    margin: 0 10px;
+}
+
+/* Main Details Section */
+.recompensa-details-section {
+    background-color: #ffffff;
+    margin: 20px 40px;
+    border-radius: 8px;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    padding: 40px;
+    margin-bottom: 40px;
+}
+
+.details-container {
+    display: flex;
+    gap: 40px;
+}
+
+.details-image-column {
+    flex: 0 0 35%;
+    max-width: 35%;
+}
+
+.recompensa-image {
+    width: 100%;
+    height: auto;
+    border-radius: 8px;
+    object-fit: contain;
+}
+
+.recompensa-image-placeholder {
+    width: 100%;
+    height: 300px;
+    background-color: #f8f9fa;
+    border-radius: 8px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    color: #6c757d;
+}
+
+.recompensa-image-placeholder i {
+    font-size: 64px;
+    margin-bottom: 10px;
+    opacity: 0.5;
+}
+
+.details-info-column {
+    flex: 1;
+}
+
+.recompensa-detail-name {
+    font-size: 24px;
+    font-weight: 700;
+    color: #2c3e50;
+    margin: 0 0 15px 0;
+}
+
+.recompensa-cost {
+    font-size: 20px;
+    font-weight: 600;
+    color: #ff9800;
+    margin-bottom: 15px;
+}
+
+.recompensa-status-badge {
+    display: inline-block;
+    background-color: #d4edda;
+    color: #155724;
+    padding: 6px 14px;
+    border-radius: 12px;
+    font-size: 12px;
+    font-weight: 600;
+    text-transform: uppercase;
+    margin-bottom: 25px;
+}
+
+.recompensa-attributes {
+    margin-bottom: 25px;
+}
+
+.attribute-item {
+    margin-bottom: 12px;
+    font-size: 14px;
+}
+
+.attribute-label {
+    font-weight: 600;
+    color: #2c3e50;
+    margin-right: 8px;
+}
+
+.attribute-value {
+    color: #495057;
+}
+
+.recompensa-operators {
+    margin-bottom: 25px;
+}
+
+.operators-label {
+    font-weight: 600;
+    color: #2c3e50;
+    font-size: 14px;
+    display: block;
+    margin-bottom: 10px;
+}
+
+.operators-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.operator-tag {
+    background-color: #fff3cd;
+    color: #856404;
+    padding: 6px 14px;
+    border-radius: 16px;
+    font-size: 13px;
+    font-weight: 500;
+}
+
+.no-operators {
+    color: #6c757d;
+    font-size: 14px;
+}
+
+.recompensa-description {
+    margin-top: 25px;
+    padding-top: 25px;
+    border-top: 1px solid #e0e0e0;
+}
+
+.recompensa-description p {
+    font-size: 14px;
+    line-height: 1.6;
+    color: #495057;
+    margin: 0;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+    .recompensa-detail-header,
+    .recompensa-stats-section,
+    .recompensa-details-section {
+        margin-left: 20px;
+        margin-right: 20px;
+    }
+
+    .details-container {
+        flex-direction: column;
+    }
+
+    .details-image-column {
+        flex: 1;
+        max-width: 100%;
+    }
+
+    .stats-container {
+        flex-direction: column;
+    }
+
+    .stat-divider {
+        display: none;
+    }
+}
+
+.btn-editar-recompensa {
+    background-color: #337ab7;
+    color: #ffffff;
+    padding: 10px 24px;
+    border-radius: 4px;
+    border: none;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background-color 0.3s;
+}
+
+.btn-editar-recompensa:hover {
+    background-color: #286090;
+}
+</style>
+
+<!-- Offcanvas de Edição -->
+<div class="offcanvas offcanvas-end custom-offcanvas" tabindex="-1" id="offcanvasEditRecompensa">
+    <div class="offcanvas-header">
+        <h2 class="modal-title">Editar Recompensa</h2>
+        <button type="button" class="btn-close-custom" data-bs-dismiss="offcanvas" aria-label="Close">
+            <i class="fa-solid fa-xmark"></i>
+        </button>
+    </div>
+    <div class="offcanvas-body">
+        <form id="formEditRecompensa">
+            <!-- Upload de Imagem -->
+            <div class="form-group">
+                <label class="form-label">Imagem</label>
+                <div class="upload-area" id="uploadArea">
+                    <i class="fas fa-cloud-upload-alt upload-icon"></i>
+                    <p class="upload-text">Escolher Ficheiro</p>
+                    <input type="file" id="imagemRecompensa" accept="image/*" style="display: none;">
+                </div>
+                <div id="imagePreview" class="image-preview" style="display: none;">
+                    <img id="previewImg" src="" alt="Preview">
+                    <button type="button" class="btn-remove-image" id="btnRemoveImage">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Nome -->
+            <div class="form-group">
+                <label for="nome" class="form-label">Nome<span class="required">*</span></label>
+                <input type="text" class="form-control" id="nome" placeholder="Nome da recompensa">
+            </div>
+
+            <!-- Tipo e Categoria -->
+            <div class="form-row-inline">
+                <div class="form-group">
+                    <label for="tipo" class="form-label">Tipo<span class="required">*</span></label>
+                    <select class="form-control" id="tipo">
+                        <option value="">Selecione</option>
+                        <option value="produto">Produto</option>
+                        <option value="experiencia">Experiência</option>
+                        <option value="servico">Serviço</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="categoria_id" class="form-label">Categoria<span class="required">*</span></label>
+                    <select class="form-control" id="categoria_id">
+                        <option value="">Selecione</option>
+                        {% for cat in categorias %}
+                        <option value="{{ cat.id }}">{{ cat.nome }}</option>
+                        {% endfor %}
+                    </select>
+                    <small class="form-text text-muted">
+                        <a href="/recompensa/categoria" target="_blank" style="color: #007bff; text-decoration: none;">
+                            <i class="fas fa-plus-circle"></i> Gerenciar categorias
+                        </a>
+                    </small>
+                </div>
+            </div>
+
+            <!-- Quantidade em Estoque e Data de Expiração -->
+            <div class="form-row-inline">
+                <div class="form-group">
+                    <label for="quantidadeEstoque" class="form-label">Quantidade em Estoque<span class="required">*</span></label>
+                    <input type="number" class="form-control" id="quantidadeEstoque" placeholder="0">
+                </div>
+                <div class="form-group">
+                    <label for="dataExpiracao" class="form-label">Data de Expiração<span class="required">*</span></label>
+                    <input type="text" class="form-control datepicker" id="dataExpiracao" placeholder="dd/mm/aaaa" required>
+                </div>
+            </div>
+
+            <!-- Valor Real e Prazo -->
+            <div class="form-row-inline">
+                <div class="form-group">
+                    <label for="valorReal" class="form-label">Valor Real<span class="required">*</span></label>
+                    <div class="input-with-suffix">
+                        <input type="number" class="form-control" id="valorReal" placeholder="90" value="90">
+                        <span class="input-suffix">EUR</span>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="prazoRetirada" class="form-label">Prazo para Retirada / Resposta<span class="required">*</span></label>
+                    <div class="input-with-suffix">
+                        <input type="number" class="form-control" id="prazoRetirada" placeholder="90" value="90">
+                        <span class="input-suffix-long">Dias Após Confirmação</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Descrição -->
+            <div class="form-group">
+                <label for="descricao" class="form-label">Descrição<span class="required">*</span></label>
+                <textarea class="form-control" id="descricao" rows="4" placeholder="Descrição da recompensa"></textarea>
+            </div>
+
+            <!-- Instruções -->
+            <div class="form-group">
+                <label for="instrucoes" class="form-label">Instruções<span class="required">*</span></label>
+                <textarea class="form-control" id="instrucoes" rows="4" placeholder="Instruções de resgate"></textarea>
+            </div>
+
+            <!-- Custo da Recompensa e Moeda -->
+            <div class="form-row-inline">
+                <div class="form-group">
+                    <label for="custoRecompensa" class="form-label">Custo da Recompensa<span class="required">*</span></label>
+                    <input type="number" class="form-control" id="custoRecompensa" placeholder="Pontos necessários">
+                </div>
+                <div class="form-group">
+                    <label for="moeda" class="form-label">Qual Moeda?<span class="required">*</span></label>
+                    <select class="form-control" id="moeda">
+                        <option value="ouro-prata">Ouro/Prata</option>
+                        <option value="ouro">Ouro</option>
+                        <option value="prata">Prata</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Público -->
+            <div class="form-group">
+                <h3 class="section-title">Público</h3>
+                <label for="operador" class="form-label">Operador<span class="required">*</span></label>
+                <select class="selectpicker form-select" id="operador" name="operadores[]" multiple data-live-search="true">
+                    {% if operadores_configurados %}
+                        {% for op in operadores_configurados %}
+                            <option value="{{ op.id }}">{{ op.nome }}</option>
+                        {% endfor %}
+                    {% endif %}
+                </select>
+            </div>
+
+            <!-- Botões de Ação -->
+            <div class="row clearfix">
+                <div class="col-12 d-flex justify-content-end gap-2">
+                    <button type="button" class="btn btn-danger light" data-bs-dismiss="offcanvas">Cancelar</button>
+                    <button type="submit" class="btn btn-primary me-2">Atualizar</button>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const recompensaId = {{ recompensa.id }};
+    const form = document.getElementById('formEditRecompensa');
+    const uploadArea = document.getElementById('uploadArea');
+    const fileInput = document.getElementById('imagemRecompensa');
+    const imagePreview = document.getElementById('imagePreview');
+    const previewImg = document.getElementById('previewImg');
+    const btnRemoveImage = document.getElementById('btnRemoveImage');
+    // Inicializar selectpicker se jQuery e bootstrap-select estiverem disponíveis
+    if (typeof $ !== 'undefined' && $.fn.selectpicker) {
+        $('.selectpicker').selectpicker();
+    }
+    
+    // Carregar dados quando o offcanvas abrir
+    const offcanvasElement = document.getElementById('offcanvasEditRecompensa');
+    
+    // Inicializar datepicker e selectpicker quando o offcanvas abrir (mesmo padrão do quiz)
+    if (offcanvasElement) {
+        offcanvasElement.addEventListener('shown.bs.offcanvas', function() {
+            if (typeof $ !== 'undefined' && $.fn.datepicker) {
+                $('.datepicker').datepicker({
+                    format: 'dd/mm/yyyy',
+                    autoclose: true,
+                    language: 'pt-BR'
+                });
+            }
+            if (typeof $ !== 'undefined' && $.fn.selectpicker) {
+                $('.selectpicker').selectpicker('refresh');
+            }
+        });
+    }
+    if (offcanvasElement) {
+        offcanvasElement.addEventListener('show.bs.offcanvas', async function() {
+            await carregarDadosRecompensa(recompensaId);
+        });
+    }
+    
+    // Função para carregar dados da recompensa
+    async function carregarDadosRecompensa(id) {
+        try {
+            const response = await fetch(`/dashboard/api/recompensa/${id}`);
+            const result = await response.json();
+            
+            if (result.success && result.data) {
+                const recompensa = result.data;
+                
+                // Preencher campos
+                document.getElementById('nome').value = recompensa.nome || '';
+                document.getElementById('tipo').value = recompensa.tipo || '';
+                document.getElementById('categoria_id').value = recompensa.categoria_id || '';
+                document.getElementById('quantidadeEstoque').value = recompensa.quantidade_estoque || '';
+                document.getElementById('valorReal').value = recompensa.valor_real || '';
+                document.getElementById('prazoRetirada').value = recompensa.prazo_retirada_dias || '';
+                document.getElementById('descricao').value = recompensa.descricao || '';
+                document.getElementById('instrucoes').value = recompensa.instrucoes || '';
+                document.getElementById('custoRecompensa').value = recompensa.custo_recompensa || '';
+                document.getElementById('moeda').value = recompensa.moeda_tipo || 'ouro-prata';
+                
+                // Formatar data de expiração
+                if (recompensa.data_expiracao) {
+                    // Preencher data de expiração (converter de yyyy-mm-dd para dd/mm/yyyy)
+                    if (recompensa.data_expiracao) {
+                        const dataFormatada = recompensa.data_expiracao.match(/^\d{4}-\d{2}-\d{2}$/) 
+                            ? recompensa.data_expiracao.split('-').reverse().join('/')
+                            : recompensa.data_expiracao;
+                        document.getElementById('dataExpiracao').value = dataFormatada;
+                    }
+                }
+                
+                // Preencher operadores
+                if (recompensa.operadores_ids && Array.isArray(recompensa.operadores_ids)) {
+                    if (typeof $ !== 'undefined' && $.fn.selectpicker) {
+                        $('#operador').selectpicker('val', recompensa.operadores_ids.map(String));
+                        $('#operador').selectpicker('refresh');
+                    } else {
+                        // Fallback se selectpicker não estiver disponível
+                        const operadorSelect = document.getElementById('operador');
+                        if (operadorSelect) {
+                            Array.from(operadorSelect.options).forEach(opt => opt.selected = false);
+                            recompensa.operadores_ids.forEach(opId => {
+                                const option = operadorSelect.querySelector(`option[value="${opId}"]`);
+                                if (option) option.selected = true;
+                            });
+                        }
+                    }
+                }
+                
+                // Mostrar imagem se houver
+                if (recompensa.imagem_caminho) {
+                    previewImg.src = '/' + recompensa.imagem_caminho;
+                    uploadArea.style.display = 'none';
+                    imagePreview.style.display = 'block';
+                } else if (recompensa.imagem_base64) {
+                    const mimeType = recompensa.imagem_mime_type || 'image/jpeg';
+                    previewImg.src = `data:${mimeType};base64,${recompensa.imagem_base64}`;
+                    uploadArea.style.display = 'none';
+                    imagePreview.style.display = 'block';
+                }
+            }
+        } catch (error) {
+            console.error('Erro ao carregar dados:', error);
+        }
+    }
+    
+    // Upload de imagem
+    if (uploadArea && fileInput) {
+        uploadArea.addEventListener('click', () => fileInput.click());
+        
+        fileInput.addEventListener('change', function(e) {
+            const file = e.target.files[0];
+            if (file && file.type.startsWith('image/')) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    previewImg.src = e.target.result;
+                    uploadArea.style.display = 'none';
+                    imagePreview.style.display = 'block';
+                };
+                reader.readAsDataURL(file);
+            }
+        });
+        
+        if (btnRemoveImage) {
+            btnRemoveImage.addEventListener('click', function(e) {
+                e.stopPropagation();
+                fileInput.value = '';
+                previewImg.src = '';
+                uploadArea.style.display = 'block';
+                imagePreview.style.display = 'none';
+            });
+        }
+    }
+    
+    
+    // Submissão do formulário
+    if (form) {
+        form.addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            // Validação
+            const camposObrigatorios = [
+                { id: 'nome', nome: 'Nome' },
+                { id: 'tipo', nome: 'Tipo' },
+                { id: 'categoria_id', nome: 'Categoria' },
+                { id: 'quantidadeEstoque', nome: 'Quantidade em Estoque' },
+                { id: 'dataExpiracao', nome: 'Data de Expiração' },
+                { id: 'valorReal', nome: 'Valor Real' },
+                { id: 'prazoRetirada', nome: 'Prazo para Retirada' },
+                { id: 'descricao', nome: 'Descrição' },
+                { id: 'instrucoes', nome: 'Instruções' },
+                { id: 'custoRecompensa', nome: 'Custo da Recompensa' },
+                { id: 'moeda', nome: 'Moeda' }
+            ];
+            
+            let camposVazios = [];
+            camposObrigatorios.forEach(campo => {
+                const elemento = document.getElementById(campo.id);
+                if (elemento && !elemento.value.trim()) {
+                    camposVazios.push(campo.nome);
+                }
+            });
+            
+            // Valida operadores selecionados
+            let operadoresIds = [];
+            if (typeof $ !== 'undefined' && $.fn.selectpicker) {
+                const operadores = $('#operador').selectpicker('val');
+                if (operadores && Array.isArray(operadores)) {
+                    operadoresIds = operadores;
+                }
+            } else {
+                // Fallback se selectpicker não estiver disponível
+                const operadorSelectElement = document.getElementById('operador');
+                if (operadorSelectElement) {
+                    operadoresIds = Array.from(operadorSelectElement.selectedOptions).map(opt => opt.value);
+                }
+            }
+            
+            if (operadoresIds.length === 0) {
+                camposVazios.push('Operador');
+            }
+            
+            if (camposVazios.length > 0) {
+                if (typeof Swal !== 'undefined') {
+                    Swal.fire({
+                        icon: 'warning',
+                        title: 'Campos Obrigatórios',
+                        html: 'Por favor, preencha os seguintes campos:<br><br><strong>' + camposVazios.join('<br>') + '</strong>',
+                        confirmButtonText: 'OK',
+                        confirmButtonColor: '#337ab7'
+                    });
+                } else {
+                    alert('Por favor, preencha todos os campos obrigatórios.');
+                }
+                return;
+            }
+            
+            // Criar FormData
+            const formData = new FormData();
+            formData.append('nome', document.getElementById('nome').value);
+            formData.append('tipo', document.getElementById('tipo').value);
+            formData.append('categoria_id', document.getElementById('categoria_id').value);
+            formData.append('quantidade_estoque', document.getElementById('quantidadeEstoque').value);
+            // Converter data de dd/mm/yyyy para yyyy-mm-dd antes de enviar
+            const dataExpiracaoValue = document.getElementById('dataExpiracao').value;
+            const dataExpiracaoConvertida = dataExpiracaoValue.match(/^\d{2}\/\d{2}\/\d{4}$/) 
+                ? dataExpiracaoValue.split('/').reverse().join('-')
+                : dataExpiracaoValue;
+            formData.append('data_expiracao', dataExpiracaoConvertida);
+            formData.append('valor_real', document.getElementById('valorReal').value);
+            formData.append('moeda_valor', 'EUR');
+            formData.append('prazo_retirada_dias', document.getElementById('prazoRetirada').value);
+            formData.append('descricao', document.getElementById('descricao').value);
+            formData.append('instrucoes', document.getElementById('instrucoes').value);
+            formData.append('custo_recompensa', document.getElementById('custoRecompensa').value);
+            formData.append('moeda_tipo', document.getElementById('moeda').value);
+            
+            // Adicionar operadores como string separada por vírgula
+            const operadoresString = operadoresIds.join(',');
+            formData.append('operadores', operadoresString);
+            
+            if (fileInput && fileInput.files[0]) {
+                formData.append('imagem', fileInput.files[0]);
+            }
+            
+            try {
+                const response = await fetch(`/recompensa/update/${recompensaId}`, {
+                    method: 'POST',
+                    body: formData
+                });
+                
+                const result = await response.json();
+                
+                if (result.success) {
+                    if (typeof Swal !== 'undefined') {
+                        Swal.fire({
+                            icon: 'success',
+                            title: 'Atualizado!',
+                            text: 'Recompensa atualizada com sucesso!',
+                            timer: 2000,
+                            showConfirmButton: false
+                        });
+                    }
+                    
+                    // Fechar offcanvas
+                    if (typeof bootstrap !== 'undefined' && bootstrap.Offcanvas) {
+                        const bsOffcanvas = bootstrap.Offcanvas.getInstance(offcanvasElement);
+                        if (bsOffcanvas) {
+                            bsOffcanvas.hide();
+                        }
+                    } else if (offcanvasElement) {
+                        offcanvasElement.classList.remove('show');
+                    }
+                    
+                    // Recarregar página
+                    setTimeout(() => {
+                        window.location.reload();
+                    }, 2000);
+                } else {
+                    if (typeof Swal !== 'undefined') {
+                        Swal.fire({
+                            icon: 'error',
+                            title: 'Erro!',
+                            text: result.message || 'Erro ao atualizar recompensa',
+                            confirmButtonColor: '#dc3545'
+                        });
+                    } else {
+                        alert('Erro ao atualizar recompensa');
+                    }
+                }
+            } catch (error) {
+                console.error('Erro ao atualizar:', error);
+                if (typeof Swal !== 'undefined') {
+                    Swal.fire({
+                        icon: 'error',
+                        title: 'Erro!',
+                        text: 'Erro ao atualizar recompensa',
+                        confirmButtonColor: '#dc3545'
+                    });
+                } else {
+                    alert('Erro ao atualizar recompensa');
+                }
+            }
+        });
+    }
+});
+</script>
+
+<style>
+/* Modal offcanvas */
+.custom-offcanvas {
+    width: 650px !important;
+    background: #ffffff;
+}
+
+.offcanvas-header {
+    border-bottom: 1px solid #e9ecef;
+    padding: 1.5rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.modal-title {
+    font-size: 1.25rem;
+    font-weight: 600;
+    color: #2c3e50;
+    margin: 0;
+}
+
+.btn-close-custom {
+    width: 2rem;
+    height: 2rem;
+    background-color: #f8d7da;
+    border: none;
+    border-radius: 0.25rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #721c24;
+    cursor: pointer;
+}
+
+.btn-close-custom:hover {
+    background-color: #f5c6cb;
+}
+
+.offcanvas-body {
+    padding: 1.5rem;
+    overflow-y: auto;
+    max-height: calc(100vh - 80px);
+}
+
+/* Upload de Imagem */
+.upload-area {
+    border: 2px dashed #ced4da;
+    border-radius: 0.5rem;
+    padding: 3rem 2rem;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    background-color: #f8f9fa;
+}
+
+.upload-area:hover {
+    border-color: #007bff;
+    background-color: #e9f5ff;
+}
+
+.upload-icon {
+    font-size: 3rem;
+    color: #6c757d;
+    margin-bottom: 1rem;
+}
+
+.upload-text {
+    color: #6c757d;
+    font-size: 0.9rem;
+    margin: 0;
+}
+
+.image-preview {
+    position: relative;
+    margin-top: 1rem;
+    border-radius: 0.5rem;
+    overflow: hidden;
+}
+
+.image-preview img {
+    width: 100%;
+    height: auto;
+    display: block;
+}
+
+.btn-remove-image {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    width: 30px;
+    height: 30px;
+    background-color: #dc3545;
+    color: white;
+    border: none;
+    border-radius: 50%;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background-color 0.2s ease;
+}
+
+.btn-remove-image:hover {
+    background-color: #c82333;
+}
+
+/* Layout do formulário */
+.form-row-inline {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+    margin-bottom: 1rem;
+}
+
+.form-group {
+    margin-bottom: 1.5rem;
+}
+
+.form-label {
+    display: block;
+    font-weight: 600;
+    color: #2c3e50;
+    margin-bottom: 0.5rem;
+    font-size: 0.875rem;
+}
+
+.required {
+    color: #dc3545;
+    margin-left: 0.25rem;
+}
+
+.form-control {
+    width: 100%;
+    padding: 0.75rem;
+    border: 1px solid #ced4da;
+    border-radius: 0.375rem;
+    font-size: 0.875rem;
+    transition: border-color 0.15s ease-in-out, box-shadow 0.15s ease-in-out;
+}
+
+.form-control:focus {
+    border-color: #007bff;
+    outline: 0;
+    box-shadow: 0 0 0 0.2rem rgba(0, 123, 255, 0.25);
+}
+
+.form-text {
+    display: block;
+    margin-top: 0.5rem;
+    font-size: 0.8rem;
+}
+
+.text-muted {
+    color: #6c757d !important;
+}
+
+/* Input com sufixo */
+.input-with-suffix {
+    display: flex;
+    align-items: stretch;
+}
+
+.input-with-suffix .form-control {
+    border-top-right-radius: 0;
+    border-bottom-right-radius: 0;
+    border-right: none;
+}
+
+.input-suffix {
+    background-color: #e9ecef;
+    border: 1px solid #ced4da;
+    border-left: none;
+    border-top-right-radius: 0.375rem;
+    border-bottom-right-radius: 0.375rem;
+    padding: 0.75rem 1rem;
+    display: flex;
+    align-items: center;
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: #495057;
+    min-width: 60px;
+    justify-content: center;
+}
+
+.input-suffix-long {
+    background-color: #e9ecef;
+    border: 1px solid #ced4da;
+    border-left: none;
+    border-top-right-radius: 0.375rem;
+    border-bottom-right-radius: 0.375rem;
+    padding: 0.75rem 1rem;
+    display: flex;
+    align-items: center;
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: #495057;
+    white-space: nowrap;
+}
+
+/* Section Title */
+.section-title {
+    font-size: 1rem;
+    font-weight: 700;
+    color: #2c3e50;
+    margin-bottom: 1rem;
+    margin-top: 1rem;
+}
+
+
+/* Botões de ação */
+.clearfix {
+    display: flex;
+    justify-content: flex-end;
+    gap: 0.5rem;
+    margin-top: 2rem;
+    padding-top: 1rem;
+}
+
+/* Estilo específico para botões de ação (não o botão de fechar) */
+.btn-danger.light:not(.btn-square) {
+    background-color: #f8d7da;
+    color: #721c24;
+    border: none;
+    padding: 0.625rem 1.25rem;
+    border-radius: 0.375rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background-color 0.15s ease-in-out;
+    font-size: 0.875rem;
+}
+
+.btn-danger.light:not(.btn-square):hover {
+    background-color: #f5c6cb;
+    color: #721c24;
+}
+
+.btn-primary {
+    background-color: #007bff;
+    color: #ffffff;
+    border: none;
+    padding: 0.625rem 1.25rem;
+    border-radius: 0.375rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background-color 0.15s ease-in-out;
+    font-size: 0.875rem;
+}
+
+.btn-primary:hover {
+    background-color: #0056b3;
+    color: #ffffff;
+}
+
+@media (max-width: 768px) {
+    .custom-offcanvas {
+        width: 100% !important;
+    }
+    
+    .form-row-inline {
+        grid-template-columns: 1fr;
+    }
+    
+    .input-suffix-long {
+        font-size: 0.75rem;
+        padding: 0.75rem 0.5rem;
+    }
+    
+    .upload-area {
+        padding: 2rem 1rem;
+    }
+    
+    .upload-icon {
+        font-size: 2rem;
+    }
+}
+</style>
+{% endblock %}

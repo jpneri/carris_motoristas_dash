@@ -1,0 +1,1801 @@
+{% extends "base.twig" %}
+
+{% block content %}
+<!-- Start - Page Title & Breadcrumb -->
+<div class="page-title">
+	<nav aria-label="breadcrumb">
+		<ol class="breadcrumb">
+			<li class="breadcrumb-item">
+				<a href="/">Admin</a>
+			</li>
+			<li class="breadcrumb-item active" aria-current="page"><strong>Configurações</strong></li>
+		</ol>
+	</nav>
+</div>
+<!-- End - Page Title & Breadcrumb -->
+
+<div class="container-fluid">
+    <!-- Bloco Principal -->
+    <div class="main-block">
+        <!-- Header com Título -->
+        <div class="header-section">
+            <h1 class="page-title">Configurações</h1>
+        </div>
+
+        <!-- Abas de Navegação -->
+        <div class="tabs-section">
+            <ul class="nav nav-tabs" role="tablist">
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link active" id="geral-tab" data-bs-toggle="tab" data-bs-target="#geral" type="button" role="tab" aria-controls="geral" aria-selected="true">Geral</button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link" id="modelos-notificacao-tab" data-bs-toggle="tab" data-bs-target="#modelos-notificacao" type="button" role="tab" aria-controls="modelos-notificacao" aria-selected="false">Modelos de notificação</button>
+                </li>
+            </ul>
+        </div>
+
+        <!-- Conteúdo das Abas -->
+        <div class="tab-content" id="configuracao-tab-content">
+            <!-- Aba Geral -->
+            <div class="tab-pane fade show active" id="geral" role="tabpanel" aria-labelledby="geral-tab">
+                <div class="configuracao-content">
+                    <!-- Cards Container -->
+                    <div class="cards-container" style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; margin-top: 32px; padding: 0 32px 32px 32px;">
+                        
+                        <!-- Card Moeda Ouro -->
+                        <div class="config-card" style="background: #ffffff; border-radius: 16px; padding: 32px; box-shadow: 0 8px 24px rgba(15, 23, 42, 0.08);">
+                            <!-- Título -->
+                            <h2 style="text-align: center; font-size: 28px; font-weight: 700; margin: 0 0 6px 0; color: #111827;">{{ moeda_ouro.nome|default('Ouro') }}</h2>
+                            
+                            <!-- Expira em -->
+                            <p style="text-align: center; color: #6b7280; font-size: 14px; margin: 0 0 28px 0;">Expira em {{ (moeda_ouro.expira_em|default(180) / 30)|round }} meses</p>
+                            
+                            <!-- Estatísticas em Grid 2x2 -->
+                            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 24px;">
+                                <div style="background: {{ moeda_ouro.cor_base|default('#FEF3C7') }}; border-radius: 10px; padding: 14px 18px; text-align: center;">
+                                    <div style="font-size: 26px; font-weight: 700; color: #111827; margin-bottom: 4px; letter-spacing: 0.02em;">{{ estatisticas_ouro.distribuidos|default(0)|number_format(0, ',', ' ') }}</div>
+                                    <div style="font-size: 12px; color: #6b7280;">Distribuídos</div>
+                                </div>
+                                <div style="background: {{ moeda_ouro.cor_base|default('#FEF3C7') }}; border-radius: 10px; padding: 14px 18px; text-align: center;">
+                                    <div style="font-size: 26px; font-weight: 700; color: #111827; margin-bottom: 4px; letter-spacing: 0.02em;">{{ estatisticas_ouro.guardados|default(0)|number_format(0, ',', ' ') }}</div>
+                                    <div style="font-size: 12px; color: #6b7280;">Guardados</div>
+                                </div>
+                                <div style="background: {{ moeda_ouro.cor_base|default('#FEF3C7') }}; border-radius: 10px; padding: 14px 18px; text-align: center;">
+                                    <div style="font-size: 26px; font-weight: 700; color: #111827; margin-bottom: 4px; letter-spacing: 0.02em;">{{ estatisticas_ouro.expirados|default(0)|number_format(0, ',', ' ') }}</div>
+                                    <div style="font-size: 12px; color: #6b7280;">Expirados</div>
+                                </div>
+                                <div style="background: {{ moeda_ouro.cor_base|default('#FEF3C7') }}; border-radius: 10px; padding: 14px 18px; text-align: center;">
+                                    <div style="font-size: 26px; font-weight: 700; color: #111827; margin-bottom: 4px; letter-spacing: 0.02em;">{{ estatisticas_ouro.gastos|default(0)|number_format(0, ',', ' ') }}</div>
+                                    <div style="font-size: 12px; color: #6b7280;">Gastos</div>
+                                </div>
+                            </div>
+                            
+                            <!-- Botão Editar -->
+                            <button type="button" class="btn-editar" data-bs-toggle="offcanvas" data-bs-target="#offcanvasMoedaOuro" style="width: 100%; background-color: #FCD34D; color: #111827; border: none; border-radius: 8px; padding: 12px 24px; font-size: 14px; font-weight: 600; cursor: pointer; transition: background-color 0.2s ease;">
+                                Editar
+                            </button>
+                        </div>
+
+                        <!-- Card Moeda Prata -->
+                        <div class="config-card" style="background: #ffffff; border-radius: 16px; padding: 32px; box-shadow: 0 8px 24px rgba(15, 23, 42, 0.08);">
+                            <!-- Título -->
+                            <h2 style="text-align: center; font-size: 28px; font-weight: 700; margin: 0 0 6px 0; color: #111827;">{{ moeda_prata.nome|default('Prata') }}</h2>
+                            
+                            <!-- Expira em -->
+                            <p style="text-align: center; color: #6b7280; font-size: 14px; margin: 0 0 28px 0;">Expira em {{ (moeda_prata.expira_em|default(90) / 30)|round }} meses</p>
+                            
+                            <!-- Estatísticas em Grid 2x2 -->
+                            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 24px;">
+                                <div style="background: {{ moeda_prata.cor_base|default('#f3f4f6') }}; border-radius: 10px; padding: 14px 18px; text-align: center;">
+                                    <div style="font-size: 26px; font-weight: 700; color: #111827; margin-bottom: 4px; letter-spacing: 0.02em;">{{ estatisticas_prata.distribuidos|default(0)|number_format(0, ',', ' ') }}</div>
+                                    <div style="font-size: 12px; color: #6b7280;">Distribuídos</div>
+                                </div>
+                                <div style="background: {{ moeda_prata.cor_base|default('#f3f4f6') }}; border-radius: 10px; padding: 14px 18px; text-align: center;">
+                                    <div style="font-size: 26px; font-weight: 700; color: #111827; margin-bottom: 4px; letter-spacing: 0.02em;">{{ estatisticas_prata.guardados|default(0)|number_format(0, ',', ' ') }}</div>
+                                    <div style="font-size: 12px; color: #6b7280;">Guardados</div>
+                                </div>
+                                <div style="background: {{ moeda_prata.cor_base|default('#f3f4f6') }}; border-radius: 10px; padding: 14px 18px; text-align: center;">
+                                    <div style="font-size: 26px; font-weight: 700; color: #111827; margin-bottom: 4px; letter-spacing: 0.02em;">{{ estatisticas_prata.expirados|default(0)|number_format(0, ',', ' ') }}</div>
+                                    <div style="font-size: 12px; color: #6b7280;">Expirados</div>
+                                </div>
+                                <div style="background: {{ moeda_prata.cor_base|default('#f3f4f6') }}; border-radius: 10px; padding: 14px 18px; text-align: center;">
+                                    <div style="font-size: 26px; font-weight: 700; color: #111827; margin-bottom: 4px; letter-spacing: 0.02em;">{{ estatisticas_prata.gastos|default(0)|number_format(0, ',', ' ') }}</div>
+                                    <div style="font-size: 12px; color: #6b7280;">Gastos</div>
+                                </div>
+                            </div>
+                            
+                            <!-- Botão Editar -->
+                            <button type="button" class="btn-editar" data-bs-toggle="offcanvas" data-bs-target="#offcanvasMoedaPrata" style="width: 100%; background-color: #FCD34D; color: #111827; border: none; border-radius: 8px; padding: 12px 24px; font-size: 14px; font-weight: 600; cursor: pointer; transition: background-color 0.2s ease;">
+                                Editar
+                            </button>
+                        </div>
+
+                        <!-- Card Ganho de XP -->
+                        <div class="config-card" style="background: #ffffff; border-radius: 16px; padding: 32px; box-shadow: 0 8px 24px rgba(15, 23, 42, 0.08);">
+                            <!-- Header com Título e Botão -->
+                            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px;">
+                                <h2 style="font-size: 20px; font-weight: 700; margin: 0; color: #111827;">Ganho de XP (Experiência)</h2>
+                                <button type="button" class="btn-editar-small" data-bs-toggle="offcanvas" data-bs-target="#offcanvasGanhoXP" style="background-color: #FCD34D; color: #111827; border: none; border-radius: 8px; padding: 8px 16px; font-size: 12px; font-weight: 600; cursor: pointer;">
+                                    Editar
+                                </button>
+                            </div>
+                            
+                            <!-- Lista de Atividades -->
+                            <div style="display: flex; flex-direction: column; gap: 12px;">
+                                {% set atividades = [
+                                    { key: 'feedback', name: 'Envio de Feedback' },
+                                    { key: 'quiz', name: 'Envio de Quiz' },
+                                    { key: 'desafio', name: 'Conclusão de Desafio' },
+                                    { key: 'desafio_grupo', name: 'Conclusão de Desafio em Grupo' },
+                                    { key: 'modulo', name: 'Conclusão de Módulo' },
+                                    { key: 'formacao', name: 'Conclusão da Formação' }
+                                ] %}
+                                {% for atividade in atividades %}
+                                    {% set regra = regras_xp[atividade.key]|default(null) %}
+                                    {% set xp_value = regra ? regra.xp_amount : 0 %}
+                                    <div style="display: flex; justify-content: space-between; align-items: center; padding: 12px 0; {% if not loop.last %}border-bottom: 1px solid #f3f4f6;{% endif %}">
+                                        <span style="font-size: 14px; color: #111827;">{{ atividade.name }}</span>
+                                        <span style="font-size: 14px; font-weight: 600; color: #111827;">{{ xp_value }} XP</span>
+                                    </div>
+                                {% endfor %}
+                            </div>
+                        </div>
+
+                        <!-- Card Operador -->
+                        <div class="config-card" style="background: #ffffff; border-radius: 16px; padding: 32px; box-shadow: 0 8px 24px rgba(15, 23, 42, 0.08); grid-column: 3; grid-row: 2;">
+                            <!-- Header com Título e Botão -->
+                            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px;">
+                                <h2 style="font-size: 20px; font-weight: 700; margin: 0; color: #111827;">Operador</h2>
+                                <button type="button" class="btn-editar-small" data-bs-toggle="offcanvas" data-bs-target="#offcanvasOperador" style="background-color: #FCD34D; color: #111827; border: none; border-radius: 8px; padding: 8px 16px; font-size: 12px; font-weight: 600; cursor: pointer;">
+                                    Editar
+                                </button>
+                            </div>
+                            
+                            <!-- Lista de Áreas -->
+                            <div style="display: flex; flex-direction: column; gap: 12px;">
+                                <div style="display: flex; justify-content: space-between; align-items: center; padding: 12px 0; border-bottom: 1px solid #f3f4f6;">
+                                    <span style="font-size: 14px; color: #111827;">Área 1</span>
+                                    <span style="font-size: 14px; font-weight: 600; color: #111827;">{{ operadores_config.area1|default('Viação Alvorada') }}</span>
+                                </div>
+                                <div style="display: flex; justify-content: space-between; align-items: center; padding: 12px 0; border-bottom: 1px solid #f3f4f6;">
+                                    <span style="font-size: 14px; color: #111827;">Área 2</span>
+                                    <span style="font-size: 14px; font-weight: 600; color: #111827;">{{ operadores_config.area2|default('Rodoviária de Lisboa') }}</span>
+                                </div>
+                                <div style="display: flex; justify-content: space-between; align-items: center; padding: 12px 0; border-bottom: 1px solid #f3f4f6;">
+                                    <span style="font-size: 14px; color: #111827;">Área 3</span>
+                                    <span style="font-size: 14px; font-weight: 600; color: #111827;">{{ operadores_config.area3|default('Transportes Sul do Tejo') }}</span>
+                                </div>
+                                <div style="display: flex; justify-content: space-between; align-items: center; padding: 12px 0;">
+                                    <span style="font-size: 14px; color: #111827;">Área 4</span>
+                                    <span style="font-size: 14px; font-weight: 600; color: #111827;">{{ operadores_config.area4|default('Alsa Todi') }}</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Aba Modelos de notificação -->
+            <div class="tab-pane fade" id="modelos-notificacao" role="tabpanel" aria-labelledby="modelos-notificacao-tab">
+                <div class="configuracao-content" style="padding: 0 32px 32px 32px;">
+                    <p style="margin: 24px 0 8px 0; font-size: 14px; color: #6b7280; max-width: 920px;">
+                        Modelos usados pelo motor multi-canal (caixa de entrada, push, e-mail). Cada linha corresponde à versão mais recente por combinação chave + canal + idioma.
+                        As secções abaixo organizam os modelos por área do produto (prefixo da chave do evento).
+                        Chave, canal, idioma e versão são escolhidos em listas para evitar erros de digitação.
+                    </p>
+                    <div style="display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: 12px; margin-top: 20px;">
+                        <button type="button" id="btnNovoTemplateNotif" class="btn-editar" style="background-color: #FCD34D; color: #111827; border: none; border-radius: 8px; padding: 12px 22px; font-size: 14px; font-weight: 600; cursor: pointer;">
+                            Novo modelo
+                        </button>
+                    </div>
+                    {% if templates_notificacao_total|default(0) == 0 %}
+                    <div class="config-card" style="background: #ffffff; border-radius: 16px; padding: 40px 32px; box-shadow: 0 8px 24px rgba(15, 23, 42, 0.08); margin-top: 24px; text-align: center;">
+                        <p style="margin: 0; font-size: 15px; color: #6b7280;">Ainda não existem modelos na base de dados. Execute a migração ou utilize <strong>Novo modelo</strong> para criar o primeiro registo.</p>
+                    </div>
+                    {% else %}
+                    <div style="display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin: 16px 0 8px 0;">
+                        <span style="font-size: 13px; font-weight: 600; color: #111827;">Total de modelos (versão atual)</span>
+                        <span style="background: #fef3c7; color: #92400e; font-size: 12px; font-weight: 600; padding: 4px 10px; border-radius: 999px;">{{ templates_notificacao_total }}</span>
+                    </div>
+                    {% for area in templates_notificacao_areas %}
+                    <div class="config-card" style="background: #ffffff; border-radius: 16px; padding: 28px 28px 24px 28px; box-shadow: 0 8px 24px rgba(15, 23, 42, 0.08); margin-top: 24px;">
+                        <h2 style="font-size: 18px; font-weight: 700; margin: 0 0 8px 0; color: #111827;">{{ area.titulo }}</h2>
+                        <p style="font-size: 13px; color: #6b7280; margin: 0 0 20px 0; line-height: 1.45;">{{ area.descricao }}</p>
+                        <div style="overflow-x: auto;">
+                            <table style="width: 100%; border-collapse: collapse; font-size: 14px;">
+                                <thead>
+                                    <tr style="border-bottom: 2px solid #e9ecef; text-align: left; color: #6b7280; font-size: 11px; text-transform: uppercase; letter-spacing: 0.04em;">
+                                        <th style="padding: 10px 12px 10px 0; font-weight: 600;">Evento</th>
+                                        <th style="padding: 10px 12px; font-weight: 600;">Chave</th>
+                                        <th style="padding: 10px 12px; font-weight: 600;">Canal</th>
+                                        <th style="padding: 10px 12px; font-weight: 600;">Idioma</th>
+                                        <th style="padding: 10px 12px; font-weight: 600;">Assunto (prévia)</th>
+                                        <th style="padding: 10px 12px; font-weight: 600;">Estado</th>
+                                        <th style="padding: 10px 0 10px 12px; font-weight: 600; text-align: right;">Ações</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for row in area.templates %}
+                                    <tr style="border-bottom: 1px solid #f3f4f6;">
+                                        <td style="padding: 12px 12px 12px 0; vertical-align: top; color: #111827; font-weight: 500;">{{ row.evento_descricao|default(row.chave) }}</td>
+                                        <td style="padding: 12px; vertical-align: top; color: #374151; font-family: ui-monospace, monospace; font-size: 12px;">{{ row.chave }}</td>
+                                        <td style="padding: 12px; vertical-align: top; color: #374151;">{{ row.canal_label }}</td>
+                                        <td style="padding: 12px; vertical-align: top; color: #374151;">{{ row.locale|default('pt-PT') }}</td>
+                                        <td style="padding: 12px; vertical-align: top; color: #6b7280; font-size: 13px; max-width: 220px;">{{ row.assunto_previa }}</td>
+                                        <td style="padding: 12px; vertical-align: top;">
+                                            {% if row.ativo %}
+                                            <span style="font-size: 12px; font-weight: 600; color: #065f46;">{{ row.ativo_label }}</span>
+                                            {% else %}
+                                            <span style="font-size: 12px; font-weight: 600; color: #9ca3af;">{{ row.ativo_label }}</span>
+                                            {% endif %}
+                                        </td>
+                                        <td style="padding: 12px 0 12px 12px; vertical-align: top; text-align: right; white-space: nowrap;">
+                                            <div style="display: inline-flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end;">
+                                                <button type="button" class="btn-editar-template-notif btn-editar-small" data-template-id="{{ row.id }}" data-bs-toggle="offcanvas" data-bs-target="#offcanvasTemplateNotificacao" style="background-color: #FCD34D; color: #111827; border: none; border-radius: 8px; padding: 8px 14px; font-size: 12px; font-weight: 600; cursor: pointer;">
+                                                    Editar
+                                                </button>
+                                                <button type="button" class="btn-eliminar-template-notif" data-template-id="{{ row.id }}" style="background-color: #fef2f2; color: #991b1b; border: 1px solid #fecaca; border-radius: 8px; padding: 8px 14px; font-size: 12px; font-weight: 600; cursor: pointer;">
+                                                    Eliminar
+                                                </button>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                    {% endfor %}
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Offcanvas - Editar Moeda Ouro -->
+<div class="offcanvas offcanvas-end custom-offcanvas" tabindex="-1" id="offcanvasMoedaOuro">
+    <div class="offcanvas-header">
+        <h2 class="modal-title">Editar Moeda 1 (Ouro)</h2>
+        <button type="button" class="btn-close-custom" data-bs-dismiss="offcanvas" aria-label="Close">
+            <i class="fa-solid fa-xmark"></i>
+        </button>
+    </div>
+    <div class="offcanvas-body">
+        <form id="formEditarMoedaOuro">
+            <!-- Pré-visualização da Cor -->
+            <div class="form-group" style="margin-bottom: 24px;">
+                <label class="form-label" style="display: block; font-weight: 600; color: #2c3e50; margin-bottom: 0.5rem; font-size: 0.875rem;">Pré-visualização</label>
+                <div style="position: relative; width: 100%; height: 120px; border-radius: 12px; background-color: #FFF5B2; border: 2px solid #e9ecef; overflow: hidden;">
+                    <button type="button" class="btn-edit-color" style="position: absolute; bottom: 12px; right: 12px; width: 40px; height: 40px; background-color: #007bff; border: none; border-radius: 8px; display: flex; align-items: center; justify-content: center; cursor: pointer; box-shadow: 0 2px 8px rgba(0,0,0,0.15);">
+                        <i class="fa-solid fa-pencil" style="color: white; font-size: 14px;"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Campo Nome -->
+            <div class="form-group" style="margin-bottom: 24px;">
+                <label for="nomeMoedaOuro" class="form-label">Nome<span class="required">*</span></label>
+                <input type="text" class="form-control" id="nomeMoedaOuro" placeholder="Nome da moeda" value="{{ moeda_ouro.nome|default('Ouro') }}" required>
+            </div>
+
+            <!-- Campo Expira em -->
+            <div class="form-group" style="margin-bottom: 24px;">
+                <label for="expiraMoedaOuro" class="form-label">Expira em<span class="required">*</span></label>
+                <div style="display: flex; align-items: center; gap: 8px;">
+                    <input type="number" class="form-control" id="expiraMoedaOuro" placeholder="Dias" value="{{ moeda_ouro.expira_em|default(180) }}" required style="flex: 1;">
+                    <span style="background-color: #f8f9fa; padding: 0.75rem 16px; border: 1px solid #ced4da; border-radius: 0.375rem; color: #495057; font-size: 0.875rem; white-space: nowrap;">Dias</span>
+                </div>
+            </div>
+
+            <!-- Campo Cor base -->
+            <div class="form-group" style="margin-bottom: 32px;">
+                <label for="corBaseMoedaOuro" class="form-label">Cor base<span class="required">*</span></label>
+                <input type="text" class="form-control" id="corBaseMoedaOuro" placeholder="#FFFFFF" value="{{ moeda_ouro.cor_base|default('#FFF5B2') }}" required>
+            </div>
+
+            <!-- Botões de Ação -->
+            <div class="form-actions">
+                <button type="button" class="btn btn-cancel" data-bs-dismiss="offcanvas">Cancelar</button>
+                <button type="submit" class="btn btn-register">Registrar</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Modal Offcanvas - Editar Moeda Prata -->
+<div class="offcanvas offcanvas-end custom-offcanvas" tabindex="-1" id="offcanvasMoedaPrata">
+    <div class="offcanvas-header">
+        <h2 class="modal-title">Editar Moeda 2 (Prata)</h2>
+        <button type="button" class="btn-close-custom" data-bs-dismiss="offcanvas" aria-label="Close">
+            <i class="fa-solid fa-xmark"></i>
+        </button>
+    </div>
+    <div class="offcanvas-body">
+        <form id="formEditarMoedaPrata">
+            <!-- Espaço para Imagem/Ícone -->
+            <div class="form-group" style="margin-bottom: 24px;">
+                <label class="form-label" style="display: block; font-weight: 600; color: #2c3e50; margin-bottom: 0.5rem; font-size: 0.875rem;">Ícone</label>
+                <div style="position: relative; width: 120px; height: 120px; border-radius: 12px; background-color: #f3f4f6; border: 2px solid #e9ecef; overflow: hidden; display: flex; align-items: center; justify-content: center;">
+                    <button type="button" class="btn-edit-icon" style="position: absolute; bottom: 12px; right: 12px; width: 40px; height: 40px; background-color: #007bff; border: none; border-radius: 50%; display: flex; align-items: center; justify-content: center; cursor: pointer; box-shadow: 0 2px 8px rgba(0,0,0,0.15);">
+                        <i class="fa-solid fa-pencil" style="color: white; font-size: 14px;"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Campo Nome -->
+            <div class="form-group" style="margin-bottom: 24px;">
+                <label for="nomeMoedaPrata" class="form-label">Nome<span class="required">*</span></label>
+                <input type="text" class="form-control" id="nomeMoedaPrata" placeholder="Nome da moeda" value="{{ moeda_prata.nome|default('Prata') }}" required>
+            </div>
+
+            <!-- Campo Expira em -->
+            <div class="form-group" style="margin-bottom: 24px;">
+                <label for="expiraMoedaPrata" class="form-label">Expira em<span class="required">*</span></label>
+                <div style="display: flex; align-items: center; gap: 8px;">
+                    <input type="number" class="form-control" id="expiraMoedaPrata" placeholder="Dias" value="{{ moeda_prata.expira_em|default(90) }}" required style="flex: 1;">
+                    <span style="background-color: #f8f9fa; padding: 0.75rem 16px; border: 1px solid #ced4da; border-radius: 0.375rem; color: #495057; font-size: 0.875rem; white-space: nowrap;">Dias</span>
+                </div>
+            </div>
+
+            <!-- Campo Cor base -->
+            <div class="form-group" style="margin-bottom: 32px;">
+                <label for="corBaseMoedaPrata" class="form-label">Cor base<span class="required">*</span></label>
+                <input type="text" class="form-control" id="corBaseMoedaPrata" placeholder="#FFFFFF" value="{{ moeda_prata.cor_base|default('#F2F2F2') }}" required>
+            </div>
+
+            <!-- Botões de Ação -->
+            <div class="form-actions">
+                <button type="button" class="btn btn-cancel" data-bs-dismiss="offcanvas">Cancelar</button>
+                <button type="submit" class="btn btn-register">Registrar</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Modal Offcanvas - Editar Ganho de XP -->
+<div class="offcanvas offcanvas-end custom-offcanvas" tabindex="-1" id="offcanvasGanhoXP">
+    <div class="offcanvas-header">
+        <h2 class="modal-title">Editar Ganho de XP (Experiência)</h2>
+        <button type="button" class="btn-close-custom" data-bs-dismiss="offcanvas" aria-label="Close">
+            <i class="fa-solid fa-xmark"></i>
+        </button>
+    </div>
+    <div class="offcanvas-body">
+        <form id="formEditarGanhoXP">
+            <!-- Formulário em 2 colunas -->
+            <div class="form-row" style="display: flex; gap: 2rem; margin-bottom: 2rem;">
+                <!-- Coluna Esquerda -->
+                <div class="form-column" style="flex: 1;">
+                    <!-- Envio de Feedback -->
+                    <div class="form-group" style="margin-bottom: 24px;">
+                        <label for="envioFeedback" class="form-label">Envio de Feedback</label>
+                        <div style="display: flex; align-items: center; gap: 8px;">
+                            <input type="number" class="form-control" id="envioFeedback" data-activity-id="{% if regras_xp.feedback.id is defined and regras_xp.feedback.id %}{{ regras_xp.feedback.id }}{% else %}{% endif %}" placeholder="0" value="{{ regras_xp.feedback.xp_amount|default(30) }}" required style="flex: 1;">
+                            <span style="background-color: #f8f9fa; padding: 0.75rem 16px; border: 1px solid #ced4da; border-radius: 0.375rem; color: #495057; font-size: 0.875rem; white-space: nowrap;">XP</span>
+                        </div>
+                    </div>
+
+                    <!-- Conclusão de Desafio -->
+                    <div class="form-group" style="margin-bottom: 24px;">
+                        <label for="conclusaoDesafio" class="form-label">Conclusão de Desafio</label>
+                        <div style="display: flex; align-items: center; gap: 8px;">
+                            <input type="number" class="form-control" id="conclusaoDesafio" data-activity-id="{% if regras_xp.desafio.id is defined and regras_xp.desafio.id %}{{ regras_xp.desafio.id }}{% else %}{% endif %}" placeholder="0" value="{{ regras_xp.desafio.xp_amount|default(50) }}" required style="flex: 1;">
+                            <span style="background-color: #f8f9fa; padding: 0.75rem 16px; border: 1px solid #ced4da; border-radius: 0.375rem; color: #495057; font-size: 0.875rem; white-space: nowrap;">XP</span>
+                        </div>
+                    </div>
+
+                    <!-- Conclusão de Módulo -->
+                    <div class="form-group" style="margin-bottom: 24px;">
+                        <label for="conclusaoModulo" class="form-label">Conclusão de Módulo</label>
+                        <div style="display: flex; align-items: center; gap: 8px;">
+                            <input type="number" class="form-control" id="conclusaoModulo" data-activity-id="{% if regras_xp.modulo.id is defined and regras_xp.modulo.id %}{{ regras_xp.modulo.id }}{% else %}{% endif %}" placeholder="0" value="{{ regras_xp.modulo.xp_amount|default(30) }}" required style="flex: 1;">
+                            <span style="background-color: #f8f9fa; padding: 0.75rem 16px; border: 1px solid #ced4da; border-radius: 0.375rem; color: #495057; font-size: 0.875rem; white-space: nowrap;">XP</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Coluna Direita -->
+                <div class="form-column" style="flex: 1;">
+                    <!-- Envio de Quiz -->
+                    <div class="form-group" style="margin-bottom: 24px;">
+                        <label for="envioQuiz" class="form-label">Envio de Quiz</label>
+                        <div style="display: flex; align-items: center; gap: 8px;">
+                            <input type="number" class="form-control" id="envioQuiz" data-activity-id="{% if regras_xp.quiz.id is defined and regras_xp.quiz.id %}{{ regras_xp.quiz.id }}{% else %}{% endif %}" placeholder="0" value="{{ regras_xp.quiz.xp_amount|default(50) }}" required style="flex: 1;">
+                            <span style="background-color: #f8f9fa; padding: 0.75rem 16px; border: 1px solid #ced4da; border-radius: 0.375rem; color: #495057; font-size: 0.875rem; white-space: nowrap;">XP</span>
+                        </div>
+                    </div>
+
+                    <!-- Conclusão de Desafio em Grupo -->
+                    <div class="form-group" style="margin-bottom: 24px;">
+                        <label for="conclusaoDesafioGrupo" class="form-label">Conclusão de Desafio em Grupo</label>
+                        <div style="display: flex; align-items: center; gap: 8px;">
+                            <input type="number" class="form-control" id="conclusaoDesafioGrupo" data-activity-id="{% if regras_xp.desafio_grupo.id is defined and regras_xp.desafio_grupo.id %}{{ regras_xp.desafio_grupo.id }}{% else %}{% endif %}" placeholder="0" value="{{ regras_xp.desafio_grupo.xp_amount|default(80) }}" required style="flex: 1;">
+                            <span style="background-color: #f8f9fa; padding: 0.75rem 16px; border: 1px solid #ced4da; border-radius: 0.375rem; color: #495057; font-size: 0.875rem; white-space: nowrap;">XP</span>
+                        </div>
+                    </div>
+
+                    <!-- Conclusão da Formação -->
+                    <div class="form-group" style="margin-bottom: 24px;">
+                        <label for="conclusaoFormacao" class="form-label">Conclusão da Formação</label>
+                        <div style="display: flex; align-items: center; gap: 8px;">
+                            <input type="number" class="form-control" id="conclusaoFormacao" data-activity-id="{% if regras_xp.formacao.id is defined and regras_xp.formacao.id %}{{ regras_xp.formacao.id }}{% else %}{% endif %}" placeholder="0" value="{{ regras_xp.formacao.xp_amount|default(100) }}" required style="flex: 1;">
+                            <span style="background-color: #f8f9fa; padding: 0.75rem 16px; border: 1px solid #ced4da; border-radius: 0.375rem; color: #495057; font-size: 0.875rem; white-space: nowrap;">XP</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Botões de Ação -->
+            <div class="form-actions">
+                <button type="button" class="btn btn-cancel" data-bs-dismiss="offcanvas">Cancelar</button>
+                <button type="submit" class="btn btn-register">Registrar</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Modal Offcanvas - Editar Operador -->
+<div class="offcanvas offcanvas-end custom-offcanvas" tabindex="-1" id="offcanvasOperador">
+    <div class="offcanvas-header">
+        <h2 class="modal-title">Editar Operador</h2>
+        <button type="button" class="btn-close-custom" data-bs-dismiss="offcanvas" aria-label="Close">
+            <i class="fa-solid fa-xmark"></i>
+        </button>
+    </div>
+    <div class="offcanvas-body">
+        <form id="formEditarOperador">
+            <!-- Formulário em 2 colunas -->
+            <div class="form-row" style="display: flex; gap: 2rem; margin-bottom: 2rem;">
+                <!-- Coluna Esquerda -->
+                <div class="form-column" style="flex: 1;">
+                    <!-- Área 1 -->
+                    <div class="form-group" style="margin-bottom: 24px;">
+                        <label for="area1" class="form-label">Área 1</label>
+                        <input type="text" class="form-control" id="area1" placeholder="Nome do operador" value="{{ operadores_config.area1|default('Viação Alvorada') }}" required>
+                    </div>
+
+                    <!-- Área 3 -->
+                    <div class="form-group" style="margin-bottom: 24px;">
+                        <label for="area3" class="form-label">Área 3</label>
+                        <input type="text" class="form-control" id="area3" placeholder="Nome do operador" value="{{ operadores_config.area3|default('Transportes Sul do Tejo') }}" required>
+                    </div>
+                </div>
+
+                <!-- Coluna Direita -->
+                <div class="form-column" style="flex: 1;">
+                    <!-- Área 2 -->
+                    <div class="form-group" style="margin-bottom: 24px;">
+                        <label for="area2" class="form-label">Área 2</label>
+                        <input type="text" class="form-control" id="area2" placeholder="Nome do operador" value="{{ operadores_config.area2|default('Rodoviária de Lisboa') }}" required>
+                    </div>
+
+                    <!-- Área 4 -->
+                    <div class="form-group" style="margin-bottom: 24px;">
+                        <label for="area4" class="form-label">Área 4</label>
+                        <input type="text" class="form-control" id="area4" placeholder="Nome do operador" value="{{ operadores_config.area4|default('Alsa Todi') }}" required>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Botões de Ação -->
+            <div class="form-actions">
+                <button type="button" class="btn btn-cancel" data-bs-dismiss="offcanvas">Cancelar</button>
+                <button type="submit" class="btn btn-register">Registrar</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Offcanvas — criar / editar modelo de notificação -->
+<div class="offcanvas offcanvas-end custom-offcanvas custom-offcanvas-notif" tabindex="-1" id="offcanvasTemplateNotificacao">
+    <div class="offcanvas-header">
+        <h2 class="modal-title" id="tituloOffcanvasTemplateNotificacao">Modelo de notificação</h2>
+        <button type="button" class="btn-close-custom" data-bs-dismiss="offcanvas" aria-label="Fechar">
+            <i class="fa-solid fa-xmark"></i>
+        </button>
+    </div>
+    <div class="offcanvas-body">
+        <form id="formEditarTemplateNotificacao">
+            <input type="hidden" id="tplModo" value="edit">
+            <input type="hidden" id="tplEditId" value="">
+            <div class="form-group" style="margin-bottom: 16px;">
+                <label class="form-label">Área do produto</label>
+                <input type="text" class="form-control" id="tplMetaArea" readonly tabindex="-1" style="background:#f8f9fa;">
+            </div>
+            <div class="form-group" style="margin-bottom: 16px;">
+                <label class="form-label">Descrição do evento</label>
+                <input type="text" class="form-control" id="tplMetaEvento" readonly tabindex="-1" style="background:#f8f9fa;">
+            </div>
+            <div class="form-group" style="margin-bottom: 16px;">
+                <label for="tplSelectChave" class="form-label">Chave do evento<span class="required">*</span></label>
+                <select class="form-control" id="tplSelectChave" required>
+                    {% for o in templates_notificacao_form_opcoes.chaves %}
+                    <option value="{{ o.valor }}">{{ o.rotulo }} — {{ o.valor }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div style="display: flex; gap: 12px; margin-bottom: 16px; flex-wrap: wrap;">
+                <div class="form-group" style="flex:1; min-width:140px; margin-bottom:0;">
+                    <label for="tplSelectCanal" class="form-label">Canal<span class="required">*</span></label>
+                    <select class="form-control" id="tplSelectCanal" required>
+                        {% for o in templates_notificacao_form_opcoes.canais %}
+                        <option value="{{ o.valor }}">{{ o.rotulo }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="form-group" style="flex:1; min-width:140px; margin-bottom:0;">
+                    <label for="tplSelectLocale" class="form-label">Idioma<span class="required">*</span></label>
+                    <select class="form-control" id="tplSelectLocale" required>
+                        {% for o in templates_notificacao_form_opcoes.locales %}
+                        <option value="{{ o.valor }}">{{ o.rotulo }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="form-group" style="width:100px; min-width:88px; margin-bottom:0;">
+                    <label for="tplSelectVersao" class="form-label">Versão<span class="required">*</span></label>
+                    <select class="form-control" id="tplSelectVersao" required>
+                        {% for v in templates_notificacao_form_opcoes.versoes %}
+                        <option value="{{ v }}">{{ v }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+            </div>
+            <div class="form-group" style="margin-bottom: 16px;">
+                <label for="tplEditAssunto" class="form-label">Assunto / título</label>
+                <input type="text" class="form-control" id="tplEditAssunto" placeholder="Assunto (e-mail ou inbox, conforme canal)">
+            </div>
+            <div class="form-group" style="margin-bottom: 16px;">
+                <label for="tplEditCorpo" class="form-label">Corpo do modelo<span class="required">*</span></label>
+                <textarea class="form-control" id="tplEditCorpo" rows="12" required placeholder="Texto com placeholders do motor (ex.: chaves duplas em torno do nome da variável)"></textarea>
+            </div>
+            <div class="form-group" style="margin-bottom: 16px;">
+                <label for="tplEditVariaveisJson" class="form-label">Lista de variáveis (JSON array)</label>
+                <textarea class="form-control" id="tplEditVariaveisJson" rows="4" placeholder='["nome_utilizador","titulo"]' style="font-family:ui-monospace,monospace;font-size:12px;"></textarea>
+                <small style="display:block;margin-top:6px;color:#6b7280;font-size:12px;">Opcional. Em edição, vazio = não alterar as variáveis guardadas. Em novo modelo, vazio = sem lista definida.</small>
+            </div>
+            <div class="form-group" style="margin-bottom: 24px;">
+                <label style="display:flex;align-items:center;gap:10px;cursor:pointer;font-weight:600;color:#2c3e50;font-size:0.875rem;">
+                    <input type="checkbox" id="tplEditAtivo" checked style="width:18px;height:18px;">
+                    Modelo ativo
+                </label>
+            </div>
+            <div class="form-actions" style="flex-wrap: wrap;">
+                <button type="button" id="btnEliminarTemplateNotificacao" class="btn btn-cancel" style="margin-right:auto;background-color:#fef2f2;color:#991b1b;border-color:#fecaca;display:none;">
+                    Eliminar
+                </button>
+                <button type="button" class="btn btn-cancel" data-bs-dismiss="offcanvas">Cancelar</button>
+                <button type="submit" class="btn btn-register">Guardar</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<style>
+/* Reset e base */
+.container-fluid {
+    padding: 0;
+    background-color: #f8f9fa;
+    min-height: 100vh;
+}
+
+/* Bloco principal */
+.main-block {
+    background: #ffffff;
+    border-radius: 8px;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+    margin: 20px;
+    overflow: hidden;
+}
+
+/* Header Section */
+.header-section {
+    padding: 24px 32px;
+    border-bottom: 1px solid #e9ecef;
+    background: #ffffff;
+}
+
+.page-title {
+    font-size: 20px;
+    font-weight: 600;
+    color: #2c3e50;
+    margin: 0;
+    line-height: 1.2;
+}
+
+/* Seção de Abas */
+.tabs-section {
+    border-bottom: 1px solid #e9ecef;
+    background: #ffffff;
+    padding: 0 32px;
+}
+
+.nav-tabs {
+    border-bottom: none;
+    display: flex;
+    gap: 8px;
+}
+
+.nav-tabs .nav-item {
+    margin-bottom: 0;
+}
+
+.nav-tabs .nav-link {
+    border: none;
+    border-bottom: 3px solid transparent;
+    color: #6c757d;
+    font-weight: 500;
+    padding: 16px 24px;
+    background: transparent;
+    transition: all 0.2s ease;
+}
+
+.nav-tabs .nav-link:hover {
+    color: #495057;
+    border-bottom-color: #dee2e6;
+}
+
+.nav-tabs .nav-link.active {
+    color: #337ab7;
+    border-bottom-color: #337ab7;
+    background: transparent;
+}
+
+/* Conteúdo das Abas */
+.tab-content {
+    background: #ffffff;
+}
+
+.configuracao-content {
+    min-height: 400px;
+}
+
+/* Cards Container - Responsivo */
+.cards-container {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 24px;
+}
+
+@media (max-width: 1200px) {
+    .cards-container {
+        grid-template-columns: repeat(2, 1fr);
+    }
+    
+    .config-card[style*="grid-column: 3"] {
+        grid-column: 2 !important;
+        grid-row: 2 !important;
+    }
+}
+
+@media (max-width: 768px) {
+    .cards-container {
+        grid-template-columns: 1fr;
+        padding: 0 16px 16px 16px !important;
+    }
+    
+    .config-card[style*="grid-column: 3"] {
+        grid-column: 1 !important;
+        grid-row: auto !important;
+    }
+}
+
+/* Botões */
+.btn-editar:hover {
+    background-color: #FBBF24 !important;
+}
+
+.btn-editar-small:hover {
+    background-color: #FBBF24 !important;
+}
+
+/* Modal offcanvas */
+.custom-offcanvas {
+    width: 500px !important;
+    background: #ffffff;
+}
+
+.custom-offcanvas-notif {
+    width: min(640px, 100vw) !important;
+}
+
+.offcanvas-header {
+    border-bottom: 1px solid #e9ecef;
+    padding: 1.5rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.modal-title {
+    font-size: 1.25rem;
+    font-weight: 600;
+    color: #2c3e50;
+    margin: 0;
+}
+
+.btn-close-custom {
+    width: 2rem;
+    height: 2rem;
+    background-color: #f8d7da;
+    border: none;
+    border-radius: 0.25rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #721c24;
+    cursor: pointer;
+    transition: background-color 0.2s ease;
+}
+
+.btn-close-custom:hover {
+    background-color: #f5c6cb;
+}
+
+.offcanvas-body {
+    padding: 1.5rem;
+}
+
+.form-group {
+    margin-bottom: 1.5rem;
+}
+
+.form-label {
+    display: block;
+    font-weight: 600;
+    color: #2c3e50;
+    margin-bottom: 0.5rem;
+    font-size: 0.875rem;
+}
+
+.required {
+    color: #dc3545;
+    margin-left: 0.25rem;
+}
+
+.form-control {
+    width: 100%;
+    padding: 0.75rem;
+    border: 1px solid #ced4da;
+    border-radius: 0.375rem;
+    font-size: 0.875rem;
+    transition: border-color 0.15s ease-in-out, box-shadow 0.15s ease-in-out;
+}
+
+.form-control:focus {
+    border-color: #007bff;
+    outline: 0;
+    box-shadow: 0 0 0 0.2rem rgba(0, 123, 255, 0.25);
+}
+
+.form-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 1rem;
+    margin-top: 2rem;
+    padding-top: 1rem;
+    border-top: 1px solid #e9ecef;
+}
+
+.btn {
+    padding: 0.75rem 1.5rem;
+    border: none;
+    border-radius: 0.375rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background-color 0.15s ease-in-out;
+    font-size: 0.875rem;
+}
+
+.btn-cancel {
+    background-color: #f8d7da;
+    color: #721c24;
+}
+
+.btn-cancel:hover {
+    background-color: #f5c6cb;
+}
+
+.btn-register {
+    background-color: #007bff;
+    color: #ffffff;
+}
+
+.btn-register:hover {
+    background-color: #0056b3;
+}
+
+.btn-edit-color:hover,
+.btn-edit-icon:hover {
+    background-color: #0056b3 !important;
+    transform: scale(1.05);
+}
+
+/* Responsividade */
+@media (max-width: 768px) {
+    .custom-offcanvas {
+        width: 100% !important;
+    }
+}
+</style>
+
+<script>
+window.NOTIFICACAO_TEMPLATES_BY_ID = {{ templates_notificacao_catalogo_json|default('{}')|raw }};
+window.NOTIFICACAO_TEMPLATE_META_CHAVES = {{ templates_notificacao_meta_chaves_json|default('{}')|raw }};
+// Aguardar jQuery estar disponível
+(function() {
+    function initConfiguracao() {
+        // Verificar se jQuery está disponível
+        if (typeof jQuery === 'undefined' && typeof $ === 'undefined') {
+            console.warn('⚠️ jQuery não está disponível, tentando novamente...');
+            setTimeout(initConfiguracao, 100);
+            return;
+        }
+        
+        // Usar jQuery ou $ (jQuery pode estar em modo noConflict)
+        var $ = typeof jQuery !== 'undefined' ? jQuery : window.$;
+        
+        console.log('✅ Script de configuração carregado');
+        
+        // Verificar se os formulários existem
+        if ($('#formEditarGanhoXP').length === 0) {
+            console.warn('⚠️ Formulário formEditarGanhoXP não encontrado');
+        } else {
+            console.log('✅ Formulário formEditarGanhoXP encontrado');
+        }
+        
+        if ($('#formEditarOperador').length === 0) {
+            console.warn('⚠️ Formulário formEditarOperador não encontrado');
+        } else {
+            console.log('✅ Formulário formEditarOperador encontrado');
+        }
+        
+        // Usar $(document).ready para garantir que o DOM está pronto
+        $(document).ready(function() {
+    // Atualizar pré-visualização da cor quando o campo de cor mudar (Moeda Ouro)
+    $('#corBaseMoedaOuro').on('input', function() {
+        var cor = $(this).val();
+        if (cor.match(/^#[0-9A-Fa-f]{6}$/)) {
+            $('.offcanvas-body form#formEditarMoedaOuro').find('.btn-edit-color').parent().css('background-color', cor);
+        }
+    });
+
+    // Atualizar pré-visualização da cor quando o campo de cor mudar (Moeda Prata)
+    $('#corBaseMoedaPrata').on('input', function() {
+        var cor = $(this).val();
+        if (cor.match(/^#[0-9A-Fa-f]{6}$/)) {
+            // Para Prata, não há pré-visualização de cor, mas podemos adicionar lógica aqui se necessário
+        }
+    });
+
+    // Validação e submissão do formulário Moeda Ouro
+    $('#formEditarMoedaOuro').on('submit', function(e) {
+        e.preventDefault();
+        
+        const dados = {
+            nome: $('#nomeMoedaOuro').val(),
+            expira_em: parseInt($('#expiraMoedaOuro').val()),
+            cor_base: $('#corBaseMoedaOuro').val()
+        };
+        
+        if (typeof Swal !== 'undefined') {
+            Swal.fire({
+                title: 'Salvando...',
+                text: 'Aguarde enquanto salvamos a configuração',
+                allowOutsideClick: false,
+                allowEscapeKey: false,
+                showConfirmButton: false,
+                didOpen: () => {
+                    Swal.showLoading();
+                }
+            });
+        }
+        
+        fetch('/dashboard/api/moeda-config/ouro/update', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'Accept': 'application/json'
+            },
+            body: JSON.stringify(dados)
+        })
+        .then(response => response.json())
+        .then(data => {
+            // Fechar offcanvas antes de mostrar alerta
+            var offcanvasElement = document.getElementById('offcanvasMoedaOuro');
+            if (offcanvasElement && typeof bootstrap !== 'undefined') {
+                var offcanvasInstance = bootstrap.Offcanvas.getInstance(offcanvasElement);
+                if (offcanvasInstance) {
+                    offcanvasInstance.hide();
+                } else {
+                    // Fallback: usar jQuery se Bootstrap não estiver disponível
+                    $('#offcanvasMoedaOuro').offcanvas('hide');
+                }
+            }
+            
+            if (typeof Swal !== 'undefined') {
+                Swal.close();
+                if (data.success) {
+                    Swal.fire({
+                        title: 'Sucesso!',
+                        text: data.message || 'Configuração atualizada com sucesso',
+                        icon: 'success',
+                        confirmButtonText: 'OK',
+                        timer: 2000
+                    }).then(() => {
+                        window.location.reload();
+                    });
+                } else {
+                    Swal.fire({
+                        title: 'Erro!',
+                        text: data.message || 'Erro ao atualizar configuração',
+                        icon: 'error',
+                        confirmButtonText: 'OK'
+                    });
+                }
+            } else {
+                if (data.success) {
+                    alert('Configuração atualizada com sucesso!');
+                    window.location.reload();
+                } else {
+                    alert('Erro: ' + (data.message || 'Erro desconhecido'));
+                }
+            }
+        })
+        .catch(error => {
+            // Fechar offcanvas antes de mostrar alerta
+            var offcanvasElement = document.getElementById('offcanvasMoedaOuro');
+            if (offcanvasElement && typeof bootstrap !== 'undefined') {
+                var offcanvasInstance = bootstrap.Offcanvas.getInstance(offcanvasElement);
+                if (offcanvasInstance) {
+                    offcanvasInstance.hide();
+                } else {
+                    // Fallback: usar jQuery se Bootstrap não estiver disponível
+                    $('#offcanvasMoedaOuro').offcanvas('hide');
+                }
+            }
+            
+            if (typeof Swal !== 'undefined') {
+                Swal.close();
+                Swal.fire({
+                    title: 'Erro!',
+                    text: 'Erro ao atualizar configuração: ' + error.message,
+                    icon: 'error',
+                    confirmButtonText: 'OK'
+                });
+            } else {
+                alert('Erro: ' + error.message);
+            }
+            console.error('Erro ao atualizar moeda ouro:', error);
+        });
+    });
+
+    // Validação e submissão do formulário Moeda Prata
+    $('#formEditarMoedaPrata').on('submit', function(e) {
+        e.preventDefault();
+        
+        const dados = {
+            nome: $('#nomeMoedaPrata').val(),
+            expira_em: parseInt($('#expiraMoedaPrata').val()),
+            cor_base: $('#corBaseMoedaPrata').val()
+        };
+        
+        if (typeof Swal !== 'undefined') {
+            Swal.fire({
+                title: 'Salvando...',
+                text: 'Aguarde enquanto salvamos a configuração',
+                allowOutsideClick: false,
+                allowEscapeKey: false,
+                showConfirmButton: false,
+                didOpen: () => {
+                    Swal.showLoading();
+                }
+            });
+        }
+        
+        fetch('/dashboard/api/moeda-config/prata/update', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'Accept': 'application/json'
+            },
+            body: JSON.stringify(dados)
+        })
+        .then(response => response.json())
+        .then(data => {
+            // Fechar offcanvas antes de mostrar alerta
+            var offcanvasElement = document.getElementById('offcanvasMoedaPrata');
+            if (offcanvasElement && typeof bootstrap !== 'undefined') {
+                var offcanvasInstance = bootstrap.Offcanvas.getInstance(offcanvasElement);
+                if (offcanvasInstance) {
+                    offcanvasInstance.hide();
+                } else {
+                    // Fallback: usar jQuery se Bootstrap não estiver disponível
+                    $('#offcanvasMoedaPrata').offcanvas('hide');
+                }
+            }
+            
+            if (typeof Swal !== 'undefined') {
+                Swal.close();
+                if (data.success) {
+                    Swal.fire({
+                        title: 'Sucesso!',
+                        text: data.message || 'Configuração atualizada com sucesso',
+                        icon: 'success',
+                        confirmButtonText: 'OK',
+                        timer: 2000
+                    }).then(() => {
+                        window.location.reload();
+                    });
+                } else {
+                    Swal.fire({
+                        title: 'Erro!',
+                        text: data.message || 'Erro ao atualizar configuração',
+                        icon: 'error',
+                        confirmButtonText: 'OK'
+                    });
+                }
+            } else {
+                if (data.success) {
+                    alert('Configuração atualizada com sucesso!');
+                    window.location.reload();
+                } else {
+                    alert('Erro: ' + (data.message || 'Erro desconhecido'));
+                }
+            }
+        })
+        .catch(error => {
+            // Fechar offcanvas antes de mostrar alerta
+            var offcanvasElement = document.getElementById('offcanvasMoedaPrata');
+            if (offcanvasElement && typeof bootstrap !== 'undefined') {
+                var offcanvasInstance = bootstrap.Offcanvas.getInstance(offcanvasElement);
+                if (offcanvasInstance) {
+                    offcanvasInstance.hide();
+                } else {
+                    // Fallback: usar jQuery se Bootstrap não estiver disponível
+                    $('#offcanvasMoedaPrata').offcanvas('hide');
+                }
+            }
+            
+            if (typeof Swal !== 'undefined') {
+                Swal.close();
+                Swal.fire({
+                    title: 'Erro!',
+                    text: 'Erro ao atualizar configuração: ' + error.message,
+                    icon: 'error',
+                    confirmButtonText: 'OK'
+                });
+            } else {
+                alert('Erro: ' + error.message);
+            }
+            console.error('Erro ao atualizar moeda prata:', error);
+        });
+    });
+
+    // Validação e submissão do formulário Ganho de XP
+    $('#formEditarGanhoXP').on('submit', function(e) {
+        e.preventDefault();
+        
+        console.log('🚀 Iniciando salvamento de regras de XP...');
+        
+        // Mapeamento de IDs de input para nomes de atividades
+        const mapeamentoInputs = {
+            'envioFeedback': 'Envio de Feedback',
+            'envioQuiz': 'Envio de Quiz',
+            'conclusaoDesafio': 'Conclusão de Desafio',
+            'conclusaoDesafioGrupo': 'Conclusão de Desafio em Grupo',
+            'conclusaoModulo': 'Conclusão de Módulo',
+            'conclusaoFormacao': 'Conclusão da Formação'
+        };
+        
+        // Primeiro, buscar todas as regras de XP para obter os IDs
+        console.log('📡 Buscando regras de XP do servidor...');
+        
+        // Mostrar loading
+        if (typeof Swal !== 'undefined') {
+            Swal.fire({
+                title: 'Carregando...',
+                text: 'Buscando regras de XP',
+                allowOutsideClick: false,
+                allowEscapeKey: false,
+                showConfirmButton: false,
+                didOpen: () => {
+                    Swal.showLoading();
+                }
+            });
+        }
+        
+        fetch('/dashboard/api/xp-gain-rules', {
+            method: 'GET',
+            headers: {
+                'Accept': 'application/json'
+            }
+        })
+        .then(response => {
+            console.log('📥 Resposta da API (buscar regras):', response.status);
+            if (!response.ok) {
+                throw new Error('Erro HTTP: ' + response.status);
+            }
+            return response.json();
+        })
+        .then(apiData => {
+            console.log('📦 Dados recebidos da API:', apiData);
+            
+            if (!apiData.success || !apiData.data || !Array.isArray(apiData.data)) {
+                throw new Error('Resposta inválida da API');
+            }
+            
+            // Coletar valores dos inputs e mapear com os IDs das regras
+            const regras = {};
+            
+            apiData.data.forEach(function(regra) {
+                // Encontrar o input correspondente pelo nome da atividade
+                let inputId = null;
+                for (const [inputKey, activityName] of Object.entries(mapeamentoInputs)) {
+                    if (regra.activity_name === activityName) {
+                        inputId = inputKey;
+                        break;
+                    }
+                }
+                
+                if (inputId) {
+                    const $input = $(`#${inputId}`);
+                    if ($input.length) {
+                        const xpAmount = parseInt($input.val()) || 0;
+                        regras[regra.id] = xpAmount;
+                        console.log(`✅ ${regra.activity_name}: ID=${regra.id}, XP=${xpAmount}`);
+                    } else {
+                        console.warn(`⚠️ Input não encontrado: #${inputId}`);
+                    }
+                } else {
+                    console.warn(`⚠️ Atividade não mapeada: ${regra.activity_name}`);
+                }
+            });
+            
+            // Validar se há regras para salvar
+            if (Object.keys(regras).length === 0) {
+                throw new Error('Nenhuma regra de XP encontrada para salvar');
+            }
+            
+            console.log('📊 Regras coletadas:', regras);
+            
+            // Agora salvar as regras
+            salvarRegrasXP(regras);
+        })
+        .catch(error => {
+            console.error('❌ Erro ao buscar regras de XP:', error);
+            if (typeof Swal !== 'undefined') {
+                Swal.close();
+                Swal.fire({
+                    title: 'Erro!',
+                    text: 'Erro ao buscar regras de XP: ' + (error.message || 'Erro desconhecido'),
+                    icon: 'error',
+                    confirmButtonText: 'OK'
+                });
+            } else {
+                alert('Erro ao buscar regras de XP: ' + (error.message || 'Erro desconhecido'));
+            }
+        });
+    });
+    
+    // Função auxiliar para salvar regras de XP
+    function salvarRegrasXP(regras) {
+        console.log('📊 Regras coletadas para salvar:', regras);
+        
+        // Validar regras
+        if (!regras || Object.keys(regras).length === 0) {
+            mostrarErro('Nenhuma regra de XP encontrada para salvar.');
+            return;
+        }
+        
+        // Mostrar loading
+        if (typeof Swal !== 'undefined') {
+            Swal.fire({
+                title: 'Salvando...',
+                text: 'Aguarde enquanto salvamos as regras de XP',
+                allowOutsideClick: false,
+                allowEscapeKey: false,
+                showConfirmButton: false,
+                didOpen: () => {
+                    Swal.showLoading();
+                }
+            });
+        }
+        
+        // Enviar para a API
+        const url = '/dashboard/api/xp-gain-rules/update';
+        const dados = { regras: regras };
+        
+        console.log('📤 Enviando requisição para:', url);
+        console.log('📦 Dados enviados:', dados);
+        console.log('📦 JSON stringificado:', JSON.stringify(dados));
+        
+        fetch(url, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'Accept': 'application/json',
+                'X-Requested-With': 'XMLHttpRequest'
+            },
+            credentials: 'same-origin', // Incluir cookies de sessão
+            body: JSON.stringify(dados)
+        })
+        .then(response => {
+            console.log('📥 Resposta recebida:', {
+                status: response.status,
+                statusText: response.statusText,
+                headers: Object.fromEntries(response.headers.entries())
+            });
+            
+            // Tentar ler o corpo da resposta mesmo se não for OK
+            return response.text().then(text => {
+                console.log('📄 Corpo da resposta (texto):', text);
+                
+                let data;
+                try {
+                    data = JSON.parse(text);
+                } catch (e) {
+                    console.error('❌ Erro ao fazer parse do JSON:', e);
+                    console.error('📄 Texto recebido:', text);
+                    throw new Error('Resposta inválida do servidor: ' + text.substring(0, 100));
+                }
+                
+                if (!response.ok) {
+                    throw new Error(data.message || 'Erro HTTP: ' + response.status);
+                }
+                
+                return data;
+            });
+        })
+        .then(data => {
+            console.log('📦 Dados recebidos (parseado):', data);
+            
+            // Fechar offcanvas antes de mostrar alerta
+            var offcanvasElement = document.getElementById('offcanvasGanhoXP');
+            if (offcanvasElement && typeof bootstrap !== 'undefined') {
+                var offcanvasInstance = bootstrap.Offcanvas.getInstance(offcanvasElement);
+                if (offcanvasInstance) {
+                    offcanvasInstance.hide();
+                } else {
+                    // Fallback: usar jQuery se Bootstrap não estiver disponível
+                    $('#offcanvasGanhoXP').offcanvas('hide');
+                }
+            }
+            
+            if (typeof Swal !== 'undefined') {
+                Swal.close();
+                if (data.success) {
+                    Swal.fire({
+                        title: 'Sucesso!',
+                        text: data.message || 'Regras de XP atualizadas com sucesso',
+                        icon: 'success',
+                        confirmButtonText: 'OK',
+                        timer: 2000,
+                        timerProgressBar: true
+                    }).then(() => {
+                        // Recarregar a página para atualizar os dados
+                        window.location.reload();
+                    });
+                } else {
+                    Swal.fire({
+                        title: 'Erro!',
+                        text: data.message || 'Erro ao atualizar regras de XP',
+                        icon: 'error',
+                        confirmButtonText: 'OK'
+                    });
+                }
+            } else {
+                if (data.success) {
+                    alert('Regras de XP atualizadas com sucesso!');
+                    window.location.reload();
+                } else {
+                    alert('Erro ao atualizar regras de XP: ' + (data.message || 'Erro desconhecido'));
+                }
+            }
+        })
+        .catch(error => {
+            console.error('❌ Erro completo ao atualizar regras de XP:', error);
+            console.error('❌ Stack trace:', error.stack);
+            
+            // Fechar offcanvas antes de mostrar alerta
+            var offcanvasElement = document.getElementById('offcanvasGanhoXP');
+            if (offcanvasElement && typeof bootstrap !== 'undefined') {
+                var offcanvasInstance = bootstrap.Offcanvas.getInstance(offcanvasElement);
+                if (offcanvasInstance) {
+                    offcanvasInstance.hide();
+                } else {
+                    // Fallback: usar jQuery se Bootstrap não estiver disponível
+                    $('#offcanvasGanhoXP').offcanvas('hide');
+                }
+            }
+            
+            if (typeof Swal !== 'undefined') {
+                Swal.close();
+                Swal.fire({
+                    title: 'Erro!',
+                    html: 'Erro ao atualizar regras de XP:<br><small>' + (error.message || 'Erro desconhecido') + '</small><br><br><small>Verifique o console para mais detalhes.</small>',
+                    icon: 'error',
+                    confirmButtonText: 'OK',
+                    width: '500px'
+                });
+            } else {
+                alert('Erro ao atualizar regras de XP: ' + (error.message || 'Erro desconhecido'));
+            }
+        });
+    }
+    
+    // Função auxiliar para mostrar erro
+    function mostrarErro(mensagem) {
+        if (typeof Swal !== 'undefined') {
+            Swal.fire({
+                title: 'Atenção!',
+                text: mensagem,
+                icon: 'warning',
+                confirmButtonText: 'OK'
+            });
+        } else {
+            alert(mensagem);
+        }
+    }
+
+    // Validação e submissão do formulário Operador
+    $('#formEditarOperador').on('submit', function(e) {
+        e.preventDefault();
+        
+        console.log('🚀 Iniciando salvamento de configuração de operadores...');
+        
+        const dados = {
+            area1: $('#area1').val().trim(),
+            area2: $('#area2').val().trim(),
+            area3: $('#area3').val().trim(),
+            area4: $('#area4').val().trim()
+        };
+        
+        // Validar se todos os campos foram preenchidos
+        if (!dados.area1 || !dados.area2 || !dados.area3 || !dados.area4) {
+            mostrarErro('Por favor, preencha todos os campos.');
+            return;
+        }
+        
+        console.log('📦 Dados coletados:', dados);
+        
+        // Mostrar loading
+        if (typeof Swal !== 'undefined') {
+            Swal.fire({
+                title: 'Salvando...',
+                text: 'Aguarde enquanto salvamos a configuração',
+                allowOutsideClick: false,
+                allowEscapeKey: false,
+                showConfirmButton: false,
+                didOpen: () => {
+                    Swal.showLoading();
+                }
+            });
+        }
+        
+        const url = '/dashboard/api/operador-config/update';
+        console.log('📤 Enviando requisição para:', url);
+        console.log('📦 Dados enviados:', dados);
+        console.log('📦 JSON stringificado:', JSON.stringify(dados));
+        
+        fetch(url, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'Accept': 'application/json',
+                'X-Requested-With': 'XMLHttpRequest'
+            },
+            credentials: 'same-origin', // Incluir cookies de sessão
+            body: JSON.stringify(dados)
+        })
+        .then(response => {
+            console.log('📥 Resposta recebida:', {
+                status: response.status,
+                statusText: response.statusText,
+                headers: Object.fromEntries(response.headers.entries())
+            });
+            
+            // Tentar ler o corpo da resposta mesmo se não for OK
+            return response.text().then(text => {
+                console.log('📄 Corpo da resposta (texto):', text);
+                
+                let data;
+                try {
+                    data = JSON.parse(text);
+                } catch (e) {
+                    console.error('❌ Erro ao fazer parse do JSON:', e);
+                    console.error('📄 Texto recebido:', text);
+                    throw new Error('Resposta inválida do servidor: ' + text.substring(0, 100));
+                }
+                
+                if (!response.ok) {
+                    throw new Error(data.message || 'Erro HTTP: ' + response.status);
+                }
+                
+                return data;
+            });
+        })
+        .then(data => {
+            console.log('📦 Dados recebidos (parseado):', data);
+            
+            // Fechar offcanvas antes de mostrar alerta
+            var offcanvasElement = document.getElementById('offcanvasOperador');
+            if (offcanvasElement && typeof bootstrap !== 'undefined') {
+                var offcanvasInstance = bootstrap.Offcanvas.getInstance(offcanvasElement);
+                if (offcanvasInstance) {
+                    offcanvasInstance.hide();
+                } else {
+                    // Fallback: usar jQuery se Bootstrap não estiver disponível
+                    $('#offcanvasOperador').offcanvas('hide');
+                }
+            }
+            
+            if (typeof Swal !== 'undefined') {
+                Swal.close();
+                if (data.success) {
+                    Swal.fire({
+                        title: 'Sucesso!',
+                        text: data.message || 'Configuração atualizada com sucesso',
+                        icon: 'success',
+                        confirmButtonText: 'OK',
+                        timer: 2000,
+                        timerProgressBar: true
+                    }).then(() => {
+                        window.location.reload();
+                    });
+                } else {
+                    Swal.fire({
+                        title: 'Erro!',
+                        text: data.message || 'Erro ao atualizar configuração',
+                        icon: 'error',
+                        confirmButtonText: 'OK'
+                    });
+                }
+            } else {
+                if (data.success) {
+                    alert('Configuração atualizada com sucesso!');
+                    window.location.reload();
+                } else {
+                    alert('Erro: ' + (data.message || 'Erro desconhecido'));
+                }
+            }
+        })
+        .catch(error => {
+            console.error('❌ Erro completo ao atualizar operadores:', error);
+            console.error('❌ Stack trace:', error.stack);
+            
+            // Fechar offcanvas antes de mostrar alerta
+            var offcanvasElement = document.getElementById('offcanvasOperador');
+            if (offcanvasElement && typeof bootstrap !== 'undefined') {
+                var offcanvasInstance = bootstrap.Offcanvas.getInstance(offcanvasElement);
+                if (offcanvasInstance) {
+                    offcanvasInstance.hide();
+                } else {
+                    // Fallback: usar jQuery se Bootstrap não estiver disponível
+                    $('#offcanvasOperador').offcanvas('hide');
+                }
+            }
+            
+            if (typeof Swal !== 'undefined') {
+                Swal.close();
+                Swal.fire({
+                    title: 'Erro!',
+                    html: 'Erro ao atualizar configuração de operadores:<br><small>' + (error.message || 'Erro desconhecido') + '</small><br><br><small>Verifique o console para mais detalhes.</small>',
+                    icon: 'error',
+                    confirmButtonText: 'OK',
+                    width: '500px'
+                });
+            } else {
+                alert('Erro ao atualizar configuração: ' + (error.message || 'Erro desconhecido'));
+            }
+        });
+    }); // Fim do handler do formulário Operador
+
+    // ——— Modelos de notificação (catálogo + meta por chave)
+    var tplCatalog = window.NOTIFICACAO_TEMPLATES_BY_ID || {};
+    var tplMetaMap = window.NOTIFICACAO_TEMPLATE_META_CHAVES || {};
+
+    function garantirOpcaoSelect($sel, valor, textoLista) {
+        var sv = String(valor);
+        var existe = $sel.find('option').filter(function() { return $(this).val() === sv; }).length > 0;
+        if (!existe) {
+            $sel.append($('<option>', { value: sv, text: textoLista || (sv + ' (BD)') }));
+        }
+        $sel.val(sv);
+    }
+
+    function atualizarMetaTpl() {
+        var k = $('#tplSelectChave').val();
+        var m = tplMetaMap[k];
+        $('#tplMetaArea').val(m && m.area_titulo ? m.area_titulo : '');
+        $('#tplMetaEvento').val(m && m.evento_rotulo ? m.evento_rotulo : (k || ''));
+    }
+
+    $('#tplSelectChave').on('change', atualizarMetaTpl);
+
+    function abrirOffcanvasTemplate() {
+        var el = document.getElementById('offcanvasTemplateNotificacao');
+        if (!el || typeof bootstrap === 'undefined') {
+            return;
+        }
+        var inst = bootstrap.Offcanvas.getInstance(el);
+        if (!inst) {
+            inst = new bootstrap.Offcanvas(el);
+        }
+        inst.show();
+    }
+
+    $('#btnNovoTemplateNotif').on('click', function() {
+        $('#tituloOffcanvasTemplateNotificacao').text('Novo modelo');
+        $('#tplModo').val('create');
+        $('#tplEditId').val('');
+        $('#btnEliminarTemplateNotificacao').hide();
+        $('#tplSelectChave').prop('disabled', false);
+        $('#tplSelectCanal').prop('disabled', false);
+        $('#tplSelectLocale').prop('disabled', false);
+        $('#tplSelectVersao').prop('disabled', false);
+        var $firstChave = $('#tplSelectChave option:first');
+        $('#tplSelectChave').val($firstChave.length ? $firstChave.val() : '');
+        garantirOpcaoSelect($('#tplSelectCanal'), 'in_app', 'Caixa de entrada (app)');
+        garantirOpcaoSelect($('#tplSelectLocale'), 'pt-PT', 'Português (Portugal)');
+        $('#tplSelectVersao').val('1');
+        $('#tplEditAssunto').val('');
+        $('#tplEditCorpo').val('');
+        $('#tplEditVariaveisJson').val('');
+        $('#tplEditAtivo').prop('checked', true);
+        atualizarMetaTpl();
+        abrirOffcanvasTemplate();
+    });
+
+    $(document).on('click', '.btn-editar-template-notif', function() {
+        var id = parseInt($(this).attr('data-template-id'), 10);
+        var t = tplCatalog[id];
+        if (!t) {
+            console.warn('Template não encontrado no catálogo:', id);
+            return;
+        }
+        $('#tituloOffcanvasTemplateNotificacao').text('Editar modelo');
+        $('#tplModo').val('edit');
+        $('#tplEditId').val(id);
+        $('#btnEliminarTemplateNotificacao').show();
+        $('#tplSelectChave').prop('disabled', false);
+        $('#tplSelectCanal').prop('disabled', false);
+        $('#tplSelectLocale').prop('disabled', false);
+        $('#tplSelectVersao').prop('disabled', false);
+        garantirOpcaoSelect($('#tplSelectChave'), t.chave || '', t.evento_descricao ? (t.evento_descricao + ' — ' + t.chave) : t.chave);
+        garantirOpcaoSelect($('#tplSelectCanal'), t.canal || '', t.canal_label || t.canal);
+        garantirOpcaoSelect($('#tplSelectLocale'), t.locale || 'pt-PT', t.locale || 'pt-PT');
+        garantirOpcaoSelect($('#tplSelectVersao'), String(t.versao != null ? t.versao : '1'), String(t.versao));
+        $('#tplEditAssunto').val(t.assunto_template != null ? t.assunto_template : '');
+        $('#tplEditCorpo').val(t.corpo_template != null ? t.corpo_template : '');
+        $('#tplEditAtivo').prop('checked', !!t.ativo);
+        var vj = t.variaveis_json;
+        if (vj != null && String(vj).trim() !== '') {
+            try {
+                var parsed = JSON.parse(String(vj));
+                $('#tplEditVariaveisJson').val(JSON.stringify(parsed, null, 2));
+            } catch (e2) {
+                $('#tplEditVariaveisJson').val(String(vj));
+            }
+        } else {
+            $('#tplEditVariaveisJson').val('');
+        }
+        atualizarMetaTpl();
+    });
+
+    function swalErroTemplate(msg) {
+        if (typeof Swal !== 'undefined') {
+            Swal.fire({ title: 'Erro', text: msg || 'Operação falhou.', icon: 'error', confirmButtonText: 'OK' });
+        } else {
+            alert(msg || 'Erro');
+        }
+    }
+
+    function fecharOffcanvasTemplate() {
+        var el = document.getElementById('offcanvasTemplateNotificacao');
+        if (el && typeof bootstrap !== 'undefined') {
+            var inst = bootstrap.Offcanvas.getInstance(el);
+            if (inst) { inst.hide(); }
+        }
+    }
+
+    function executarEliminarTemplate(id) {
+        if (typeof Swal !== 'undefined') {
+            Swal.fire({
+                title: 'Eliminar modelo?',
+                text: 'Esta ação não pode ser anulada.',
+                icon: 'warning',
+                showCancelButton: true,
+                confirmButtonText: 'Eliminar',
+                cancelButtonText: 'Cancelar',
+                confirmButtonColor: '#991b1b'
+            }).then(function(res) {
+                if (!res.isConfirmed) {
+                    return;
+                }
+                Swal.fire({ title: 'A eliminar…', allowOutsideClick: false, showConfirmButton: false, didOpen: function() { Swal.showLoading(); } });
+                fetch('/dashboard/api/notificacoes/templates/' + id, {
+                    method: 'DELETE',
+                    headers: { 'Accept': 'application/json', 'X-Requested-With': 'XMLHttpRequest' },
+                    credentials: 'same-origin'
+                })
+                .then(function(response) {
+                    return response.text().then(function(text) {
+                        var data;
+                        try { data = JSON.parse(text); } catch (e3) { throw new Error(text.substring(0, 160) || 'Resposta inválida'); }
+                        if (!response.ok) {
+                            throw new Error(data.message || ('Erro HTTP ' + response.status));
+                        }
+                        return data;
+                    });
+                })
+                .then(function(data) {
+                    Swal.close();
+                    if (data.success) {
+                        Swal.fire({ title: 'Eliminado', text: data.message || '', icon: 'success', timer: 1800, showConfirmButton: false })
+                            .then(function() { window.location.reload(); });
+                    } else {
+                        swalErroTemplate(data.message);
+                    }
+                })
+                .catch(function(err) {
+                    Swal.close();
+                    swalErroTemplate(err.message);
+                });
+            });
+        } else if (confirm('Eliminar este modelo?')) {
+            fetch('/dashboard/api/notificacoes/templates/' + id, {
+                method: 'DELETE',
+                headers: { 'Accept': 'application/json', 'X-Requested-With': 'XMLHttpRequest' },
+                credentials: 'same-origin'
+            }).then(function() { window.location.reload(); });
+        }
+    }
+
+    $(document).on('click', '.btn-eliminar-template-notif', function(e) {
+        e.preventDefault();
+        var id = parseInt($(this).attr('data-template-id'), 10);
+        if (id) {
+            executarEliminarTemplate(id);
+        }
+    });
+
+    $('#btnEliminarTemplateNotificacao').on('click', function(e) {
+        e.preventDefault();
+        var id = parseInt($('#tplEditId').val(), 10);
+        if (id) {
+            executarEliminarTemplate(id);
+        }
+    });
+
+    $('#formEditarTemplateNotificacao').on('submit', function(e) {
+        e.preventDefault();
+        var modo = $('#tplModo').val() || 'edit';
+        var variaveisRaw = $('#tplEditVariaveisJson').val().trim();
+        var payload = {
+            chave: $('#tplSelectChave').val(),
+            canal: $('#tplSelectCanal').val(),
+            locale: $('#tplSelectLocale').val(),
+            versao: parseInt($('#tplSelectVersao').val(), 10),
+            assunto_template: $('#tplEditAssunto').val(),
+            corpo_template: $('#tplEditCorpo').val(),
+            ativo: $('#tplEditAtivo').is(':checked')
+        };
+        if (!payload.corpo_template || !payload.chave || !payload.canal || !payload.locale) {
+            swalErroTemplate('Preencha chave, canal, idioma e corpo do modelo.');
+            return;
+        }
+        if (variaveisRaw !== '') {
+            try {
+                var arr = JSON.parse(variaveisRaw);
+                if (!Array.isArray(arr)) {
+                    throw new Error('Variáveis: use um array JSON.');
+                }
+                payload.variaveis = arr;
+            } catch (errV) {
+                if (typeof Swal !== 'undefined') {
+                    Swal.fire({ title: 'Variáveis inválidas', text: errV.message || '', icon: 'warning', confirmButtonText: 'OK' });
+                } else {
+                    alert(errV.message);
+                }
+                return;
+            }
+        } else if (modo === 'create') {
+            /* omit variaveis */
+        }
+
+        var url = modo === 'create'
+            ? '/dashboard/api/notificacoes/templates'
+            : '/dashboard/api/notificacoes/templates/' + parseInt($('#tplEditId').val(), 10);
+        var method = modo === 'create' ? 'POST' : 'PUT';
+
+        if (modo !== 'create' && !parseInt($('#tplEditId').val(), 10)) {
+            swalErroTemplate('ID inválido.');
+            return;
+        }
+
+        if (typeof Swal !== 'undefined') {
+            Swal.fire({
+                title: 'A guardar…',
+                text: 'Aguarde',
+                allowOutsideClick: false,
+                allowEscapeKey: false,
+                showConfirmButton: false,
+                didOpen: function() { Swal.showLoading(); }
+            });
+        }
+
+        fetch(url, {
+            method: method,
+            headers: {
+                'Content-Type': 'application/json',
+                'Accept': 'application/json',
+                'X-Requested-With': 'XMLHttpRequest'
+            },
+            credentials: 'same-origin',
+            body: JSON.stringify(payload)
+        })
+        .then(function(response) {
+            return response.text().then(function(text) {
+                var data;
+                try {
+                    data = JSON.parse(text);
+                } catch (e4) {
+                    throw new Error(text.substring(0, 160) || 'Resposta inválida');
+                }
+                if (!response.ok) {
+                    throw new Error(data.message || ('Erro HTTP ' + response.status));
+                }
+                return data;
+            });
+        })
+        .then(function(data) {
+            fecharOffcanvasTemplate();
+            if (typeof Swal !== 'undefined') {
+                Swal.close();
+                if (data.success) {
+                    Swal.fire({
+                        title: 'Sucesso!',
+                        text: data.message || 'Guardado.',
+                        icon: 'success',
+                        confirmButtonText: 'OK',
+                        timer: 2000
+                    }).then(function() { window.location.reload(); });
+                } else {
+                    swalErroTemplate(data.message);
+                }
+            } else {
+                window.location.reload();
+            }
+        })
+        .catch(function(error) {
+            fecharOffcanvasTemplate();
+            if (typeof Swal !== 'undefined') {
+                Swal.close();
+                swalErroTemplate(error.message);
+            } else {
+                alert(error.message || 'Erro');
+            }
+        });
+    });
+
+    atualizarMetaTpl();
+    
+    }); // Fim do $(document).ready
+    } // Fim da função initConfiguracao
+    
+    // Tentar inicializar imediatamente se jQuery já estiver disponível
+    if (typeof jQuery !== 'undefined' || typeof $ !== 'undefined') {
+        initConfiguracao();
+    } else {
+        // Se não estiver disponível, aguardar o evento DOMContentLoaded
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', initConfiguracao);
+        } else {
+            // DOM já está pronto, aguardar um pouco para jQuery carregar
+            setTimeout(initConfiguracao, 100);
+        }
+    }
+})(); // Fim da IIFE
+</script>
+{% endblock %}

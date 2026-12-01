@@ -1,0 +1,2209 @@
+{% extends "base.twig" %}
+
+{% block content %}
+<!-- Start - Page Title & Breadcrumb -->
+<div class="page-title">
+	<nav aria-label="breadcrumb">
+		<ol class="breadcrumb">
+			<li class="breadcrumb-item">
+				<a href="/">Admin</a>
+			</li>
+			<li class="breadcrumb-item">
+				<a href="/feedback">Interações</a>
+			</li>
+			<li class="breadcrumb-item active" aria-current="page"><strong>Formações</strong></li>
+		</ol>
+	</nav>
+</div>
+<!-- End - Page Title & Breadcrumb -->
+
+<div class="container-fluid">
+    <!-- Bloco Principal -->
+    <div class="main-block">
+        <!-- Header com Título e Botão -->
+        <div class="header-section">
+            <h1 class="page-title">Formações</h1>
+            <button type="button" class="btn-new-user" data-bs-toggle="offcanvas" data-bs-target="#offcanvasFormacao">
+                + Nova Formação
+            </button>
+        </div>
+
+        <!-- Seção de Filtros -->
+        <div class="filters-section">
+            <div class="filter-row">
+                <div class="filter-group">
+                    <label class="filter-label">Pesquisar</label>
+                    <input type="text" class="filter-input" placeholder="Nome do curso" value="{{ filtros.nome|default('') }}">
+                </div>
+                <div class="filter-group">
+                    <label class="filter-label">Data de Criação</label>
+                    <input type="text" class="filter-input bs-datepicker" id="filtroDataCriacao" placeholder="dd/mm/aaaa" value="{% if filtros.data_criacao %}{% if filtros.data_criacao matches '/^\\d{4}-\\d{2}-\\d{2}$/' %}{{ filtros.data_criacao|date('d/m/Y') }}{% else %}{{ filtros.data_criacao }}{% endif %}{% endif %}">
+                </div>
+                <div class="filter-group">
+                    <label class="filter-label">Operador</label>
+                    <select class="filter-select">
+                        <option value="">Todas</option>
+                        <option value="area1" {% if filtros.operador|default('') == 'area1' %}selected{% endif %}>Área 1</option>
+                        <option value="area2" {% if filtros.operador|default('') == 'area2' %}selected{% endif %}>Área 2</option>
+                        <option value="area3" {% if filtros.operador|default('') == 'area3' %}selected{% endif %}>Área 3</option>
+                    </select>
+                </div>
+                <div class="filter-group">
+                    <label class="filter-label">Status</label>
+                    <select class="filter-select">
+                        <option value="">Todos</option>
+                        <option value="rascunho" {% if filtros.status|default('') == 'rascunho' %}selected{% endif %}>Rascunho</option>
+                        <option value="publicado" {% if filtros.status|default('') == 'publicado' %}selected{% endif %}>Publicado</option>
+                        <option value="expirado" {% if filtros.status|default('') == 'expirado' %}selected{% endif %}>Expirado</option>
+                    </select>
+                </div>
+                <div class="filter-actions">
+                    <button type="button" class="btn btn-apply">Aplicar</button>
+                    <button type="button" class="btn btn-cancel">Cancelar</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tabela de Dados -->
+        <div class="table-section">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th class="sortable">
+                            Nome
+                            <i class="fas fa-sort sort-icon"></i>
+                        </th>
+                        <th class="sortable">
+                            Inscritos
+                            <i class="fas fa-sort sort-icon"></i>
+                        </th>
+                        <th class="sortable">
+                            Criado Em
+                            <i class="fas fa-sort sort-icon"></i>
+                        </th>
+                        <th class="sortable">
+                            Expira Em
+                            <i class="fas fa-sort sort-icon"></i>
+                        </th>
+                        <th class="sortable">
+                            Categoria
+                            <i class="fas fa-sort sort-icon"></i>
+                        </th>
+                        <th class="sortable">
+                            Operador
+                            <i class="fas fa-sort sort-icon"></i>
+                        </th>
+                        <th class="sortable">
+                            Status
+                            <i class="fas fa-sort sort-icon"></i>
+                        </th>
+                        <th>
+                            Ação
+                        </th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% if formacoes is defined and formacoes|length > 0 %}
+                        {% for formacao in formacoes %}
+                            <tr data-id="{{ formacao.id }}">
+                                <td class="user-name">
+                                    <div><a href="/formacao/{{ formacao.id }}" class="formacao-name-link">{{ formacao.nome }}</a></div>
+                                    {% if formacao.descricao is defined and formacao.descricao %}
+                                        <small class="text-muted" style="font-size: 12px; color: #6c757d;">{{ formacao.descricao|slice(0, 50) }}{% if formacao.descricao|length > 50 %}...{% endif %}</small>
+                                    {% endif %}
+                                </td>
+                                <td class="user-operator">{{ formacao.inscritos_count|default(0) }}</td>
+                                <td class="user-operator">{{ formacao.created_at|date('d/m/Y') }}</td>
+                                <td class="user-operator">
+                                    {% if formacao.data_expiracao is defined and formacao.data_expiracao %}
+                                        {{ formacao.data_expiracao|date('d/m/Y') }}
+                                    {% else %}
+                                        -
+                                    {% endif %}
+                                </td>
+                                <td class="user-operator">
+                                    {% if formacao.categoria_nome is defined and formacao.categoria_nome %}
+                                        {{ formacao.categoria_nome }}
+                                    {% else %}
+                                        -
+                                    {% endif %}
+                                </td>
+                                <td class="user-operator">
+                                    {% if formacao.operadores_nomes is defined and formacao.operadores_nomes|length > 0 %}
+                                        {{ formacao.operadores_nomes|join(', ') }}
+                                    {% else %}
+                                        Todas
+                                    {% endif %}
+                                </td>
+                                <td class="user-status">
+                                    {% if formacao.status == 'expirado' %}
+                                        {# Status expirado não é clicável #}
+                                        <span class="status-badge status-expired">Expirado</span>
+                                    {% else %}
+                                        {# Outros status são clicáveis com dropdown #}
+                                        <div class="status-dropdown-wrapper">
+                                            {% if formacao.status == 'publicado' %}
+                                                <span class="status-badge status-published status-badge-clickable" data-formacao-id="{{ formacao.id }}" data-current-status="publicado">Publicado</span>
+                                            {% elseif formacao.status == 'rascunho' %}
+                                                <span class="status-badge status-draft status-badge-clickable" data-formacao-id="{{ formacao.id }}" data-current-status="rascunho">Rascunho</span>
+                                            {% elseif formacao.status == 'arquivado' %}
+                                                <span class="status-badge status-archived status-badge-clickable" data-formacao-id="{{ formacao.id }}" data-current-status="arquivado">Arquivado</span>
+                                            {% else %}
+                                                <span class="status-badge status-{{ formacao.status }} status-badge-clickable" data-formacao-id="{{ formacao.id }}" data-current-status="{{ formacao.status }}">{{ formacao.status|capitalize }}</span>
+                                            {% endif %}
+                                            <div class="status-dropdown-menu" data-formacao-id="{{ formacao.id }}">
+                                                {% if formacao.status != 'rascunho' %}
+                                                    <div class="status-dropdown-item" data-status="rascunho">
+                                                        <span class="status-badge status-draft">Rascunho</span>
+                                                    </div>
+                                                {% endif %}
+                                                {% if formacao.status != 'publicado' %}
+                                                    <div class="status-dropdown-item" data-status="publicado">
+                                                        <span class="status-badge status-published">Publicado</span>
+                                                    </div>
+                                                {% endif %}
+                                                {% if formacao.status != 'arquivado' %}
+                                                    <div class="status-dropdown-item" data-status="arquivado">
+                                                        <span class="status-badge status-archived">Arquivado</span>
+                                                    </div>
+                                                {% endif %}
+                                            </div>
+                                        </div>
+                                    {% endif %}
+                                </td>
+                                <td class="user-actions">
+                                    <div class="action-buttons">
+                                        <button class="btn-action btn-edit" title="Editar" data-id="{{ formacao.id }}">
+                                            <i class="fas fa-pencil-alt"></i>
+                                        </button>
+                                        <button class="btn-action btn-delete" title="Excluir" data-id="{{ formacao.id }}">
+                                            <i class="fas fa-trash"></i>
+                                        </button>
+                                    </div>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    {% else %}
+                        <tr>
+                            <td colspan="8" style="text-align: center; padding: 40px;">
+                                <p>Nenhuma formação encontrada</p>
+                        </td>
+                    </tr>
+                    {% endif %}
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Paginação -->
+        {% if paginacao is defined and paginacao.total_paginas > 1 %}
+        <div class="pagination-section">
+            <div class="pagination-info" data-total-paginas="{{ paginacao.total_paginas }}">
+                <span>Mostrando {{ ((paginacao.pagina - 1) * paginacao.por_pagina + 1) }} a {{ min(paginacao.pagina * paginacao.por_pagina, paginacao.total) }} de {{ paginacao.total }} entradas</span>
+            </div>
+            <div class="pagination-controls">
+                {% if paginacao.pagina > 1 %}
+                <button class="page-btn" onclick="navegarPagina({{ paginacao.pagina - 1 }})">
+                    <i class="fas fa-chevron-left"></i>
+                </button>
+                {% endif %}
+                {% for i in 1..paginacao.total_paginas %}
+                    {% if paginacao.total_paginas <= 5 %}
+                        {# Mostrar todas as páginas se houver 5 ou menos #}
+                        <button class="page-btn {% if i == paginacao.pagina %}active{% endif %}" onclick="navegarPagina({{ i }})">{{ i }}</button>
+                    {% elseif i == 1 or i == paginacao.total_paginas %}
+                        {# Sempre mostrar primeira e última página #}
+                        <button class="page-btn {% if i == paginacao.pagina %}active{% endif %}" onclick="navegarPagina({{ i }})">{{ i }}</button>
+                    {% elseif (i >= paginacao.pagina - 1 and i <= paginacao.pagina + 1) %}
+                        {# Mostrar 1 página antes e depois da atual (máximo 3 páginas) #}
+                        <button class="page-btn {% if i == paginacao.pagina %}active{% endif %}" onclick="navegarPagina({{ i }})">{{ i }}</button>
+                    {% elseif (i == 2 and paginacao.pagina > 3) or (i == paginacao.total_paginas - 1 and paginacao.pagina < paginacao.total_paginas - 2) %}
+                        {# Mostrar ellipsis quando necessário #}
+                        <span class="page-btn" style="border: none; background: transparent; cursor: default; padding: 8px 12px;">...</span>
+                    {% endif %}
+                {% endfor %}
+                {% if paginacao.pagina < paginacao.total_paginas %}
+                <button class="page-btn" onclick="navegarPagina({{ paginacao.pagina + 1 }})">
+                    <i class="fas fa-chevron-right"></i>
+                </button>
+                {% endif %}
+            </div>
+        </div>
+        {% elseif paginacao is defined and paginacao.total > 0 %}
+        <div class="pagination-section">
+            <div class="pagination-info">
+                <span>Mostrando {{ ((paginacao.pagina - 1) * paginacao.por_pagina + 1) }} a {{ min(paginacao.pagina * paginacao.por_pagina, paginacao.total) }} de {{ paginacao.total }} entradas</span>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Modal de Adicionar Formação -->
+<div class="offcanvas offcanvas-end custom-offcanvas" tabindex="-1" id="offcanvasFormacao">
+    <div class="offcanvas-header">
+        <h2 class="modal-title">Nova Formação</h2>
+        <button type="button" class="btn-close-custom" data-bs-dismiss="offcanvas" aria-label="Close">
+            <i class="fa-solid fa-xmark"></i>
+        </button>
+    </div>
+    <div class="offcanvas-body">
+        <form id="formFormacao" method="POST" action="/dashboard/api/formacao" enctype="multipart/form-data">
+            <!-- Upload de Imagem -->
+            <div class="mb-4">
+                <label class="form-label">Imagem</label>
+                <label for="fileUploadFormacao" class="upload-area-custom" style="cursor: pointer; margin-bottom: 0;">
+                    <div class="upload-icon-wrapper">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="upload-cloud-icon">
+                            <path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z"></path>
+                            <polyline points="12 16 12 8 8 12"></polyline>
+                            <line x1="12" y1="8" x2="16" y2="8"></line>
+                        </svg>
+                    </div>
+                    <p class="upload-text">Escolher Ficheiro</p>
+                    <input type="file" class="d-none" id="fileUploadFormacao" name="imagem" accept="image/*">
+                </label>
+                <div id="previewImagemFormacao" class="mt-2" style="display: none; position: relative;">
+                    <img id="imagemPreviewFormacao" src="" alt="Preview" style="max-width: 100%; max-height: 200px; border-radius: 8px; display: block;">
+                    <button type="button" id="btnRemoverImagemFormacao" class="btn btn-danger btn-sm" style="position: absolute; top: 5px; right: 5px; z-index: 10;" title="Remover imagem">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+                <input type="hidden" id="removerImagemFormacao" name="remover_imagem" value="0">
+                <span class="file-status" id="fileStatusFormacao" style="display: block; margin-top: 8px; color: #6c757d; font-size: 14px;">Nenhum ficheiro escolhido</span>
+            </div>
+
+            <!-- Campos Básicos -->
+            <div class="form-row">
+                <div class="form-column">
+                    <div class="form-group">
+                        <label for="nomeFormacao" class="form-label">Nome<span class="required">*</span></label>
+                        <input type="text" class="form-control" id="nomeFormacao" name="nome" placeholder="Nome da formação" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="categoriaFormacao" class="form-label">Categoria<span class="required">*</span></label>
+                        <select class="form-control" id="categoriaFormacao" name="categoria_id" required>
+                            <option value="">Selecione</option>
+                            {% if categorias is defined %}
+                                {% for categoria in categorias %}
+                                    <option value="{{ categoria.id }}">{{ categoria.nome }}</option>
+                                {% endfor %}
+                            {% endif %}
+                        </select>
+                    </div>
+                </div>
+                <div class="form-column">
+                    <div class="form-group">
+                        <label for="recompensaValorFormacao" class="form-label">Valor a ganhar na conclusão<span class="required">*</span></label>
+                        <input type="number" class="form-control" id="recompensaValorFormacao" name="recompensa_valor" placeholder="0" min="0" value="0" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="recompensaMoedaFormacao" class="form-label">Qual Moeda?<span class="required">*</span></label>
+                        <select class="form-control" id="recompensaMoedaFormacao" name="recompensa_moeda" required>
+                            <option value="">Ouro/Prata</option>
+                            <option value="ouro">Ouro</option>
+                            <option value="prata">Prata</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Campos em Full Width -->
+            <div class="row">
+                <div class="col-12">
+                    <div class="form-group">
+                        <label for="dataExpiracaoFormacao" class="form-label">Data de Expiração<span class="required">*</span></label>
+                        <input type="text" class="form-control datepicker" id="dataExpiracaoFormacao" name="data_expiracao" placeholder="dd/mm/aaaa" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="limiteInscricoesFormacao" class="form-label">Limite de Inscritos<span class="required">*</span></label>
+                        <input type="number" class="form-control" id="limiteInscricoesFormacao" name="limite_inscricoes" placeholder="Número de inscrições" min="0" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="descricaoFormacao" class="form-label">Descrição<span class="required">*</span></label>
+                        <textarea class="form-control" id="descricaoFormacao" name="descricao" rows="4" placeholder="Descrição da formação" required></textarea>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Seção Público -->
+            <div class="row">
+                <div class="col-12">
+                    <div class="mb-3" style="margin-top: 20px;">
+                        <label class="form-label" style="font-weight: 600; color: #495057; margin-bottom: 0.5rem;">Público</label>
+                        <hr style="margin: 0.5rem 0 1rem 0;">
+                        <div class="form-group">
+                            <label for="operadoresFormacao" class="form-label">Operador <span class="text-danger">*</span></label>
+                            <select class="selectpicker form-select" id="operadoresFormacao" name="operadores[]" multiple data-live-search="true" required>
+                                {% if operadores_configurados %}
+                                    {% for operador in operadores_configurados %}
+                                        <option value="{{ operador.id }}">{{ operador.nome }}</option>
+                                    {% endfor %}
+                                {% endif %}
+                            </select>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Seção Quiz -->
+            <div class="mb-3" style="margin-top: 20px; padding: 12px; background-color: #f8f9fa; border-radius: 6px; border-left: 3px solid #337ab7;">
+                <p style="margin: 0; color: #495057; font-size: 14px;">
+                    <strong>Quiz</strong>
+                </p>
+            </div>
+            
+            <div class="form-row" style="margin-top: 10px;">
+                <div class="form-column">
+                    <div class="form-group">
+                        <label for="valorMaximoGanharQuiz" class="form-label">Valor máximo a ganhar (100%)<span class="required">*</span></label>
+                        <input type="number" class="form-control" id="valorMaximoGanharQuiz" name="valor_maximo_ganhar" placeholder="0" min="0" value="0" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="minimoAcertoRequeridoQuiz" class="form-label">Mínimo de acerto requerido<span class="required">*</span></label>
+                        <input type="number" class="form-control" id="minimoAcertoRequeridoQuiz" name="minimo_acerto_requerido" placeholder="0" min="0" max="100" value="0" required>
+                    </div>
+                </div>
+                <div class="form-column">
+                    <div class="form-group">
+                        <label for="recompensaMoedaQuiz" class="form-label">Qual Moeda?<span class="required">*</span></label>
+                        <select class="form-control" id="recompensaMoedaQuiz" name="recompensa_moeda_quiz" required>
+                            <option value="">Ouro/Prata</option>
+                            <option value="ouro">Ouro</option>
+                            <option value="prata">Prata</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="prazoRespostaQuiz" class="form-label">Prazo para Resposta<span class="required">*</span></label>
+                        <div style="display: flex; align-items: center; gap: 8px;">
+                            <input type="number" class="form-control" id="prazoRespostaQuiz" name="prazo_resposta" placeholder="0" min="0" value="0" required style="flex: 1;">
+                            <span style="color: #6c757d; font-size: 14px; white-space: nowrap;">Dias</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="form-actions">
+                <button type="button" class="btn btn-cancel" data-bs-dismiss="offcanvas">Cancelar</button>
+                <button type="submit" class="btn btn-register">Registrar</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<style>
+/* Reset e base */
+* {
+    box-sizing: border-box;
+}
+
+.container-fluid {
+    padding: 0;
+    background-color: #f8f9fa;
+    min-height: 100vh;
+}
+
+/* Bloco principal */
+.main-block {
+    background: #ffffff;
+    border-radius: 8px;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+    margin: 20px;
+    overflow: visible !important;
+    position: relative;
+    z-index: 1;
+}
+
+/* Header Section */
+.header-section {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 24px 32px;
+    border-bottom: 1px solid #e9ecef;
+    background: #ffffff;
+}
+
+.page-title {
+    font-size: 20px;
+    font-weight: 600;
+    color: #2c3e50;
+    margin: 0;
+    line-height: 1.2;
+}
+
+.btn-new-user {
+    background-color: #337ab7;
+    color: #ffffff;
+    border: none;
+    border-radius: 6px;
+    padding: 10px 20px;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    transition: background-color 0.2s ease;
+}
+
+.btn-new-user:hover {
+    background-color: #286090;
+}
+
+/* Seção de Filtros */
+.filters-section {
+    padding: 24px 32px;
+    background: #ffffff;
+    border-bottom: 1px solid #e9ecef;
+}
+
+.filter-row {
+    display: flex;
+    align-items: end;
+    gap: 20px;
+    flex-wrap: wrap;
+}
+
+.filter-group {
+    display: flex;
+    flex-direction: column;
+    min-width: 150px;
+    flex: 1;
+}
+
+.filter-label {
+    font-size: 14px;
+    font-weight: 600;
+    color: #495057;
+    margin-bottom: 8px;
+    line-height: 1.2;
+}
+
+.filter-input, .filter-select {
+    height: 40px;
+    border: 1px solid #ced4da;
+    border-radius: 6px;
+    padding: 0 12px;
+    font-size: 14px;
+    background-color: #ffffff;
+    color: #495057;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.filter-input:focus, .filter-select:focus {
+    border-color: #007bff;
+    outline: none;
+    box-shadow: 0 0 0 3px rgba(0, 123, 255, 0.1);
+}
+
+.filter-select {
+    appearance: none !important;
+    -webkit-appearance: none !important;
+    -moz-appearance: none !important;
+    -ms-expand: none !important;
+    cursor: pointer;
+    background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3e%3cpath stroke='%236b7280' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5' d='m6 8 4 4 4-4'/%3e%3c/svg%3e") !important;
+    background-position: right 12px center !important;
+    background-repeat: no-repeat !important;
+    background-size: 16px !important;
+    padding-right: 40px !important;
+    text-indent: 0.01px;
+    text-overflow: '';
+}
+
+/* Remover seta nativa do IE/Edge */
+.filter-select::-ms-expand {
+    display: none !important;
+}
+
+.filter-actions {
+    display: flex;
+    gap: 12px;
+    margin-left: auto;
+}
+
+.btn {
+    padding: 10px 20px;
+    border: none;
+    border-radius: 6px;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.btn-apply {
+    background-color: #337ab7;
+    color: #ffffff;
+}
+
+.btn-apply:hover {
+    background-color: #286090;
+}
+
+.btn-cancel {
+    background-color: #dc3545;
+    color: #ffffff;
+}
+
+.btn-cancel:hover {
+    background-color: #c82333;
+}
+
+/* Seção da Tabela */
+.table-section {
+    background: #ffffff;
+    overflow: visible;
+}
+
+.data-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 14px;
+    overflow: visible;
+}
+
+.data-table thead th {
+    background-color: #f8f9fa;
+    color: #495057;
+    font-weight: 600;
+    padding: 16px 24px;
+    text-align: left;
+    border-bottom: 2px solid #e9ecef;
+    position: relative;
+}
+
+.data-table tbody td {
+    padding: 16px 24px;
+    border-bottom: 1px solid #f8f9fa;
+    vertical-align: middle;
+    overflow: visible !important;
+    position: relative;
+}
+
+.data-table tbody tr {
+    position: relative;
+    overflow: visible !important;
+    z-index: 1;
+}
+
+.data-table tbody tr:hover {
+    z-index: 2;
+}
+
+.data-table tbody tr .status-dropdown-wrapper.active {
+    z-index: 10000 !important;
+    position: relative;
+}
+
+.data-table tbody tr:hover {
+    background-color: #f8f9fa;
+}
+
+/* Cabeçalhos com ordenação */
+.sortable {
+    cursor: pointer;
+    user-select: none;
+    position: relative;
+}
+
+.sort-icon {
+    margin-left: 8px;
+    color: #6c757d;
+    font-size: 12px;
+    opacity: 0.7;
+}
+
+.sortable:hover .sort-icon {
+    opacity: 1;
+}
+
+/* Estilos das células */
+.user-name {
+    font-weight: 600;
+    color: #2c3e50;
+    font-size: 14px;
+}
+
+.user-name a,
+.formacao-name-link {
+    color: #337ab7;
+    text-decoration: none;
+    font-weight: 600;
+    cursor: pointer;
+    transition: color 0.2s ease;
+}
+
+.user-name a:hover,
+.formacao-name-link:hover {
+    color: #286090;
+    text-decoration: underline;
+}
+
+.user-operator {
+    color: #6c757d;
+    font-weight: 500;
+    font-size: 14px;
+}
+
+/* Badges de status */
+.status-badge {
+    padding: 6px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    display: inline-block;
+}
+
+.status-draft {
+    background-color: #e9ecef;
+    color: #6c757d;
+}
+
+.status-published {
+    background-color: #d4edda;
+    color: #155724;
+}
+
+.status-expired {
+    background-color: #f8d7da;
+    color: #721c24;
+}
+
+.status-archived {
+    background-color: #d1ecf1;
+    color: #0c5460;
+}
+
+/* Status Dropdown */
+.user-status {
+    overflow: visible !important;
+    position: relative;
+}
+
+.status-dropdown-wrapper {
+    position: relative;
+    display: inline-block;
+    z-index: 1;
+}
+
+.status-dropdown-wrapper.active {
+    z-index: 10000;
+}
+
+.status-badge-clickable {
+    cursor: pointer;
+    transition: all 0.2s ease;
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+}
+
+.status-badge-clickable:hover {
+    opacity: 0.8;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+.status-badge-clickable::after {
+    content: '▼';
+    font-size: 8px;
+    opacity: 0.7;
+    line-height: 1;
+}
+
+.status-dropdown-menu {
+    position: fixed;
+    background: #ffffff;
+    border: 1px solid #dee2e6;
+    border-radius: 6px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+    z-index: 9999;
+    min-width: 130px;
+    display: none;
+    padding: 4px 0;
+    overflow: visible;
+}
+
+.status-dropdown-wrapper.active .status-dropdown-menu {
+    display: block !important;
+    z-index: 10000 !important;
+    position: fixed !important;
+}
+
+.status-dropdown-item {
+    padding: 8px 12px;
+    cursor: pointer;
+    transition: background-color 0.2s ease;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.status-dropdown-item:hover {
+    background-color: #f8f9fa;
+}
+
+.status-dropdown-item .status-badge {
+    width: 100%;
+    text-align: center;
+    border-radius: 12px;
+    margin: 0;
+}
+
+/* Botões de ação */
+.user-actions {
+    text-align: center;
+}
+
+.action-buttons {
+    display: flex;
+    gap: 8px;
+    justify-content: center;
+}
+
+.btn-action {
+    width: 32px;
+    height: 32px;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s ease;
+}
+
+.btn-edit {
+    background-color: #007bff;
+    color: #ffffff;
+}
+
+.btn-edit:hover {
+    background-color: #0056b3;
+}
+
+.btn-delete {
+    background-color: #dc3545;
+    color: #ffffff;
+}
+
+.btn-delete:hover {
+    background-color: #c82333;
+}
+
+.btn-action i {
+    font-size: 12px;
+}
+
+/* Seção de Paginação */
+.pagination-section {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 20px 32px;
+    background-color: #f8f9fa;
+    border-top: 1px solid #e9ecef;
+}
+
+.pagination-info {
+    color: #6c757d;
+    font-size: 14px;
+    font-weight: 500;
+}
+
+.pagination-controls {
+    display: flex;
+    gap: 4px;
+    align-items: center;
+}
+
+.page-btn {
+    width: 40px;
+    height: 40px;
+    border: 1px solid #dee2e6;
+    background-color: #ffffff;
+    color: #6c757d;
+    border-radius: 6px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+    font-weight: 500;
+    transition: all 0.2s ease;
+}
+
+.page-btn:hover {
+    background-color: #e9ecef;
+    border-color: #dee2e6;
+    color: #495057;
+}
+
+.page-btn.active {
+    background-color: #337ab7;
+    border-color: #337ab7;
+    color: #ffffff;
+}
+
+.page-btn i {
+    font-size: 12px;
+}
+
+/* Modal offcanvas */
+.custom-offcanvas {
+    width: 600px !important;
+    background: #ffffff;
+}
+
+.offcanvas-header {
+    border-bottom: 1px solid #e9ecef;
+    padding: 1.5rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.modal-title {
+    font-size: 1.25rem;
+    font-weight: 600;
+    color: #2c3e50;
+    margin: 0;
+}
+
+.btn-close-custom {
+    width: 2rem;
+    height: 2rem;
+    background-color: #dc3545 !important;
+    border: none !important;
+    border-radius: 0.25rem;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    color: #ffffff !important;
+    cursor: pointer;
+}
+
+.btn-close-custom:hover,
+.btn-close-custom:focus,
+.btn-close-custom:active {
+    background-color: #c82333 !important;
+    color: #ffffff !important;
+}
+
+.btn-close-custom i {
+    color: #ffffff !important;
+    font-size: 1rem !important;
+}
+
+.offcanvas-body {
+    padding: 1.5rem;
+}
+
+/* Upload Section */
+.upload-section {
+    margin-bottom: 2rem;
+}
+
+.upload-area {
+    border: 2px dashed #ced4da;
+    border-radius: 8px;
+    padding: 2rem;
+    text-align: center;
+    background-color: #f8f9fa;
+    transition: border-color 0.2s ease;
+}
+
+.upload-area:hover {
+    border-color: #007bff;
+}
+
+.upload-icon {
+    font-size: 3rem;
+    color: #6c757d;
+    margin-bottom: 1rem;
+    display: block;
+}
+
+.btn-choose-file {
+    background-color: #007bff;
+    color: #ffffff;
+    border: none;
+    border-radius: 6px;
+    padding: 0.5rem 1rem;
+    font-size: 0.875rem;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-bottom: 0.5rem;
+}
+
+.btn-choose-file:hover {
+    background-color: #0056b3;
+}
+
+.file-status {
+    color: #6c757d;
+    font-size: 0.875rem;
+    display: block;
+}
+
+/* Layout do formulário */
+.form-row {
+    display: flex;
+    gap: 2rem;
+    margin-bottom: 2rem;
+}
+
+.form-column {
+    flex: 1;
+}
+
+.form-group {
+    margin-bottom: 1.5rem;
+}
+
+.form-label {
+    display: block;
+    font-weight: 600;
+    color: #2c3e50;
+    margin-bottom: 0.5rem;
+    font-size: 0.875rem;
+}
+
+.required {
+    color: #dc3545;
+    margin-left: 0.25rem;
+}
+
+.form-control {
+    width: 100%;
+    padding: 0.75rem;
+    border: 1px solid #ced4da;
+    border-radius: 0.375rem;
+    font-size: 0.875rem;
+    transition: border-color 0.15s ease-in-out, box-shadow 0.15s ease-in-out;
+}
+
+.form-control:focus {
+    border-color: #007bff;
+    outline: 0;
+    box-shadow: 0 0 0 0.2rem rgba(0, 123, 255, 0.25);
+}
+
+/* Botões de ação */
+.form-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 1rem;
+    margin-top: 2rem;
+    padding-top: 1rem;
+}
+
+.btn-cancel {
+    background-color: #f8d7da;
+    color: #721c24;
+    border: none;
+    padding: 0.75rem 1.5rem;
+    border-radius: 0.375rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background-color 0.15s ease-in-out;
+}
+
+.btn-cancel:hover {
+    background-color: #f5c6cb;
+}
+
+.btn-register {
+    background-color: #007bff;
+    color: #ffffff;
+    border: none;
+    padding: 0.75rem 1.5rem;
+    border-radius: 0.375rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background-color 0.15s ease-in-out;
+}
+
+.btn-register:hover {
+    background-color: #0056b3;
+}
+
+/* Responsividade */
+@media (max-width: 768px) {
+    .main-block {
+        margin: 10px;
+    }
+    
+    .header-section {
+        flex-direction: column;
+        gap: 16px;
+        align-items: flex-start;
+    }
+    
+    .filter-row {
+        flex-direction: column;
+        align-items: stretch;
+    }
+    
+    .filter-group {
+        min-width: auto;
+        width: 100%;
+    }
+    
+    .filter-actions {
+        margin-left: 0;
+        justify-content: center;
+    }
+    
+    .pagination-section {
+        flex-direction: column;
+        gap: 16px;
+        text-align: center;
+    }
+    
+    .form-row {
+        flex-direction: column;
+        gap: 1rem;
+    }
+    
+    .form-actions {
+        flex-direction: column;
+    }
+    
+    .custom-offcanvas {
+        width: 100% !important;
+    }
+}
+</style>
+
+<style>
+.upload-area-custom {
+    border: 2px dashed #ced4da;
+    border-radius: 8px;
+    padding: 2rem;
+    text-align: center;
+    background-color: #f8f9fa;
+    transition: border-color 0.2s ease;
+    display: block;
+}
+
+.upload-area-custom:hover {
+    border-color: #007bff;
+}
+
+.upload-icon-wrapper {
+    margin-bottom: 1rem;
+}
+
+.upload-cloud-icon {
+    color: #6c757d;
+}
+
+.upload-text {
+    margin: 0;
+    color: #495057;
+    font-size: 0.875rem;
+}
+</style>
+
+<script>
+// Aguardar jQuery estar disponível
+(function() {
+    function initFormacaoScripts() {
+        if (typeof jQuery === 'undefined' || typeof $ === 'undefined') {
+            setTimeout(initFormacaoScripts, 100);
+            return;
+        }
+        
+        jQuery(document).ready(function($) {
+            var paginaAtual = 1;
+            
+            // Inicializar datepicker
+            if ($.fn.datepicker) {
+                $('.datepicker').datepicker({
+                    format: 'dd/mm/yyyy',
+                    autoclose: true,
+                    language: 'pt-BR'
+                });
+                
+                // Inicializar datepicker para filtros também
+                if ($('.bs-datepicker').length > 0) {
+                    $('.bs-datepicker').datepicker({
+                        format: 'dd/mm/yyyy',
+                        autoclose: true,
+                        todayHighlight: true,
+                        language: 'pt-BR',
+                        orientation: 'bottom auto',
+                        clearBtn: true,
+                        todayBtn: 'linked',
+                        weekStart: 1,
+                        forceParse: false
+                    });
+                }
+            }
+            
+            // Inicializar selectpicker
+            if ($.fn.selectpicker) {
+                $('.selectpicker').selectpicker();
+            }
+            
+            // Função para converter data de dd/mm/yyyy para yyyy-mm-dd
+            function converterData(data) {
+                if (!data) return '';
+                
+                data = String(data).trim();
+                
+                if (data.match(/^\d{2}\/\d{2}\/\d{4}$/)) {
+                    const partes = data.split('/');
+                    const primeiro = parseInt(partes[0], 10);
+                    const segundo = parseInt(partes[1], 10);
+                    const ano = parseInt(partes[2], 10);
+                    
+                    if (primeiro > 12) {
+                        const dia = primeiro;
+                        const mes = segundo;
+                        const dataObj = new Date(ano, mes - 1, dia);
+                        if (dataObj.getFullYear() === ano && 
+                            dataObj.getMonth() === (mes - 1) && 
+                            dataObj.getDate() === dia &&
+                            ano >= 1900 && ano <= 2100) {
+                            return String(ano).padStart(4, '0') + '-' + 
+                                   String(mes).padStart(2, '0') + '-' + 
+                                   String(dia).padStart(2, '0');
+                        }
+                    } else if (segundo > 12) {
+                        const mes = primeiro;
+                        const dia = segundo;
+                        const dataObj = new Date(ano, mes - 1, dia);
+                        if (dataObj.getFullYear() === ano && 
+                            dataObj.getMonth() === (mes - 1) && 
+                            dataObj.getDate() === dia &&
+                            ano >= 1900 && ano <= 2100) {
+                            return String(ano).padStart(4, '0') + '-' + 
+                                   String(mes).padStart(2, '0') + '-' + 
+                                   String(dia).padStart(2, '0');
+                        }
+                    } else {
+                        const dia = primeiro;
+                        const mes = segundo;
+                        const dataObj = new Date(ano, mes - 1, dia);
+                        if (dataObj.getFullYear() === ano && 
+                            dataObj.getMonth() === (mes - 1) && 
+                            dataObj.getDate() === dia &&
+                            ano >= 1900 && ano <= 2100) {
+                            return String(ano).padStart(4, '0') + '-' + 
+                                   String(mes).padStart(2, '0') + '-' + 
+                                   String(dia).padStart(2, '0');
+                        }
+                    }
+                }
+                
+                if (data.match(/^\d{4}-\d{2}-\d{2}$/)) {
+                    const partes = data.split('-');
+                    const ano = parseInt(partes[0], 10);
+                    const mes = parseInt(partes[1], 10);
+                    const dia = parseInt(partes[2], 10);
+                    
+                    const dataObj = new Date(ano, mes - 1, dia);
+                    if (dataObj.getFullYear() === ano && 
+                        dataObj.getMonth() === (mes - 1) && 
+                        dataObj.getDate() === dia) {
+                        return data;
+                    }
+                }
+                
+                return '';
+            }
+            
+            // Função para carregar formações
+            window.carregarFormacoes = function(pagina = 1) {
+                const nome = $('.filter-input').eq(0).val() || '';
+                const dataCriacaoRaw = $('#filtroDataCriacao').val() || '';
+                const status = $('.filter-select').eq(0).val() || '';
+                const operador = $('.filter-select').eq(1).val() || '';
+                
+                // Converter data de criação de dd/mm/yyyy para yyyy-mm-dd
+                let dataCriacao = '';
+                if (dataCriacaoRaw && dataCriacaoRaw.trim() !== '') {
+                    const dataConvertida = converterData(dataCriacaoRaw);
+                    if (dataConvertida && dataConvertida !== '') {
+                        dataCriacao = dataConvertida;
+                    } else {
+                        dataCriacao = dataCriacaoRaw;
+                    }
+                }
+                
+                const filtros = {
+                    nome: nome,
+                    data_criacao: dataCriacao,
+                    status: status,
+                    operador: operador
+                };
+                
+                Object.keys(filtros).forEach(key => {
+                    if (!filtros[key] || filtros[key].trim() === '') {
+                        delete filtros[key];
+                    }
+                });
+                
+                const params = new URLSearchParams({ pagina: pagina, ...filtros });
+                window.location.href = 'formacao?' + params.toString();
+            };
+            
+            // Aplicar filtros
+            $('.btn-apply').on('click', function() {
+                paginaAtual = 1;
+                carregarFormacoes(1);
+            });
+            
+            // Cancelar filtros
+            $('.filter-actions .btn-cancel').on('click', function() {
+                $('.filter-input').val('');
+                $('.filter-select').val('');
+                paginaAtual = 1;
+                carregarFormacoes(1);
+            });
+            
+            // Upload de imagem com preview
+            $('#fileUploadFormacao').on('change', function(e) {
+                const file = e.target.files[0];
+                if (file) {
+                    console.log('[FORMACAO] Nova imagem selecionada:', file.name);
+                    const reader = new FileReader();
+                    reader.onload = function(e) {
+                        $('#imagemPreviewFormacao').attr('src', e.target.result);
+                        $('#previewImagemFormacao').show();
+                        $('#fileStatusFormacao').text('Ficheiro selecionado: ' + file.name).css('color', '#28a745');
+                        
+                        // Resetar flag de remoção quando nova imagem é selecionada
+                        $('#removerImagemFormacao').val('0');
+                        console.log('[FORMACAO] Flag remover_imagem resetada para 0 (nova imagem selecionada)');
+                    };
+                    reader.readAsDataURL(file);
+                }
+            });
+            
+            // Remover imagem
+            $('#btnRemoverImagemFormacao').on('click', function() {
+                console.log('[FORMACAO] Botão remover imagem clicado');
+                console.log('[FORMACAO] formacaoIdEditando:', formacaoIdEditando);
+                
+                $('#fileUploadFormacao').val('');
+                $('#previewImagemFormacao').hide();
+                $('#fileStatusFormacao').text('Nenhum ficheiro escolhido').css('color', '#6c757d');
+                
+                // Se estiver editando uma formação existente, marcar para remover a imagem
+                if (formacaoIdEditando) {
+                    $('#removerImagemFormacao').val('1');
+                    console.log('[FORMACAO] Flag remover_imagem definida como 1 (removendo imagem da formação existente)');
+                    console.log('[FORMACAO] ID da formação:', formacaoIdEditando);
+                } else {
+                    // Se for nova formação, apenas resetar
+                    $('#removerImagemFormacao').val('0');
+                    console.log('[FORMACAO] Nova formação - flag remover_imagem mantida em 0');
+                }
+            });
+            
+            // Resetar formulário quando o offcanvas fechar
+            $('#offcanvasFormacao').on('hidden.bs.offcanvas', function() {
+                $('#formFormacao')[0].reset();
+                $('#previewImagemFormacao').hide();
+                $('#fileStatusFormacao').text('Nenhum ficheiro escolhido').css('color', '#6c757d');
+                $('#removerImagemFormacao').val('0');
+                console.log('[FORMACAO] Formulário resetado - flag remover_imagem resetada para 0');
+                if ($.fn.selectpicker) {
+                    $('.selectpicker').selectpicker('val', '');
+                    $('.selectpicker').selectpicker('refresh');
+                }
+            });
+            // Inicializar quando o offcanvas abrir
+            $('#offcanvasFormacao').on('shown.bs.offcanvas', function() {
+                // Reinicializar datepicker e selectpicker quando o offcanvas abrir
+                if ($.fn.datepicker) {
+                    $('.datepicker').datepicker({
+                        format: 'dd/mm/yyyy',
+                        autoclose: true,
+                        language: 'pt-BR'
+                    });
+                }
+                if ($.fn.selectpicker) {
+                    $('.selectpicker').selectpicker('refresh');
+                }
+            });
+            
+            // Upload de imagem com preview
+            $(document).on('change', '#fileUploadFormacao', function(e) {
+                const file = e.target.files[0];
+                if (file) {
+                    console.log('[FORMACAO] Nova imagem selecionada (event delegation):', file.name);
+                    const reader = new FileReader();
+                    reader.onload = function(e) {
+                        $('#imagemPreviewFormacao').attr('src', e.target.result);
+                        $('#previewImagemFormacao').show();
+                        $('#fileStatusFormacao').text('Ficheiro selecionado: ' + file.name).css('color', '#28a745');
+                        
+                        // Resetar flag de remoção quando nova imagem é selecionada
+                        $('#removerImagemFormacao').val('0');
+                        console.log('[FORMACAO] Flag remover_imagem resetada para 0 (nova imagem selecionada via event delegation)');
+                    };
+                    reader.readAsDataURL(file);
+                }
+            });
+            
+            // Remover imagem
+            $(document).on('click', '#btnRemoverImagemFormacao', function() {
+                console.log('[FORMACAO] Botão remover imagem clicado (event delegation)');
+                console.log('[FORMACAO] formacaoIdEditando:', formacaoIdEditando);
+                
+                $('#fileUploadFormacao').val('');
+                $('#previewImagemFormacao').hide();
+                $('#fileStatusFormacao').text('Nenhum ficheiro escolhido').css('color', '#6c757d');
+                
+                // Se estiver editando uma formação existente, marcar para remover a imagem
+                if (formacaoIdEditando) {
+                    $('#removerImagemFormacao').val('1');
+                    console.log('[FORMACAO] Flag remover_imagem definida como 1 (removendo imagem da formação existente via event delegation)');
+                    console.log('[FORMACAO] ID da formação:', formacaoIdEditando);
+                } else {
+                    // Se for nova formação, apenas resetar
+                    $('#removerImagemFormacao').val('0');
+                    console.log('[FORMACAO] Nova formação - flag remover_imagem mantida em 0 (event delegation)');
+                }
+            });
+            
+            let formacaoIdEditando = null;
+            
+            // Função para fechar qualquer offcanvas de edição aberto
+            function fecharOffcanvasEdicao() {
+                // Fechar offcanvas de formacao.twig (Bootstrap 5 nativo)
+                const offcanvasFormacao = document.getElementById('offcanvasFormacao');
+                if (offcanvasFormacao) {
+                    if (typeof bootstrap !== 'undefined' && bootstrap.Offcanvas) {
+                        const bsOffcanvas = bootstrap.Offcanvas.getInstance(offcanvasFormacao);
+                        if (bsOffcanvas) {
+                            bsOffcanvas.hide();
+                        } else {
+                            // Se não existe instância, criar e fechar
+                            const newOffcanvas = new bootstrap.Offcanvas(offcanvasFormacao);
+                            newOffcanvas.hide();
+                        }
+                    }
+                }
+                // Fechar qualquer outro offcanvas de edição que possa estar aberto
+                const allOffcanvas = document.querySelectorAll('.offcanvas.show');
+                allOffcanvas.forEach(function(offcanvas) {
+                    if (offcanvas.id === 'offcanvasFormacao') {
+                        if (typeof bootstrap !== 'undefined' && bootstrap.Offcanvas) {
+                            const bsOffcanvas = bootstrap.Offcanvas.getInstance(offcanvas);
+                            if (bsOffcanvas) {
+                                bsOffcanvas.hide();
+                            } else {
+                                // Se não existe instância, criar e fechar
+                                const newOffcanvas = new bootstrap.Offcanvas(offcanvas);
+                                newOffcanvas.hide();
+                            }
+                        }
+                    }
+                });
+            }
+            
+            // Botão de editar
+            $(document).on('click', '.btn-edit', function() {
+                const id = $(this).data('id') || $(this).closest('tr').data('id');
+                
+                // Se já estiver editando outra formação, fechar primeiro
+                if (formacaoIdEditando && formacaoIdEditando !== id) {
+                    fecharOffcanvasEdicao();
+                    // Aguardar um pouco para o offcanvas fechar completamente
+                    setTimeout(function() {
+                        abrirEdicaoFormacao(id);
+                    }, 300);
+                } else {
+                    abrirEdicaoFormacao(id);
+                }
+            });
+            
+            // Função para abrir edição de formação
+            function abrirEdicaoFormacao(id) {
+                formacaoIdEditando = id;
+                
+                $.ajax({
+                    url: '/dashboard/api/formacao/' + id,
+                    method: 'GET',
+                    success: function(response) {
+                        if (response.success) {
+                            const formacao = response.data;
+    
+                            // Preencher campos básicos
+                            $('#nomeFormacao').val(formacao.nome || '');
+                            $('#categoriaFormacao').val(formacao.categoria_id || '');
+                            if (formacao.data_expiracao) {
+                                const dataFormatada = formacao.data_expiracao.match(/^\d{4}-\d{2}-\d{2}$/) 
+                                    ? formacao.data_expiracao.split('-').reverse().join('/')
+                                    : formacao.data_expiracao;
+                                $('#dataExpiracaoFormacao').val(dataFormatada);
+                            }
+                            $('#limiteInscricoesFormacao').val(formacao.limite_inscricoes || 0);
+                            $('#descricaoFormacao').val(formacao.descricao || '');
+                            $('#recompensaValorFormacao').val(formacao.recompensa_valor || 0);
+                            $('#recompensaMoedaFormacao').val(formacao.recompensa_moeda || '');
+                            
+                            // Preencher operadores
+                            if (formacao.operadores_ids && Array.isArray(formacao.operadores_ids)) {
+                                $('#operadoresFormacao').selectpicker('val', formacao.operadores_ids.map(String));
+                                $('#operadoresFormacao').selectpicker('refresh');
+                            }
+                            
+                            // Mostrar imagem se existir
+                            if (formacao.imagem) {
+                                console.log('[FORMACAO] Carregando imagem existente para edição:', formacao.imagem);
+                                $('#imagemPreviewFormacao').attr('src', formacao.imagem);
+                                $('#previewImagemFormacao').show();
+                                $('#fileStatusFormacao').text('Imagem atual').css('color', '#28a745');
+                                // Resetar flag de remoção ao carregar
+                                $('#removerImagemFormacao').val('0');
+                                console.log('[FORMACAO] Flag remover_imagem resetada para 0 ao carregar formação para edição');
+                            } else {
+                                console.log('[FORMACAO] Formação não possui imagem');
+                                $('#previewImagemFormacao').hide();
+                                $('#fileStatusFormacao').text('Nenhum ficheiro escolhido').css('color', '#6c757d');
+                                $('#removerImagemFormacao').val('0');
+                            }
+                            
+                            // Preencher campos do Quiz
+                            $('#valorMaximoGanharQuiz').val(formacao.valor_maximo_ganhar || 0);
+                            $('#minimoAcertoRequeridoQuiz').val(formacao.minimo_acerto_requerido || 0);
+                            $('#recompensaMoedaQuiz').val(formacao.recompensa_moeda_quiz || '');
+                            $('#prazoRespostaQuiz').val(formacao.prazo_resposta || 0);
+                            
+                            // Inicializar datepicker e selectpicker após preencher
+                            if ($.fn.datepicker) {
+                                $('.datepicker').datepicker('update');
+                            }
+                            if ($.fn.selectpicker) {
+                                $('.selectpicker').selectpicker('refresh');
+                            }
+    
+                            // Atualizar título e botão
+                            $('.modal-title').text('Editar Formação');
+                            $('button[type="submit"]').text('Atualizar');
+                            
+                            // Limpar formacaoIdEditando quando fechar o offcanvas
+                            $('#offcanvasFormacao').off('hidden.bs.offcanvas').on('hidden.bs.offcanvas', function() {
+                                formacaoIdEditando = null;
+                                $('.modal-title').text('Nova Formação');
+                                $('button[type="submit"]').text('Registrar');
+                                $('#formFormacao')[0].reset();
+                                $('#removerImagemFormacao').val('0');
+                                console.log('[FORMACAO] Offcanvas fechado - flag remover_imagem resetada para 0');
+                            });
+                            
+                            // Abrir modal (Bootstrap 5 nativo)
+                            const offcanvasEl = document.getElementById('offcanvasFormacao');
+                            if (offcanvasEl) {
+                                if (typeof bootstrap !== 'undefined' && bootstrap.Offcanvas) {
+                                    const offcanvas = bootstrap.Offcanvas.getInstance(offcanvasEl) || new bootstrap.Offcanvas(offcanvasEl);
+                                    offcanvas.show();
+                                } else {
+                                    console.error('[Formacao] Bootstrap não está disponível. Não é possível abrir o offcanvas.');
+                                    Swal.fire({
+                                        title: 'Erro!',
+                                        text: 'Bootstrap não está disponível. Recarregue a página.',
+                                        icon: 'error',
+                                        confirmButtonText: 'OK'
+                                    });
+                                }
+                            } else {
+                                console.error('[Formacao] Offcanvas não encontrado no DOM.');
+                            }
+                        }
+                    },
+                    error: function() {
+                        Swal.fire({
+                            title: 'Erro!',
+                            text: 'Erro ao carregar formação',
+                            icon: 'error',
+                            confirmButtonText: 'OK'
+                        });
+                        formacaoIdEditando = null;
+                    }
+                });
+            }
+            
+            // Função para apagar formação
+            function apagarFormacao(id) {
+                $.ajax({
+                    url: '/dashboard/api/formacao/' + id,
+                    method: 'DELETE',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Accept': 'application/json'
+                    },
+                    success: function(response) {
+                        if (response.success) {
+                            if (typeof Swal !== 'undefined') {
+                                Swal.fire({
+                                    title: 'Sucesso!',
+                                    text: 'Formação apagada com sucesso!',
+                                    icon: 'success',
+                                    confirmButtonText: 'OK',
+                                    timer: 1500
+                                }).then(() => {
+                                    window.location.reload();
+                                });
+                            } else {
+                                alert('Formação apagada com sucesso!');
+                                window.location.reload();
+                            }
+                        } else {
+                            throw new Error(response.message || 'Erro ao apagar formação');
+                        }
+                    },
+                    error: function(xhr) {
+                        const response = xhr.responseJSON || {};
+                        const errorMsg = response.message || 'Erro ao apagar formação';
+                        if (typeof Swal !== 'undefined') {
+                            Swal.fire({
+                                title: 'Erro!',
+                                text: errorMsg,
+                                icon: 'error',
+                                confirmButtonText: 'OK'
+                            });
+                        } else {
+                            alert('Erro ao apagar formação: ' + errorMsg);
+                        }
+                    }
+                });
+            }
+            
+            // Botão de excluir
+            $(document).on('click', '.btn-delete', function(e) {
+                e.preventDefault();
+                e.stopPropagation();
+                
+                const id = $(this).data('id') || $(this).closest('tr').data('id');
+                
+                if (!id) {
+                    if (typeof Swal !== 'undefined') {
+                        Swal.fire({
+                            title: 'Erro!',
+                            text: 'ID da formação não encontrado',
+                            icon: 'error',
+                            confirmButtonText: 'OK'
+                        });
+                    } else {
+                        alert('ID da formação não encontrado');
+                    }
+                    return false;
+                }
+                
+                // Confirmar exclusão
+                if (typeof Swal !== 'undefined') {
+                    Swal.fire({
+                        title: 'Apagar Formação?',
+                        text: 'Esta ação não pode ser desfeita!',
+                        icon: 'warning',
+                        showCancelButton: true,
+                        confirmButtonColor: '#dc3545',
+                        cancelButtonColor: '#6c757d',
+                        confirmButtonText: 'Sim, apagar!',
+                        cancelButtonText: 'Cancelar',
+                        reverseButtons: true,
+                        buttonsStyling: true
+                    }).then((result) => {
+                        if (result.isConfirmed || result.value === true) {
+                            apagarFormacao(id);
+                        }
+                    });
+                } else {
+                    if (confirm('Tem certeza que deseja apagar esta formação? Esta ação não pode ser desfeita!')) {
+                        apagarFormacao(id);
+                    }
+                }
+                
+                return false;
+            });
+            
+            // Submissão do formulário
+            $('#formFormacao').on('submit', function(e) {
+                e.preventDefault();
+                
+                console.log('[Formacao List] ========== SUBMIT DO FORMULÁRIO ACIONADO ==========');
+                console.log('[Formacao List] Formulário:', this);
+                console.log('[Formacao List] ID editando:', formacaoIdEditando);
+                
+                // Prevenir múltiplos submits
+                const $submitBtn = $(this).find('button[type="submit"]');
+                console.log('[Formacao List] Botão encontrado?', $submitBtn.length > 0);
+                console.log('[Formacao List] Texto do botão:', $submitBtn.text());
+                
+                if ($submitBtn.prop('disabled')) {
+                    console.log('[Formacao List] Submit já em processamento, ignorando...');
+                    return false;
+                }
+                
+                // Desabilitar botão e mostrar loading
+                const originalText = $submitBtn.text();
+                $submitBtn.prop('disabled', true);
+                $submitBtn.text(formacaoIdEditando ? 'Atualizando...' : 'Registrando...');
+                console.log('[Formacao List] Botão desabilitado e texto alterado');
+                
+                const formData = new FormData(this);
+                
+                // Log do campo remover_imagem antes de enviar
+                const removerImagemValue = $('#removerImagemFormacao').val();
+                console.log('[FORMACAO] Valor de remover_imagem antes de enviar:', removerImagemValue);
+                console.log('[FORMACAO] formacaoIdEditando:', formacaoIdEditando);
+                
+                // Adicionar remover_imagem ao FormData se necessário
+                if (formacaoIdEditando && removerImagemValue === '1') {
+                    formData.set('remover_imagem', '1');
+                    console.log('[FORMACAO] Campo remover_imagem=1 adicionado ao FormData');
+                } else {
+                    // Garantir que remover_imagem não está presente se não for necessário
+                    if (formData.has('remover_imagem')) {
+                        formData.delete('remover_imagem');
+                    }
+                    console.log('[FORMACAO] Campo remover_imagem não será enviado (nova formação ou não marcado para remover)');
+                }
+                
+                // Converter data de dd/mm/yyyy para yyyy-mm-dd antes de enviar
+                const dataExpiracaoValue = $('#dataExpiracaoFormacao').val();
+                if (dataExpiracaoValue) {
+                    const dataExpiracao = dataExpiracaoValue.match(/^\d{2}\/\d{2}\/\d{4}$/) 
+                        ? dataExpiracaoValue.split('/').reverse().join('-')
+                        : dataExpiracaoValue;
+                    formData.set('data_expiracao', dataExpiracao);
+                    console.log('[Formacao List] Data convertida:', formData.get('data_expiracao'));
+                }
+                
+                // Adicionar e validar operadores
+                let operadoresSelecionados = [];
+                if (typeof $ !== 'undefined' && $.fn.selectpicker) {
+                    const operadores = $('#operadoresFormacao').selectpicker('val');
+                    if (operadores && Array.isArray(operadores) && operadores.length > 0) {
+                        operadoresSelecionados = operadores.filter(id => id && id !== '');
+                        formData.delete('operadores[]');
+                        operadoresSelecionados.forEach(id => formData.append('operadores[]', id));
+                        console.log('[Formacao List] Operadores adicionados:', operadoresSelecionados);
+                    }
+                }
+                
+                // Validar operadores obrigatórios
+                if (!operadoresSelecionados || operadoresSelecionados.length === 0) {
+                    // Reabilitar botão
+                    $submitBtn.prop('disabled', false);
+                    $submitBtn.text(originalText);
+                    
+                    Swal.fire({
+                        title: 'Campo obrigatório!',
+                        text: 'Por favor, selecione pelo menos um operador',
+                        icon: 'warning',
+                        confirmButtonText: 'OK'
+                    });
+                    return false;
+                }
+                
+                // Log para debug
+                console.log('[Formacao List] Enviando dados. ID editando:', formacaoIdEditando);
+                console.log('[Formacao List] Campos no FormData:');
+                for (let pair of formData.entries()) {
+                    console.log('[Formacao List]', pair[0], ':', pair[1]);
+                }
+                
+                // Determinar URL
+                const url = formacaoIdEditando 
+                    ? '/dashboard/api/formacao/' + formacaoIdEditando 
+                    : '/dashboard/api/formacao';
+                
+                console.log('[Formacao List] URL:', url);
+                
+                $.ajax({
+                    url: url,
+                    type: 'POST',
+                    data: formData,
+                    processData: false,
+                    contentType: false,
+                    success: function(response) {
+                        console.log('[Formacao List] ========== RESPOSTA DE SUCESSO RECEBIDA ==========');
+                        console.log('[Formacao List] Resposta completa:', response);
+                        console.log('[Formacao List] response.success:', response.success);
+                        
+                        if (response.success) {
+                            const mensagem = formacaoIdEditando 
+                                ? 'Formação atualizada com sucesso!' 
+                                : 'Formação criada com sucesso!';
+                            console.log('[Formacao List] Mensagem de sucesso:', mensagem);
+                            
+                            // Resetar variável após salvar com sucesso
+                            const idEditando = formacaoIdEditando;
+                            formacaoIdEditando = null;
+                            
+                            console.log('[Formacao List] Mostrando SweetAlert de sucesso...');
+                            if (typeof Swal !== 'undefined') {
+                                Swal.fire({
+                                    title: 'Sucesso!',
+                                    text: mensagem,
+                                    icon: 'success',
+                                    confirmButtonText: 'OK',
+                                    timer: 2000,
+                                    showConfirmButton: true
+                                }).then(() => {
+                                    console.log('[Formacao List] Recarregando página...');
+                                    window.location.reload();
+                                });
+                            } else {
+                                console.warn('[Formacao List] SweetAlert não disponível, usando alert');
+                                alert(mensagem);
+                                window.location.reload();
+                            }
+                        } else {
+                            console.error('[Formacao List] Resposta indicou erro:', response.message);
+                            // Reabilitar botão em caso de erro
+                            $submitBtn.prop('disabled', false);
+                            $submitBtn.text(originalText);
+                            
+                            if (typeof Swal !== 'undefined') {
+                                Swal.fire({
+                                    title: 'Erro!',
+                                    text: response.message || 'Erro ao salvar formação',
+                                    icon: 'error',
+                                    confirmButtonText: 'OK'
+                                });
+                            } else {
+                                alert('Erro: ' + (response.message || 'Erro ao salvar formação'));
+                            }
+                        }
+                    },
+                    error: function(xhr) {
+                        console.error('[Formacao List] ========== ERRO NA REQUISIÇÃO ==========');
+                        console.error('[Formacao List] Status:', xhr.status);
+                        console.error('[Formacao List] StatusText:', xhr.statusText);
+                        console.error('[Formacao List] ResponseText:', xhr.responseText);
+                        console.error('[Formacao List] XHR completo:', xhr);
+                        
+                        // Reabilitar botão em caso de erro
+                        $submitBtn.prop('disabled', false);
+                        $submitBtn.text(originalText);
+                        
+                        let errorMessage = 'Erro ao salvar formação';
+                        try {
+                            const response = xhr.responseJSON || {};
+                            console.error('[Formacao List] Response JSON:', response);
+                            errorMessage = response.message || errorMessage;
+                            if (xhr.status) {
+                                errorMessage += ` (Status: ${xhr.status})`;
+                            }
+                        } catch (e) {
+                            console.error('[Formacao List] Erro ao parsear responseJSON:', e);
+                            errorMessage = `Erro HTTP ${xhr.status || 'desconhecido'}: ${xhr.statusText || 'Erro desconhecido'}`;
+                        }
+                        
+                        console.error('[Formacao List] Mensagem de erro final:', errorMessage);
+                        
+                        if (typeof Swal !== 'undefined') {
+                            Swal.fire({
+                                title: 'Erro!',
+                                text: errorMessage,
+                                icon: 'error',
+                                confirmButtonText: 'OK'
+                            });
+                        } else {
+                            alert('Erro: ' + errorMessage);
+                        }
+                    }
+                });
+                
+                return false;
+            });
+            
+            // Resetar formulário quando o modal for fechado
+            $('#offcanvasFormacao').on('hidden.bs.offcanvas', function() {
+                // Só resetar se não estiver editando (ou seja, se foi fechado sem salvar)
+                if (formacaoIdEditando) {
+                    // Se estava editando, limpar a variável
+                    formacaoIdEditando = null;
+                }
+                $('#formFormacao')[0].reset();
+                $('.modal-title').text('Nova Formação');
+                $('button[type="submit"]').text('Registrar');
+            });
+            
+            // Quando criar nova formação, resetar variável
+            $('button[data-bs-toggle="offcanvas"][data-bs-target="#offcanvasFormacao"]').on('click', function() {
+                if (formacaoIdEditando) {
+                    formacaoIdEditando = null;
+                    $('.modal-title').text('Nova Formação');
+                    $('button[type="submit"]').text('Registrar');
+                }
+            });
+        });
+    }
+    
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', initFormacaoScripts);
+    } else {
+        initFormacaoScripts();
+    }
+})();
+
+// ============================================
+// DROPDOWN DE STATUS DE FORMAÇÕES
+// ============================================
+
+// Fechar dropdowns ao clicar fora
+document.addEventListener('click', function(e) {
+    if (!e.target.closest('.status-dropdown-wrapper')) {
+        document.querySelectorAll('.status-dropdown-wrapper').forEach(wrapper => {
+            wrapper.classList.remove('active');
+        });
+    }
+});
+
+// Clique no badge de status para abrir/fechar dropdown
+document.addEventListener('click', function(e) {
+    const badge = e.target.closest('.status-badge-clickable');
+    if (!badge) return;
+    
+    e.preventDefault();
+    e.stopPropagation();
+    
+    const wrapper = badge.closest('.status-dropdown-wrapper');
+    if (!wrapper) return;
+    
+    const menu = wrapper.querySelector('.status-dropdown-menu');
+    if (!menu) return;
+    
+    // Fechar outros dropdowns
+    document.querySelectorAll('.status-dropdown-wrapper').forEach(w => {
+        if (w !== wrapper) {
+            w.classList.remove('active');
+        }
+    });
+    
+    // Toggle do dropdown atual
+    const isActive = wrapper.classList.contains('active');
+    
+    if (!isActive) {
+        // Calcular posição do menu quando usar position: fixed
+        const badgeRect = badge.getBoundingClientRect();
+        menu.style.top = (badgeRect.bottom + 4) + 'px';
+        menu.style.left = badgeRect.left + 'px';
+        menu.style.zIndex = '10000';
+        menu.style.position = 'fixed';
+    }
+    
+    wrapper.classList.toggle('active');
+});
+
+// Clique em um item do dropdown
+document.addEventListener('click', function(e) {
+    const item = e.target.closest('.status-dropdown-item');
+    if (!item) return;
+    
+    e.preventDefault();
+    e.stopPropagation();
+    
+    const menu = item.closest('.status-dropdown-menu');
+    if (!menu) return;
+    
+    const wrapper = menu.closest('.status-dropdown-wrapper');
+    if (!wrapper) return;
+    
+    const formacaoId = menu.getAttribute('data-formacao-id');
+    const novoStatus = item.getAttribute('data-status');
+    
+    if (!formacaoId || !novoStatus) {
+        return;
+    }
+    
+    // Fechar dropdown
+    wrapper.classList.remove('active');
+    
+    // Atualizar status
+    atualizarStatusFormacao(formacaoId, novoStatus);
+});
+
+// Função para atualizar status da formação
+function atualizarStatusFormacao(formacaoId, novoStatus) {
+    if (typeof Swal === 'undefined') {
+        alert('SweetAlert2 não está disponível');
+        return;
+    }
+    
+    Swal.fire({
+        title: 'Atualizando...',
+        text: 'Aguarde enquanto atualizamos o status',
+        allowOutsideClick: false,
+        allowEscapeKey: false,
+        showConfirmButton: false,
+        didOpen: () => {
+            Swal.showLoading();
+        }
+    });
+    
+    const url = `/dashboard/api/formacao/${formacaoId}/status/direct`;
+    const body = JSON.stringify({ status: novoStatus });
+    
+    fetch(url, {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+            'Accept': 'application/json'
+        },
+        body: body
+    })
+    .then(response => {
+        if (!response.ok) {
+            return response.text().then(text => {
+                try {
+                    const err = JSON.parse(text);
+                    throw new Error(err.message || 'Erro HTTP: ' + response.status);
+                } catch (e) {
+                    throw new Error('Erro HTTP: ' + response.status + ' - ' + text);
+                }
+            });
+        }
+        return response.json();
+    })
+    .then(data => {
+        Swal.close();
+        if (data.success) {
+            Swal.fire({
+                title: 'Sucesso!',
+                text: data.message || 'Status atualizado com sucesso',
+                icon: 'success',
+                confirmButtonText: 'OK',
+                timer: 2000
+            }).then(() => {
+                // Atualizar o badge sem recarregar a página
+                atualizarBadgeStatusFormacao(formacaoId, novoStatus);
+            });
+        } else {
+            Swal.fire({
+                title: 'Erro!',
+                text: data.message || 'Erro ao atualizar status',
+                icon: 'error',
+                confirmButtonText: 'OK'
+            });
+        }
+    })
+    .catch(error => {
+        Swal.close();
+        console.error('Erro ao atualizar status:', error);
+        Swal.fire({
+            title: 'Erro!',
+            text: 'Erro ao atualizar status: ' + (error.message || 'Erro desconhecido'),
+            icon: 'error',
+            confirmButtonText: 'OK'
+        });
+    });
+}
+
+// Função para atualizar o badge de status sem recarregar a página
+function atualizarBadgeStatusFormacao(formacaoId, novoStatus) {
+    const menu = document.querySelector(`.status-dropdown-menu[data-formacao-id="${formacaoId}"]`);
+    if (!menu) {
+        // Se não encontrar, recarregar a página
+        window.location.reload();
+        return;
+    }
+    
+    const wrapper = menu.closest('.status-dropdown-wrapper');
+    if (!wrapper) {
+        window.location.reload();
+        return;
+    }
+    
+    const badge = wrapper.querySelector('.status-badge-clickable');
+    if (!badge) {
+        window.location.reload();
+        return;
+    }
+    
+    // Mapear status para classes e textos
+    const statusMap = {
+        'rascunho': { class: 'status-draft', text: 'Rascunho' },
+        'publicado': { class: 'status-published', text: 'Publicado' },
+        'arquivado': { class: 'status-archived', text: 'Arquivado' }
+    };
+    
+    const statusInfo = statusMap[novoStatus.toLowerCase()] || { 
+        class: `status-${novoStatus.toLowerCase()}`, 
+        text: novoStatus.charAt(0).toUpperCase() + novoStatus.slice(1) 
+    };
+    
+    // Remover todas as classes de status
+    badge.classList.remove('status-draft', 'status-published', 'status-expired', 'status-archived');
+    // Adicionar a nova classe
+    badge.classList.add(statusInfo.class);
+    // Atualizar apenas o texto (a setinha é adicionada pelo CSS via ::after)
+    badge.textContent = statusInfo.text;
+    // Atualizar o atributo data-current-status
+    badge.setAttribute('data-current-status', novoStatus);
+    
+    // Atualizar o menu dropdown para não mostrar o status atual
+    const menuDropdown = wrapper.querySelector('.status-dropdown-menu');
+    if (menuDropdown) {
+        menuDropdown.innerHTML = '';
+        
+        // Adicionar apenas os status que não são o atual
+        if (novoStatus !== 'rascunho') {
+            const itemRascunho = document.createElement('div');
+            itemRascunho.className = 'status-dropdown-item';
+            itemRascunho.setAttribute('data-status', 'rascunho');
+            itemRascunho.innerHTML = '<span class="status-badge status-draft">Rascunho</span>';
+            menuDropdown.appendChild(itemRascunho);
+        }
+        
+        if (novoStatus !== 'publicado') {
+            const itemPublicado = document.createElement('div');
+            itemPublicado.className = 'status-dropdown-item';
+            itemPublicado.setAttribute('data-status', 'publicado');
+            itemPublicado.innerHTML = '<span class="status-badge status-published">Publicado</span>';
+            menuDropdown.appendChild(itemPublicado);
+        }
+        
+        if (novoStatus !== 'arquivado') {
+            const itemArquivado = document.createElement('div');
+            itemArquivado.className = 'status-dropdown-item';
+            itemArquivado.setAttribute('data-status', 'arquivado');
+            itemArquivado.innerHTML = '<span class="status-badge status-archived">Arquivado</span>';
+            menuDropdown.appendChild(itemArquivado);
+        }
+    }
+}
+
+// Função para navegar entre páginas
+function navegarPagina(pagina) {
+    // Validar se página é um número válido
+    if (isNaN(pagina) || pagina < 1) return;
+    
+    // Obter total de páginas do elemento de paginação
+    const paginacaoInfo = document.querySelector('.pagination-info');
+    if (!paginacaoInfo) return;
+    
+    const totalPaginas = parseInt(paginacaoInfo.getAttribute('data-total-paginas')) || 1;
+    
+    // Validar se não excede o total de páginas
+    if (pagina > totalPaginas) return;
+    
+    // Usar a função carregarFormacoes para manter os filtros
+    if (typeof window.carregarFormacoes === 'function') {
+        window.carregarFormacoes(pagina);
+    } else {
+        // Fallback caso a função não esteja disponível
+        const url = new URL(window.location.href);
+        url.searchParams.set('pagina', pagina);
+        window.location.href = url.toString();
+    }
+}
+
+// Função de ordenação de tabelas
+(function() {
+    function initTableSorting() {
+        const tables = document.querySelectorAll('.data-table');
+        
+        tables.forEach(function(table) {
+            const tbody = table.querySelector('tbody');
+            if (!tbody) return;
+            
+            const sortableHeaders = table.querySelectorAll('thead th.sortable');
+            
+            sortableHeaders.forEach(function(header, index) {
+                header.style.cursor = 'pointer';
+                
+                header.addEventListener('click', function() {
+                    const icon = this.querySelector('.sort-icon');
+                    if (!icon) return;
+                    
+                    let isAscending = false;
+                    if (icon.classList.contains('fa-sort-up')) {
+                        isAscending = true;
+                    } else if (icon.classList.contains('fa-sort-down')) {
+                        isAscending = false;
+                    }
+                    
+                    sortableHeaders.forEach(function(otherHeader) {
+                        const otherIcon = otherHeader.querySelector('.sort-icon');
+                        if (otherIcon) {
+                            otherIcon.classList.remove('fa-sort-up', 'fa-sort-down');
+                            otherIcon.classList.add('fa-sort');
+                        }
+                    });
+                    
+                    const newOrder = !isAscending;
+                    
+                    icon.classList.remove('fa-sort', 'fa-sort-up', 'fa-sort-down');
+                    icon.classList.add(newOrder ? 'fa-sort-up' : 'fa-sort-down');
+                    
+                    const rows = Array.from(tbody.querySelectorAll('tr'));
+                    
+                    rows.sort(function(a, b) {
+                        const aCell = a.cells[index];
+                        const bCell = b.cells[index];
+                        
+                        if (!aCell || !bCell) return 0;
+                        
+                        let aText = aCell.textContent.trim();
+                        let bText = bCell.textContent.trim();
+                        
+                        const aNum = parseFloat(aText.replace(/[^\d.-]/g, ''));
+                        const bNum = parseFloat(bText.replace(/[^\d.-]/g, ''));
+                        
+                        if (!isNaN(aNum) && !isNaN(bNum)) {
+                            return newOrder ? aNum - bNum : bNum - aNum;
+                        }
+                        
+                        aText = aText.toLowerCase();
+                        bText = bText.toLowerCase();
+                        
+                        if (newOrder) {
+                            return aText.localeCompare(bText, 'pt', { numeric: true });
+                        } else {
+                            return bText.localeCompare(aText, 'pt', { numeric: true });
+                        }
+                    });
+                    
+                    rows.forEach(function(row) {
+                        tbody.appendChild(row);
+                    });
+                });
+            });
+        });
+    }
+    
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', initTableSorting);
+    } else {
+        initTableSorting();
+    }
+})();
+</script>
+
+<style>
+/* Forçar ordem dos botões no SweetAlert2 de apagar formação - botão de confirmação à esquerda */
+.swal2-popup .swal2-actions {
+    flex-direction: row-reverse !important;
+    justify-content: flex-start !important;
+}
+
+.swal2-popup .swal2-actions button.swal2-confirm {
+    margin-left: 0 !important;
+    margin-right: 0.5em !important;
+}
+
+.swal2-popup .swal2-actions button.swal2-cancel {
+    margin-right: 0 !important;
+    margin-left: 0.5em !important;
+}
+</style>
+{% endblock %}

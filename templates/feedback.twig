@@ -1,0 +1,2223 @@
+{% extends "base.twig" %}
+
+{% block content %}
+<!-- Start - Page Title & Breadcrumb -->
+<div class="page-title">
+	<nav aria-label="breadcrumb">
+		<ol class="breadcrumb">
+			<li class="breadcrumb-item">
+				<a href="/">Admin</a>
+			</li>
+			<li class="breadcrumb-item">
+				<a href="/feedback">Interações</a>
+			</li>
+			<li class="breadcrumb-item active" aria-current="page"><strong>Feedbacks</strong></li>
+		</ol>
+	</nav>
+</div>
+<!-- End - Page Title & Breadcrumb -->
+
+<div class="container-fluid">
+    <!-- Bloco Principal -->
+    <div class="main-block">
+        <!-- Header com Título e Botão -->
+        <div class="header-section">
+            <h1 class="page-title">Feedback</h1>
+            <button type="button" class="btn-new-user" data-bs-toggle="offcanvas" data-bs-target="#offcanvasFeedback">
+                + Novo Feedback
+            </button>
+        </div>
+
+        <!-- Seção de Filtros -->
+        <div class="filters-section">
+            <div class="filter-row">
+                <div class="filter-group">
+                    <label class="filter-label">Pesquisar</label>
+                    <input type="text" class="filter-input" id="localizar" placeholder="Nome do feedback" value="{{ filtros.nome|default('') }}">
+                </div>
+                <div class="filter-group">
+                    <label class="filter-label">Data de Criação</label>
+                    <input type="text" class="filter-input datepicker" id="dataCriacao" placeholder="dd/mm/aaaa" value="{{ filtros.data_criacao|default('') }}">
+                </div>
+                <div class="filter-group">
+                    <label class="filter-label">Operador</label>
+                    <select class="filter-select" id="operadora">
+                        <option value="">Todos</option>
+                        {% for operador in operadores_configurados %}
+                            {% set operadorValor = operador.id ?? operador.nome %}
+                            <option value="{{ operadorValor }}" {% if filtros.operador|default('') == operadorValor %}selected{% endif %}>{{ operador.nome }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="filter-group">
+                    <label class="filter-label">Status</label>
+                    <select class="filter-select" id="situacao">
+                        <option value="">Todos</option>
+                        <option value="rascunho" {% if filtros.status|default('') == 'rascunho' %}selected{% endif %}>Rascunho</option>
+                        <option value="publicado" {% if filtros.status|default('') == 'publicado' %}selected{% endif %}>Publicado</option>
+                        <option value="expirado" {% if filtros.status|default('') == 'expirado' %}selected{% endif %}>Expirado</option>
+                    </select>
+                </div>
+                <div class="filter-actions">
+                    <button type="button" class="btn btn-apply" id="aplicar-filtros">Aplicar</button>
+                    <button type="button" class="btn btn-cancel" id="resetar-filtros">Cancelar</button>
+                </div>
+            </div>
+			</div>
+
+        <!-- Tabela de Dados -->
+        <div class="table-section">
+            <table class="data-table">
+						<thead>
+							<tr>
+                        <th class="sortable">
+                            Nome
+                            <i class="fas fa-sort sort-icon"></i>
+                        </th>
+                        <th class="sortable">
+                            Respostas
+                            <i class="fas fa-sort sort-icon"></i>
+                        </th>
+                        <th class="sortable">
+                            Criado em
+                            <i class="fas fa-sort sort-icon"></i>
+                        </th>
+                        <th class="sortable">
+                            Expira em
+                            <i class="fas fa-sort sort-icon"></i>
+                        </th>
+                        <th class="sortable">
+                            Status
+                            <i class="fas fa-sort sort-icon"></i>
+                        </th>
+                        <th class="sortable">
+                            Operador
+                            <i class="fas fa-sort sort-icon"></i>
+                        </th>
+                        <th class="sortable">
+                            Ações
+                            <i class="fas fa-sort sort-icon"></i>
+                        </th>
+							</tr>
+						</thead>
+						<tbody>
+							{% if feedbacks is defined and feedbacks|length > 0 %}
+								{% for feedback in feedbacks %}
+									<tr data-id="{{ feedback.id }}">
+										<td class="user-name">
+											<div><a href="/feedback/{{ feedback.id }}" class="feedback-name-link">{{ feedback.nome }}</a></div>
+											{% if feedback.descricao is defined and feedback.descricao %}
+												<small class="text-muted" style="font-size: 12px; color: #6c757d;">{{ feedback.descricao|slice(0, 50) }}{% if feedback.descricao|length > 50 %}...{% endif %}</small>
+											{% endif %}
+										</td>
+										<td class="user-operator">{{ feedback.total_respostas|default(0) }}</td>
+										<td class="user-operator">{{ feedback.created_at|date('d/m/Y') }}</td>
+										<td class="user-operator">{{ feedback.data_expiracao|date('d/m/Y') }}</td>
+										<td class="user-status">
+											{% set statusAtual = feedback.status|default('rascunho') %}
+											<select class="status-select status-{{ statusAtual }}" 
+													data-feedback-id="{{ feedback.id }}">
+												<option value="rascunho" {% if statusAtual == 'rascunho' %}selected{% endif %}>Rascunho</option>
+												<option value="publicado" {% if statusAtual == 'publicado' %}selected{% endif %}>Publicado</option>
+												<option value="expirado" {% if statusAtual == 'expirado' %}selected{% endif %}>Expirado</option>
+												<option value="arquivado" {% if statusAtual == 'arquivado' %}selected{% endif %}>Arquivado</option>
+											</select>
+										</td>
+										<td class="user-operator">
+											{% if feedback.operadores is defined and feedback.operadores is iterable and feedback.operadores|length > 0 %}
+												{{ feedback.operadores|join(', ') }}
+											{% elseif feedback.operadores is defined and feedback.operadores is not iterable and feedback.operadores|trim != '' %}
+												{{ feedback.operadores }}
+											{% else %}
+												-
+											{% endif %}
+										</td>
+										<td class="user-actions">
+											<div class="action-buttons">
+												<button class="btn-action btn-edit" title="Editar">
+													<i class="fas fa-pencil-alt"></i>
+												</button>
+												<button class="btn-action btn-delete" title="Excluir">
+													<i class="fas fa-trash"></i>
+												</button>
+											</div>
+										</td>
+									</tr>
+								{% endfor %}
+							{% else %}
+								<tr>
+									<td colspan="7" style="text-align: center; padding: 40px;">
+										<p>Nenhum feedback encontrado</p>
+									</td>
+								</tr>
+							{% endif %}
+						</tbody>
+					</table>
+				</div>
+
+        <!-- Paginação -->
+        {% if paginacao is defined and paginacao.total_paginas > 1 %}
+        <div class="pagination-section">
+            <div class="pagination-info" data-total-paginas="{{ paginacao.total_paginas }}">
+                <span>Mostrando {{ ((paginacao.pagina - 1) * paginacao.por_pagina + 1) }} a {{ min(paginacao.pagina * paginacao.por_pagina, paginacao.total) }} de {{ paginacao.total }} entradas</span>
+            </div>
+            <div class="pagination-controls">
+                {% if paginacao.pagina > 1 %}
+                <button class="page-btn" id="btn-prev-feedback">
+                    <i class="fas fa-chevron-left"></i>
+                </button>
+                {% endif %}
+                {% for i in 1..paginacao.total_paginas %}
+                    {% if paginacao.total_paginas <= 5 %}
+                        {# Mostrar todas as páginas se houver 5 ou menos #}
+                        <button class="page-btn btn-page-feedback {% if i == paginacao.pagina %}active{% endif %}" data-pagina="{{ i }}">{{ i }}</button>
+                    {% elseif i == 1 or i == paginacao.total_paginas %}
+                        {# Sempre mostrar primeira e última página #}
+                        <button class="page-btn btn-page-feedback {% if i == paginacao.pagina %}active{% endif %}" data-pagina="{{ i }}">{{ i }}</button>
+                    {% elseif (i >= paginacao.pagina - 1 and i <= paginacao.pagina + 1) %}
+                        {# Mostrar 1 página antes e depois da atual (máximo 3 páginas) #}
+                        <button class="page-btn btn-page-feedback {% if i == paginacao.pagina %}active{% endif %}" data-pagina="{{ i }}">{{ i }}</button>
+                    {% elseif (i == 2 and paginacao.pagina > 3) or (i == paginacao.total_paginas - 1 and paginacao.pagina < paginacao.total_paginas - 2) %}
+                        {# Mostrar ellipsis quando necessário #}
+                        <span class="page-btn" style="border: none; background: transparent; cursor: default; padding: 8px 12px;">...</span>
+                    {% endif %}
+                {% endfor %}
+                {% if paginacao.pagina < paginacao.total_paginas %}
+                <button class="page-btn" id="btn-next-feedback">
+                    <i class="fas fa-chevron-right"></i>
+                </button>
+                {% endif %}
+			</div>
+		</div>
+        {% elseif paginacao is defined and paginacao.total > 0 %}
+        <div class="pagination-section">
+            <div class="pagination-info">
+                <span>Mostrando {{ ((paginacao.pagina - 1) * paginacao.por_pagina + 1) }} a {{ min(paginacao.pagina * paginacao.por_pagina, paginacao.total) }} de {{ paginacao.total }} entradas</span>
+            </div>
+        </div>
+        {% endif %}
+	</div>
+</div>
+
+<!-- Modal de Adicionar Feedback -->
+<div class="offcanvas offcanvas-end custom-offcanvas" tabindex="-1" id="offcanvasFeedback">
+    <div class="offcanvas-header">
+        <h2 class="modal-title fs-5">Novo Feedback</h2>
+        <button type="button" class="btn btn-square btn-danger light btn-sm ms-auto" data-bs-dismiss="offcanvas" aria-label="Close">
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="18" y1="6" x2="6" y2="18"></line>
+                <line x1="6" y1="6" x2="18" y2="18"></line>
+            </svg>
+        </button>
+    </div>
+    <div class="offcanvas-body">
+        <form id="formFeedback" method="POST" action="dashboard/api/feedback" enctype="multipart/form-data">
+            <!-- Upload de Imagem -->
+            <div class="mb-4">
+                <label class="form-label">Imagem</label>
+                <label for="fileUpload" class="upload-area-custom" style="cursor: pointer; margin-bottom: 0;">
+                    <div class="upload-icon-wrapper">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="upload-cloud-icon">
+                            <path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z"></path>
+                            <polyline points="12 16 12 8 8 12"></polyline>
+                            <line x1="12" y1="8" x2="16" y2="8"></line>
+                        </svg>
+                    </div>
+                    <p class="upload-text">Escolher Ficheiro</p>
+                    <input type="file" class="d-none" id="fileUpload" name="imagem" accept="image/*">
+                </label>
+                <div id="previewImagem" class="mt-2" style="display: none; position: relative;">
+                    <img id="imagemPreview" src="" alt="Preview" style="max-width: 100%; max-height: 200px; border-radius: 8px; display: block;">
+                    <button type="button" id="btnRemoverImagem" class="btn btn-danger btn-sm" style="position: absolute; top: 5px; right: 5px; z-index: 10;" title="Remover imagem">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+                <input type="hidden" id="removerImagem" name="remover_imagem" value="0">
+            </div>
+
+            <div class="row">
+                <div class="col-xl-12 mb-3">
+                    <label for="nome" class="form-label">Nome <span class="text-danger">*</span></label>
+                    <input type="text" class="form-control" id="nome" placeholder="" required>
+                </div>
+                <div class="col-xl-12 mb-3">
+                    <label for="dataExpiracao" class="form-label">Data de Expiração <span class="text-danger">*</span></label>
+                    <input type="text" class="form-control datepicker" id="dataExpiracao" name="dataExpiracao" placeholder="dd/mm/aaaa" required>
+                </div>
+                <div class="col-xl-12 mb-3">
+                    <label for="limiteRespostas" class="form-label">Limite de Respostas <span class="text-danger">*</span></label>
+                    <input type="number" class="form-control" id="limiteRespostas" placeholder="" min="1" required>
+                </div>
+                <div class="col-xl-12 mb-3">
+                    <label for="descricao" class="form-label">Descrição <span class="text-danger">*</span></label>
+                    <textarea rows="3" class="form-control" id="descricao" name="descricao" placeholder="" required></textarea>
+                </div>
+                <div class="col-xl-12 mb-3">
+                    <label for="instrucoes" class="form-label">Instruções <span class="text-danger">*</span></label>
+                    <textarea rows="4" class="form-control" id="instrucoes" name="instrucoes" placeholder="" required></textarea>
+                </div>
+                <div class="col-xl-12 mb-3">
+                    <label for="valorGanhar" class="form-label">Valor a ganhar na conclusão <span class="text-danger">*</span></label>
+                    <input type="number" class="form-control" id="valorGanhar" placeholder="0" min="0" value="0" required>
+                </div>
+                <div class="col-xl-12 mb-3">
+                    <label for="moedaTipo" class="form-label">Qual Moeda? <span class="text-danger">*</span></label>
+                    <select class="form-control" id="moedaTipo" name="moeda_tipo" required>
+                        <option value="">Selecionar</option>
+                        <option value="ouro">Ouro</option>
+                        <option value="prata">Prata</option>    
+                    </select>
+                </div>
+                <!-- Seção Público -->
+                <div class="col-xl-12 mb-3">
+                    <label class="form-label" style="font-weight: 600; color: #495057; margin-bottom: 0.5rem;">Público</label>
+                    <hr style="margin: 0.5rem 0 1rem 0;">
+                </div>
+                <!-- Operadores -->
+                <div class="mb-3">
+                    <label for="operadores" class="form-label">Operador <span class="text-danger">*</span></label>
+                    <select class="selectpicker form-select" id="operadores" name="operadores[]" multiple data-live-search="true" required>
+                        {% if operadores_configurados %}
+                            {% for operador in operadores_configurados %}
+                                <option value="{{ operador.id }}">{{ operador.nome }}</option>
+                            {% endfor %}
+                        {% endif %}
+                    </select>
+                </div>
+            </div>
+            <!-- Botões de Ação -->
+            <div class="clearfix mt-4">
+                <button type="button" class="btn btn-danger light" data-bs-dismiss="offcanvas">Cancelar</button>
+                <button type="submit" class="btn btn-primary me-2">Adicionar Feedback</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<style>
+/* Reset e base */
+* {
+    box-sizing: border-box;
+}
+
+.container-fluid {
+    padding: 0;
+    background-color: #f8f9fa;
+    min-height: 100vh;
+}
+
+/* Bloco principal */
+.main-block {
+    background: #ffffff;
+    border-radius: 8px;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+    margin: 20px;
+    overflow: hidden;
+}
+
+/* Header Section */
+.header-section {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 24px 32px;
+    border-bottom: 1px solid #e9ecef;
+    background: #ffffff;
+}
+
+.page-title {
+    font-size: 20px;
+    font-weight: 600;
+    color: #2c3e50;
+    margin: 0;
+    line-height: 1.2;
+}
+
+.btn-new-user {
+    background-color: #337ab7;
+    color: #ffffff;
+    border: none;
+    border-radius: 6px;
+    padding: 10px 20px;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    transition: background-color 0.2s ease;
+}
+
+.btn-new-user:hover {
+    background-color: #286090;
+}
+
+/* Seção de Filtros */
+.filters-section {
+    padding: 24px 32px;
+    background: #ffffff;
+    border-bottom: 1px solid #e9ecef;
+}
+
+.filter-row {
+    display: flex;
+    align-items: end;
+    gap: 20px;
+    flex-wrap: wrap;
+}
+
+.filter-group {
+    display: flex;
+    flex-direction: column;
+    min-width: 150px;
+    flex: 1;
+}
+
+.filter-label {
+    font-size: 14px;
+    font-weight: 600;
+    color: #495057;
+    margin-bottom: 8px;
+    line-height: 1.2;
+}
+
+.filter-input, .filter-select {
+    height: 40px;
+    border: 1px solid #ced4da;
+    border-radius: 6px;
+    padding: 0 12px;
+    font-size: 14px;
+    background-color: #ffffff;
+    color: #495057;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.filter-input:focus, .filter-select:focus {
+    border-color: #007bff;
+    outline: none;
+    box-shadow: 0 0 0 3px rgba(0, 123, 255, 0.1);
+}
+
+.filter-select {
+    appearance: none !important;
+    -webkit-appearance: none !important;
+    -moz-appearance: none !important;
+    -ms-expand: none !important;
+    cursor: pointer;
+    background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3e%3cpath stroke='%236b7280' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5' d='m6 8 4 4 4-4'/%3e%3c/svg%3e") !important;
+    background-position: right 12px center !important;
+    background-repeat: no-repeat !important;
+    background-size: 16px !important;
+    padding-right: 40px !important;
+}
+
+/* Remover seta nativa do IE/Edge */
+.filter-select::-ms-expand {
+    display: none !important;
+}
+
+/* Remover qualquer seta adicional do Firefox */
+.filter-select {
+    text-indent: 0.01px;
+    text-overflow: '';
+}
+
+/* Remover setinha quando selectpicker está ativo */
+.filter-select.selectpicker,
+.filter-select.selectpicker-operador,
+.bootstrap-select .filter-select,
+.bootstrap-select > select.filter-select {
+    background-image: none !important;
+    padding-right: 12px;
+}
+
+/* Garantir que o botão do selectpicker não tenha setinha duplicada */
+.bootstrap-select .dropdown-toggle.filter-select,
+.bootstrap-select .btn.dropdown-toggle {
+    background-image: none !important;
+}
+
+/* Remover qualquer setinha adicional do botão do selectpicker */
+#filtroOperador + .bootstrap-select .dropdown-toggle,
+.bootstrap-select[data-id="filtroOperador"] .dropdown-toggle {
+    background-image: none !important;
+}
+
+.filter-actions {
+    display: flex;
+    gap: 12px;
+    margin-left: auto;
+}
+
+.btn {
+    padding: 10px 20px;
+    border: none;
+    border-radius: 6px;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.btn-apply {
+    background-color: #337ab7;
+    color: #ffffff;
+}
+
+.btn-apply:hover {
+    background-color: #286090;
+}
+
+.btn-cancel {
+    background-color: #dc3545;
+    color: #ffffff;
+}
+
+.btn-cancel:hover {
+    background-color: #c82333;
+}
+
+/* Seção da Tabela */
+.table-section {
+    background: #ffffff;
+}
+
+.data-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 14px;
+}
+
+.data-table thead th {
+    background-color: #f8f9fa;
+    color: #495057;
+    font-weight: 600;
+    padding: 16px 24px;
+    text-align: left;
+    border-bottom: 2px solid #e9ecef;
+    position: relative;
+}
+
+.data-table tbody td {
+    padding: 16px 24px;
+    border-bottom: 1px solid #f8f9fa;
+    vertical-align: middle;
+}
+
+.data-table tbody tr:hover {
+    background-color: #f8f9fa;
+}
+
+/* Cabeçalhos com ordenação */
+.sortable {
+    cursor: pointer;
+    user-select: none;
+    position: relative;
+}
+
+.sort-icon {
+    margin-left: 8px;
+    color: #6c757d;
+    font-size: 12px;
+    opacity: 0.7;
+}
+
+.sortable:hover .sort-icon {
+    opacity: 1;
+}
+
+/* Estilos das células */
+.user-name {
+    font-weight: 600;
+    color: #2c3e50;
+    font-size: 14px;
+}
+
+.user-status {
+    color: #6c757d;
+    font-weight: 500;
+    font-size: 14px;
+    position: relative;
+}
+
+.user-operator {
+    color: #6c757d;
+    font-weight: 500;
+    font-size: 14px;
+}
+
+/* Status Select */
+.status-select {
+    display: inline-block;
+    padding: 4px 28px 4px 14px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 600;
+    border: none;
+    cursor: pointer;
+    appearance: none;
+    background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3e%3cpath stroke='%236b7280' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5' d='m6 8 4 4 4-4'/%3e%3c/svg%3e");
+    background-position: right 8px center;
+    background-repeat: no-repeat;
+    background-size: 12px;
+    transition: all 0.2s ease;
+    outline: none;
+    min-width: 120px;
+    text-transform: uppercase;
+}
+
+.status-select:focus {
+    box-shadow: 0 0 0 2px rgba(0, 123, 255, 0.25);
+}
+
+/* Cores baseadas no status */
+.status-select.status-rascunho {
+    background-color: #e9ecef;
+    color: #6c757d;
+}
+
+.status-select.status-rascunho:hover {
+    background-color: #dee2e6;
+}
+
+.status-select.status-publicado {
+    background-color: #d4edda;
+    color: #28a745;
+}
+
+.status-select.status-publicado:hover {
+    background-color: #c3e6cb;
+}
+
+.status-select.status-expirado {
+    background-color: #f8d7da;
+    color: #dc3545;
+}
+
+.status-select.status-expirado:hover {
+    background-color: #f5c6cb;
+}
+
+.status-select.status-arquivado {
+    background-color: #d1ecf1;
+    color: #0c5460;
+}
+
+.status-select.status-arquivado:hover {
+    background-color: #bee5eb;
+}
+
+/* Estilos para as opções do select */
+.status-select option {
+    padding: 8px;
+    background-color: #ffffff;
+    color: #2c3e50;
+}
+
+.status-select option[value="rascunho"] {
+    background-color: #e9ecef;
+    color: #6c757d;
+}
+
+.status-select option[value="publicado"] {
+    background-color: #d4edda;
+    color: #28a745;
+}
+
+.status-select option[value="expirado"] {
+    background-color: #f8d7da;
+    color: #dc3545;
+}
+
+.status-select option[value="arquivado"] {
+    background-color: #d1ecf1;
+    color: #0c5460;
+}
+
+/* Botões de ação */
+.user-actions {
+    text-align: center;
+}
+
+.action-buttons {
+    display: flex;
+    gap: 8px;
+    justify-content: center;
+}
+
+.btn-action {
+    width: 32px;
+    height: 32px;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s ease;
+}
+
+.btn-edit {
+    background-color: #007bff;
+    color: #ffffff;
+}
+
+.btn-edit:hover {
+    background-color: #0056b3;
+}
+
+.btn-delete {
+    background-color: #dc3545;
+    color: #ffffff;
+}
+
+.btn-delete:hover {
+    background-color: #c82333;
+}
+
+.btn-action i {
+    font-size: 12px;
+}
+
+/* Seção de Paginação */
+.pagination-section {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 20px 32px;
+    background-color: #f8f9fa;
+    border-top: 1px solid #e9ecef;
+}
+
+.pagination-info {
+    color: #6c757d;
+    font-size: 14px;
+    font-weight: 500;
+}
+
+.pagination-controls {
+    display: flex;
+    gap: 4px;
+    align-items: center;
+}
+
+.page-btn {
+    width: 40px;
+    height: 40px;
+    border: 1px solid #dee2e6;
+    background-color: #ffffff;
+    color: #6c757d;
+    border-radius: 6px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+    font-weight: 500;
+    transition: all 0.2s ease;
+}
+
+.page-btn:hover {
+    background-color: #e9ecef;
+    border-color: #dee2e6;
+    color: #495057;
+}
+
+.page-btn.active {
+    background-color: #337ab7;
+    border-color: #337ab7;
+    color: #ffffff;
+}
+
+.page-btn i {
+    font-size: 12px;
+}
+
+/* Modal offcanvas */
+.custom-offcanvas {
+    width: 500px !important;
+    background: #ffffff;
+}
+
+.offcanvas-header {
+    border-bottom: 1px solid #e9ecef;
+    padding: 1.5rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.modal-title {
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: #000000;
+    margin: 0;
+    line-height: 1.4;
+}
+
+.btn-square {
+    width: 2rem;
+    height: 2rem;
+    padding: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 0.25rem;
+    font-size: 0.875rem;
+    flex-shrink: 0;
+}
+
+.btn-square svg {
+    width: 16px;
+    height: 16px;
+}
+
+/* Estilo base para btn-danger.light */
+.btn-danger.light {
+    border: none;
+}
+
+/* Estilo específico para botão de fechar (btn-square) - PRIORIDADE MÁXIMA */
+.offcanvas-header .btn-danger.light.btn-square {
+    padding: 0 !important;
+    background-color: #dc3545 !important;
+    color: #ffffff !important;
+    border: none !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+}
+
+.offcanvas-header .btn-danger.light.btn-square:hover,
+.offcanvas-header .btn-danger.light.btn-square:focus,
+.offcanvas-header .btn-danger.light.btn-square:active {
+    background-color: #c82333 !important;
+    color: #ffffff !important;
+}
+
+.offcanvas-header .btn-danger.light.btn-square svg {
+    width: 16px !important;
+    height: 16px !important;
+    color: #ffffff !important;
+    stroke: #ffffff !important;
+    fill: none !important;
+}
+
+.offcanvas-header .btn-danger.light.btn-square svg line {
+    stroke: #ffffff !important;
+    stroke-width: 2 !important;
+}
+
+/* Estilo específico para botão de fechar (btn-square) */
+.btn-danger.light.btn-square {
+    padding: 0 !important;
+    background-color: #dc3545 !important;
+    color: #ffffff !important;
+    border: none !important;
+}
+
+.btn-danger.light.btn-square:hover {
+    background-color: #c82333 !important;
+    color: #ffffff !important;
+}
+
+.btn-danger.light.btn-square:focus,
+.btn-danger.light.btn-square:active {
+    background-color: #c82333 !important;
+    color: #ffffff !important;
+}
+
+.btn-danger.light.btn-square svg {
+    color: #ffffff !important;
+    stroke: #ffffff !important;
+    fill: none !important;
+}
+
+.btn-danger.light.btn-square svg line {
+    stroke: #ffffff !important;
+}
+
+.offcanvas-body {
+    padding: 1.5rem;
+}
+
+/* Upload Section */
+.upload-area-custom {
+    border: 2px dashed #dee2e6;
+    border-radius: 0.5rem;
+    padding: 3rem 2rem;
+    text-align: center;
+    background-color: #ffffff;
+    transition: border-color 0.2s ease;
+    cursor: pointer;
+    position: relative;
+    min-height: 180px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+}
+
+.upload-area-custom:hover {
+    border-color: #adb5bd;
+}
+
+.upload-icon-wrapper {
+    display: flex;
+    justify-content: center;
+    margin-bottom: 0.75rem;
+}
+
+.upload-cloud-icon {
+    width: 48px;
+    height: 48px;
+    color: #adb5bd;
+    stroke-width: 1.5;
+    fill: none;
+}
+
+.upload-text {
+    color: #6c757d;
+    font-size: 0.875rem;
+    margin: 0;
+    font-weight: 400;
+}
+
+/* Layout do formulário */
+.form-group {
+    margin-bottom: 1.5rem;
+}
+
+.form-label {
+    display: block;
+    font-weight: 600;
+    color: #212529;
+    margin-bottom: 0.5rem;
+    font-size: 0.875rem;
+    line-height: 1.5;
+}
+
+.form-section-title {
+    font-weight: 700;
+    color: #000000;
+    font-size: 0.9375rem;
+    margin-bottom: 0.75rem;
+    margin-top: 0;
+}
+
+.text-danger {
+    color: #dc3545 !important;
+}
+
+.required {
+    color: #dc3545;
+    margin-left: 0.25rem;
+}
+
+/* Espaçamento entre campos */
+.mb-3 {
+    margin-bottom: 1rem !important;
+}
+
+.mb-4 {
+    margin-bottom: 1.5rem !important;
+}
+
+.mt-2 {
+    margin-top: 0.5rem !important;
+}
+
+.mt-4 {
+    margin-top: 1.5rem !important;
+}
+
+/* Row e col adjustments */
+.row {
+    margin-left: -0.5rem;
+    margin-right: -0.5rem;
+    display: flex;
+    flex-wrap: wrap;
+}
+
+.row > * {
+    padding-left: 0.5rem;
+    padding-right: 0.5rem;
+}
+
+/* Ajuste específico para campos lado a lado - espaçamento harmonioso */
+.row.mb-3 {
+    gap: 1rem;
+    margin-left: 0;
+    margin-right: 0;
+}
+
+.row.mb-3 > .col-xl-6 {
+    flex: 1 1 calc(50% - 0.5rem);
+    min-width: 0;
+    padding-left: 0;
+    padding-right: 0;
+}
+
+/* Garantir padding zero para col-xl-6 dentro do offcanvas */
+#offcanvasFeedback .row.mb-3 > .col-xl-6 {
+    padding-left: 0 !important;
+    padding-right: 0 !important;
+}
+
+/* Margin bottom para row mb-3 dentro do offcanvas */
+#offcanvasFeedback .row.mb-3 {
+    margin-bottom: 10px !important;
+}
+
+.form-control {
+    width: 100%;
+    padding: 0.625rem 0.75rem;
+    border: 1px solid #ced4da;
+    border-radius: 0.375rem;
+    font-size: 0.875rem;
+    transition: border-color 0.15s ease-in-out, box-shadow 0.15s ease-in-out;
+    background-color: #ffffff;
+    color: #212529;
+    line-height: 1.5;
+    height: calc(1.5em + 1.25rem + 2px);
+}
+
+textarea.form-control {
+    height: auto;
+    min-height: 100px;
+}
+
+select.form-control {
+    cursor: pointer;
+    background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3e%3cpath stroke='%236b7280' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5' d='m6 8 4 4 4-4'/%3e%3c/svg%3e");
+    background-position: right 12px center;
+    background-repeat: no-repeat;
+    background-size: 16px;
+    padding-right: 40px;
+    appearance: none;
+}
+
+.form-control::placeholder {
+    color: #6c757d;
+    opacity: 0.6;
+}
+
+.form-control:focus {
+    border-color: #80bdff;
+    outline: 0;
+    box-shadow: 0 0 0 0.2rem rgba(0, 123, 255, 0.25);
+}
+
+textarea.form-control {
+    resize: vertical;
+    min-height: 100px;
+}
+
+/* Botões de ação */
+.clearfix {
+    display: flex;
+    justify-content: flex-end;
+    gap: 0.5rem;
+    margin-top: 2rem;
+    padding-top: 1rem;
+}
+
+/* Estilo específico para botões de ação (não o botão de fechar) */
+.btn-danger.light:not(.btn-square) {
+    background-color: #f8d7da;
+    color: #721c24;
+    border: none;
+    padding: 0.625rem 1.25rem;
+    border-radius: 0.375rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background-color 0.15s ease-in-out;
+    font-size: 0.875rem;
+}
+
+.btn-danger.light:not(.btn-square):hover {
+    background-color: #f5c6cb;
+    color: #721c24;
+}
+
+.btn-primary {
+    background-color: #007bff;
+    color: #ffffff;
+    border: none;
+    padding: 0.625rem 1.25rem;
+    border-radius: 0.375rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background-color 0.15s ease-in-out;
+    font-size: 0.875rem;
+}
+
+.btn-primary:hover {
+    background-color: #0056b3;
+    color: #ffffff;
+}
+
+/* Tagify customization */
+.tagify {
+    border: 1px solid #ced4da;
+    border-radius: 0.375rem;
+    padding: 0.25rem 0.5rem;
+    min-height: calc(1.5em + 1.25rem + 2px);
+    background-color: #ffffff;
+    line-height: 1.5;
+}
+
+.tagify:hover {
+    border-color: #adb5bd;
+}
+
+.tagify.tagify--focus {
+    border-color: #80bdff;
+    outline: 0;
+    box-shadow: 0 0 0 0.2rem rgba(0, 123, 255, 0.25);
+}
+
+.tagify__tag {
+    background-color: #FFFBEB !important;
+    color: #000000 !important;
+    border: none !important;
+    border-radius: 0.25rem;
+    padding: 0.25rem 0.5rem;
+    margin: 0.125rem 0.125rem 0.125rem 0;
+    font-size: 0.875rem;
+    font-weight: 400;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    line-height: 1.5;
+}
+
+.tagify__tag__removeBtn {
+    color: #000000 !important;
+    opacity: 0.6;
+    font-size: 0.75rem;
+    width: 0.875rem;
+    height: 0.875rem;
+    line-height: 1;
+    margin-left: 0.25rem;
+    padding: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.tagify__tag__removeBtn:hover {
+    opacity: 1;
+    background: transparent;
+    color: #000000 !important;
+}
+
+.tagify__input {
+    font-size: 0.875rem;
+    padding: 0.375rem 0;
+    margin: 0.125rem 0;
+    line-height: 1.5;
+}
+
+.tagify__input::placeholder {
+    color: #6c757d;
+    opacity: 0.6;
+}
+
+/* Selectpicker customization */
+.bootstrap-select .dropdown-toggle {
+    border: 1px solid #ced4da;
+    border-radius: 0.375rem;
+    padding: 0.625rem 0.75rem;
+    font-size: 0.875rem;
+    background-color: #ffffff;
+}
+
+.bootstrap-select .dropdown-toggle:focus {
+    border-color: #80bdff;
+    outline: 0;
+    box-shadow: 0 0 0 0.2rem rgba(0, 123, 255, 0.25);
+}
+
+/* Responsividade */
+@media (max-width: 768px) {
+    .main-block {
+        margin: 10px;
+    }
+    
+    .header-section {
+        flex-direction: column;
+        gap: 16px;
+        align-items: flex-start;
+    }
+    
+    .filter-row {
+        flex-direction: column;
+        align-items: stretch;
+    }
+    
+    .filter-group {
+        min-width: auto;
+        width: 100%;
+    }
+    
+    .filter-actions {
+        margin-left: 0;
+        justify-content: center;
+    }
+    
+    .pagination-section {
+        flex-direction: column;
+        gap: 16px;
+        text-align: center;
+    }
+    
+    .form-row {
+        flex-direction: column;
+        gap: 1rem;
+    }
+    
+    .form-actions {
+        flex-direction: column;
+    }
+    
+    .custom-offcanvas {
+        width: 100% !important;
+    }
+}
+</style>
+
+<script>
+// Aguardar jQuery estar disponível
+(function() {
+    function initFeedback() {
+        if (typeof jQuery === 'undefined') {
+            setTimeout(initFeedback, 100);
+            return;
+        }
+        
+        var $ = jQuery;
+        
+        $(document).ready(function() {
+    var feedbackIdEditando = null;
+    var paginaAtual = 1;
+
+    // Converter data de criação do backend (yyyy-mm-dd) para datepicker (dd/mm/yyyy) se necessário
+    const dataCriacaoVal = $('#dataCriacao').val();
+    if (dataCriacaoVal && dataCriacaoVal.match(/^\d{4}-\d{2}-\d{2}$/)) {
+        const parts = dataCriacaoVal.split('-');
+        $('#dataCriacao').val(parts[2] + '/' + parts[1] + '/' + parts[0]);
+    }
+    
+    // Inicializar Datepicker para os campos de data
+    $('.datepicker').datepicker({
+        format: "dd/mm/yyyy",
+        language: "pt-BR",
+        minViewMode: 0,
+        orientation: 'auto',
+        autoclose: true
+        });
+    
+    // Campo de data de expiração agora usa input type="date" (não precisa de datepicker)
+
+    // Inicializar Selectpicker (exceto moedaTipo que é um select normal)
+    if ($('.selectpicker').length > 0) {
+        $('.selectpicker').selectpicker();
+    }
+
+    // Upload de arquivo - não precisa de handler, o label já faz isso
+
+    $('#fileUpload').on('change', function(e) {
+        var file = e.target.files[0];
+        if (file) {
+            $('.upload-text').text(file.name);
+            $('.upload-text').css('color', '#28a745');
+            $('#removerImagem').val('0'); // Resetar flag de remoção
+            
+            // Mostrar preview da imagem
+            var reader = new FileReader();
+            reader.onload = function(e) {
+                $('#imagemPreview').attr('src', e.target.result);
+                $('#previewImagem').show();
+                // Garantir que o botão de remover esteja visível
+                $('#btnRemoverImagem').css('display', 'block').show();
+            };
+            reader.readAsDataURL(file);
+        } else {
+            $('.upload-text').text('Escolher Ficheiro');
+            $('.upload-text').css('color', '#6c757d');
+            $('#previewImagem').hide();
+            $('#btnRemoverImagem').hide();
+        }
+    });
+    
+    // Botão para remover imagem - usar event delegation
+    $(document).on('click', '#btnRemoverImagem', function(e) {
+        e.preventDefault();
+        e.stopPropagation();
+        e.stopImmediatePropagation();
+        
+        const $btn = $(this);
+        const isEditing = feedbackIdEditando !== null;
+        
+        Swal.fire({
+            title: 'Remover imagem?',
+            text: 'Deseja realmente remover esta imagem?',
+            icon: 'warning',
+            showCancelButton: true,
+            confirmButtonColor: '#dc3545',
+            cancelButtonColor: '#6c757d',
+            confirmButtonText: 'Sim, remover!',
+            cancelButtonText: 'Cancelar'
+        }).then(function(result) {
+            // Verificar se foi confirmado (aceita isConfirmed ou value === true)
+            var foiConfirmado = result && (
+                result.isConfirmed === true || 
+                result.value === true
+            );
+            
+            if (foiConfirmado) {
+                // Limpar input file
+                $('#fileUpload').val('');
+                // Esconder preview e botão
+                $('#previewImagem').hide();
+                $('#imagemPreview').attr('src', '');
+                $('#btnRemoverImagem').hide();
+                // Resetar texto
+                $('.upload-text').text('Escolher Ficheiro');
+                $('.upload-text').css('color', '#6c757d');
+                // Marcar para remover imagem no servidor (apenas se estiver editando)
+                if (isEditing) {
+                    $('#removerImagem').val('1');
+                } else {
+                    // No novo cadastro, apenas limpar (não precisa marcar flag)
+                    $('#removerImagem').val('0');
+                }
+            }
+        });
+        
+        return false;
+    });
+
+    // Função para carregar feedbacks
+    function carregarFeedbacks(pagina = 1) {
+        // Converter data de criação de dd/mm/yyyy para yyyy-mm-dd se necessário
+        let dataCriacao = $('#dataCriacao').val() || '';
+        if (dataCriacao) {
+            dataCriacao = converterData(dataCriacao);
+        }
+        
+        const filtros = {
+            nome: $('#localizar').val() || '',
+            data_criacao: dataCriacao,
+            operador: $('#operadora').val() || '',
+            status: $('#situacao').val() || ''
+        };
+        
+        // Remover filtros vazios
+        Object.keys(filtros).forEach(key => {
+            if (!filtros[key] || filtros[key].trim() === '') {
+                delete filtros[key];
+            }
+        });
+        
+        const params = new URLSearchParams({ pagina: pagina, ...filtros });
+        window.location.href = 'feedback?' + params.toString();
+    }
+
+    // Aplicar filtros
+    $('#aplicar-filtros').on('click', function() {
+        paginaAtual = 1;
+        carregarFeedbacks(1);
+    });
+    
+    // Cancelar filtros
+    $('#resetar-filtros').on('click', function() {
+        $('#localizar').val('');
+        $('#dataCriacao').val('');
+        $('#operadora').val('');
+        $('#situacao').val('');
+        if ($('.selectpicker').length > 0) {
+            $('.selectpicker').selectpicker('refresh');
+        }
+        // Limpar datepicker se estiver inicializado
+        if ($('#dataCriacao').hasClass('datepicker')) {
+            $('#dataCriacao').datepicker('clearDates');
+        }
+        paginaAtual = 1;
+        carregarFeedbacks(1);
+    });
+    
+    // Paginação
+    $(document).on('click', '#btn-prev-feedback', function() {
+        if (paginaAtual > 1) {
+            paginaAtual--;
+            carregarFeedbacks(paginaAtual);
+        }
+    });
+    
+    $(document).on('click', '#btn-next-feedback', function() {
+        const totalPaginas = parseInt($('.pagination-info').data('total-paginas') || '1');
+        if (paginaAtual < totalPaginas) {
+            paginaAtual++;
+            carregarFeedbacks(paginaAtual);
+        }
+    });
+    
+    $(document).on('click', '.btn-page-feedback', function() {
+        if ($(this).hasClass('active')) return;
+        const pagina = parseInt($(this).data('pagina'));
+        if (!isNaN(pagina) && pagina >= 1) {
+            const totalPaginas = parseInt($('.pagination-info').data('total-paginas') || '1');
+            if (pagina <= totalPaginas) {
+                paginaAtual = pagina;
+                carregarFeedbacks(paginaAtual);
+            }
+        }
+    });
+    
+    // Botão de editar
+    $(document).on('click', '.btn-edit', function() {
+        const id = $(this).closest('tr').data('id');
+        feedbackIdEditando = id;
+        
+        // Carregar dados do feedback
+        $.ajax({
+            url: 'dashboard/api/feedback/' + id,
+            method: 'GET',
+            success: function(response) {
+                if (response.success) {
+                    const feedback = response.data;
+                    
+                    // Preencher formulário
+                    $('#nome').val(feedback.nome);
+                    // Preencher data de expiração (input type="date" usa formato yyyy-mm-dd)
+                    if (feedback.data_expiracao) {
+                        // Preencher data de expiração (converter de yyyy-mm-dd para dd/mm/yyyy)
+                        if (feedback.data_expiracao) {
+                            const dataFormatada = feedback.data_expiracao.match(/^\d{4}-\d{2}-\d{2}$/) 
+                                ? feedback.data_expiracao.split('-').reverse().join('/')
+                                : feedback.data_expiracao;
+                            $('#dataExpiracao').val(dataFormatada);
+                        }
+                    }
+                    $('#limiteRespostas').val(feedback.limite_respostas);
+                    $('#descricao').val(feedback.descricao);
+                    $('#instrucoes').val(feedback.instrucoes);
+                    
+                    // Preencher valor e tipo de moeda baseado nos valores do banco
+                    // Se já vierem calculados da API, usar diretamente
+                    if (feedback.valor_ganhar !== undefined && feedback.moeda_tipo !== undefined) {
+                        $('#valorGanhar').val(feedback.valor_ganhar || 0);
+                        $('#moedaTipo').val(feedback.moeda_tipo || '');
+                    } else {
+                        // Calcular baseado em recompensa_moeda_ouro e recompensa_moeda_prata
+                        const recompensaOuro = parseInt(feedback.recompensa_moeda_ouro) || 0;
+                        const recompensaPrata = parseInt(feedback.recompensa_moeda_prata) || 0;
+                        let valorGanhar = 0;
+                        let moedaTipo = '';
+                        
+                        // Determinar valor e tipo de moeda
+                        if (recompensaOuro > 0 && recompensaPrata > 0) {
+                            // Se ambos têm valor, usar "ouro_prata" e o valor do ouro (ou média se diferentes)
+                            moedaTipo = 'ouro_prata';
+                            valorGanhar = recompensaOuro; // Usar o valor do ouro como referência
+                        } else if (recompensaOuro > 0) {
+                            moedaTipo = 'ouro';
+                            valorGanhar = recompensaOuro;
+                        } else if (recompensaPrata > 0) {
+                            moedaTipo = 'prata';
+                            valorGanhar = recompensaPrata;
+                        } else {
+                            moedaTipo = ''; // Padrão vazio
+                            valorGanhar = 0;
+                        }
+                        
+                        $('#valorGanhar').val(valorGanhar);
+                        $('#moedaTipo').val(moedaTipo);
+                    }
+                    
+                    
+                    // Mostrar imagem se existir
+                    if (feedback.imagem) {
+                        // Validar se imagem existe antes de mostrar
+                        const img = new Image();
+                        img.onload = function() {
+                            $('#imagemPreview').attr('src', feedback.imagem);
+                            $('#previewImagem').show();
+                            // Garantir que o botão de remover esteja visível
+                            $('#btnRemoverImagem').css('display', 'block').show();
+                            $('.upload-text').text('Imagem atual');
+                            $('.upload-text').css('color', '#28a745');
+                            $('#removerImagem').val('0'); // Resetar flag ao carregar
+                        };
+                        img.onerror = function() {
+                            $('#previewImagem').hide();
+                            $('#btnRemoverImagem').hide(); // Esconder botão de remover
+                            $('.upload-text').text('Escolher Ficheiro');
+                            $('.upload-text').css('color', '#6c757d');
+                            $('#removerImagem').val('0');
+                        };
+                        img.src = feedback.imagem;
+                    } else {
+                        $('#previewImagem').hide();
+                        $('#btnRemoverImagem').hide(); // Esconder botão de remover
+                        $('.upload-text').text('Escolher Ficheiro');
+                        $('.upload-text').css('color', '#6c757d');
+                        $('#removerImagem').val('0');
+                    }
+                    
+                    // Preencher operadores
+                    if (feedback.operadores_ids && Array.isArray(feedback.operadores_ids)) {
+                        $('#operadores').selectpicker('val', feedback.operadores_ids.map(String));
+                        $('#operadores').selectpicker('refresh');
+                    } else {
+                        $('#operadores').selectpicker('val', []);
+                        $('#operadores').selectpicker('refresh');
+                    }
+                    
+                    // Atualizar título do modal
+                    $('.modal-title').text('Editar Feedback');
+                    $('button[type="submit"]').text('Atualizar Feedback');
+                    
+                    // Abrir modal
+                    $('#offcanvasFeedback').offcanvas('show');
+                }
+            },
+            error: function() {
+                Swal.fire({
+                    title: 'Erro!',
+                    text: 'Erro ao carregar feedback',
+                    icon: 'error',
+                    confirmButtonText: 'OK'
+                });
+            }
+        });
+    });
+    
+    // Botão de excluir
+    $(document).on('click', '.btn-delete', function(e) {
+        e.preventDefault();
+        e.stopPropagation();
+        e.stopImmediatePropagation();
+        
+        const $btn = $(this);
+        const $row = $btn.closest('tr');
+        const id = $row.data('id');
+        const nomeFeedback = $row.find('.user-name').text().trim();
+        
+        if (!id) {
+            Swal.fire({
+                title: 'Erro!',
+                text: 'ID do feedback não encontrado',
+                icon: 'error',
+                confirmButtonText: 'OK'
+            });
+            return false;
+        }
+        
+        Swal.fire({
+            title: 'Tem certeza?',
+            text: 'Deseja realmente excluir o feedback "' + nomeFeedback + '"?',
+            icon: 'warning',
+            showCancelButton: true,
+            confirmButtonColor: '#dc3545',
+            cancelButtonColor: '#6c757d',
+            confirmButtonText: 'Sim, excluir!',
+            cancelButtonText: 'Cancelar',
+            focusConfirm: false,
+            focusCancel: true
+        }).then(function(result) {
+            // Verificar se foi confirmado
+            // SweetAlert2 pode retornar isConfirmed OU value === true
+            var foiConfirmado = result && (
+                result.isConfirmed === true || 
+                result.value === true
+            );
+            
+            if (foiConfirmado) {
+                // Mostrar loading
+                Swal.fire({
+                    title: 'Excluindo...',
+                    text: 'Por favor, aguarde',
+                    allowOutsideClick: false,
+                    allowEscapeKey: false,
+                    showConfirmButton: false,
+                    didOpen: function() {
+                        Swal.showLoading();
+                    }
+                });
+                
+                $.ajax({
+                    url: 'dashboard/api/feedback/' + id,
+                    method: 'DELETE',
+                    dataType: 'json',
+                    timeout: 30000,
+                    success: function(response) {
+                        Swal.close();
+                        if (response && response.success) {
+                            Swal.fire({
+                                title: 'Excluído!',
+                                text: 'Feedback excluído com sucesso!',
+                                icon: 'success',
+                                confirmButtonText: 'OK'
+                            }).then(function() {
+                                location.reload();
+                            });
+                        } else {
+                            Swal.fire({
+                                title: 'Erro!',
+                                text: (response && response.message) ? response.message : 'Erro ao excluir feedback',
+                                icon: 'error',
+                                confirmButtonText: 'OK'
+                            });
+                        }
+                    },
+                    error: function(xhr, status, error) {
+                        Swal.close();
+                        var mensagem = 'Erro ao excluir feedback';
+                        if (xhr.responseJSON && xhr.responseJSON.message) {
+                            mensagem = xhr.responseJSON.message;
+                        } else if (xhr.responseText) {
+                            try {
+                                const response = JSON.parse(xhr.responseText);
+                                if (response.message) {
+                                    mensagem = response.message;
+                                }
+                            } catch(e) {
+                                mensagem = 'Erro ao excluir feedback: ' + error;
+                            }
+                        }
+                        Swal.fire({
+                            title: 'Erro!',
+                            text: mensagem,
+                            icon: 'error',
+                            confirmButtonText: 'OK'
+                        });
+                    }
+                });
+            }
+        });
+    });
+    
+    // Submissão do formulário
+    $('#offcanvasFeedback form').on('submit', function(e) {
+        e.preventDefault();
+        
+        // Validar campos obrigatórios com mensagens específicas
+        const nome = $('#nome').val()?.trim();
+        // Converter data de dd/mm/yyyy para yyyy-mm-dd antes de validar/enviar
+        const dataExpiracaoValue = $('#dataExpiracao').val()?.trim();
+        let dataExpiracao = dataExpiracaoValue;
+        if (dataExpiracaoValue && dataExpiracaoValue.match(/^\d{2}\/\d{2}\/\d{4}$/)) {
+            const partes = dataExpiracaoValue.split('/');
+            dataExpiracao = `${partes[2]}-${partes[1]}-${partes[0]}`;
+        }
+        const limiteRespostas = $('#limiteRespostas').val()?.trim();
+        const descricao = $('#descricao').val()?.trim();
+        const instrucoes = $('#instrucoes').val()?.trim();
+        // Coletar operadores selecionados (selectpicker)
+        let operadoresSelecionados = [];
+        if (typeof $ !== 'undefined' && $.fn.selectpicker) {
+            const operadores = $('#operadores').selectpicker('val');
+            if (operadores && Array.isArray(operadores) && operadores.length > 0) {
+                operadoresSelecionados = operadores.filter(id => id && id !== '');
+            }
+        }
+        const valorGanhar = $('#valorGanhar').val()?.trim();
+        const moedaTipo = $('#moedaTipo').val();
+        
+        const erros = [];
+        
+        if (!nome || nome.length === 0) {
+            erros.push('Nome');
+        }
+        if (!dataExpiracao || dataExpiracao.length === 0) {
+            erros.push('Data de Expiração');
+        }
+        if (!limiteRespostas || limiteRespostas.length === 0 || parseInt(limiteRespostas) <= 0) {
+            erros.push('Limite de Respostas');
+        }
+        if (!descricao || descricao.length === 0) {
+            erros.push('Descrição');
+        }
+        if (!instrucoes || instrucoes.length === 0) {
+            erros.push('Instruções');
+        }
+        if (!valorGanhar || valorGanhar.length === 0 || parseInt(valorGanhar) < 0) {
+            erros.push('Valor a ganhar na conclusão');
+        }
+        if (!moedaTipo || moedaTipo.length === 0) {
+            erros.push('Qual Moeda?');
+        }
+        // Validar operadores obrigatórios
+        if (!operadoresSelecionados || operadoresSelecionados.length === 0) {
+            erros.push('Operador');
+        }
+        
+        if (erros.length > 0) {
+            Swal.fire({
+                title: 'Campos obrigatórios!',
+                html: 'Por favor, preencha corretamente os seguintes campos obrigatórios:<br><br>' + erros.join('<br>'),
+                icon: 'warning',
+                confirmButtonText: 'OK'
+            });
+            return;
+        }
+        
+        // Validar e converter formato de data
+        const dataConvertida = converterData(dataExpiracao);
+        if (!dataConvertida || dataConvertida === '') {
+            Swal.fire({
+                title: 'Data inválida!',
+                text: 'Por favor, selecione uma data válida no formato dd/mm/aaaa',
+                icon: 'error',
+                confirmButtonText: 'OK'
+            });
+            $('#dataExpiracao').focus();
+            return;
+        }
+        
+        // Preparar dados
+        const formData = new FormData();
+        formData.append('nome', nome);
+        formData.append('data_expiracao', dataExpiracao);
+        formData.append('limite_respostas', parseInt(limiteRespostas));
+        formData.append('descricao', descricao);
+        formData.append('instrucoes', instrucoes);
+        
+        // Mapear valor e tipo de moeda para os campos do banco
+        const valor = parseInt(valorGanhar) || 0;
+        let recompensaMoedaOuro = 0;
+        let recompensaMoedaPrata = 0;
+        
+        if (moedaTipo === 'ouro') {
+            recompensaMoedaOuro = valor;
+            recompensaMoedaPrata = 0;
+        } else if (moedaTipo === 'prata') {
+            recompensaMoedaOuro = 0;
+            recompensaMoedaPrata = valor;
+        } else if (moedaTipo === 'ouro_prata') {
+            // Se for "ouro_prata", coloca o valor em ambos
+            recompensaMoedaOuro = valor;
+            recompensaMoedaPrata = valor;
+        }
+        
+        // Valores padrão para campos que não aparecem no formulário mas são necessários no banco
+        formData.append('experiencia', 0);
+        formData.append('recompensa_moeda_ouro', recompensaMoedaOuro);
+        formData.append('recompensa_moeda_prata', recompensaMoedaPrata);
+        formData.append('nivel', 'basico'); // Valor padrão
+        
+        // Adicionar operadores selecionados
+        if (operadoresSelecionados && operadoresSelecionados.length > 0) {
+            operadoresSelecionados.forEach(id => {
+                formData.append('operadores[]', id);
+            });
+        }
+        
+        // Status: sempre usar 'rascunho' ao criar novo, manter o atual ao editar (não enviar status no form)
+        // O status será gerenciado apenas pelos botões de ação (Publicar, Expirar, Arquivar)
+        if (!feedbackIdEditando) {
+            // Ao criar novo, sempre usar 'rascunho'
+            formData.append('status', 'rascunho');
+        }
+        // Ao editar, não enviar status - manter o status atual no banco
+        
+        // Adicionar flag de remoção de imagem se necessário (apenas ao editar)
+        if (feedbackIdEditando) {
+            const removerImagem = $('#removerImagem').val();
+            if (removerImagem === '1' || removerImagem === 1) {
+                formData.append('remover_imagem', '1');
+            }
+        }
+        
+        // Adicionar imagem se houver
+        const arquivoInput = $('#fileUpload')[0];
+        if (arquivoInput && arquivoInput.files && arquivoInput.files.length > 0) {
+            const arquivo = arquivoInput.files[0];
+            if (arquivo) {
+                // Validar tipo de arquivo
+                const tiposPermitidos = ['image/jpeg', 'image/png', 'image/gif', 'image/webp'];
+                if (!tiposPermitidos.includes(arquivo.type)) {
+                    Swal.fire({
+                        title: 'Tipo inválido!',
+                        text: 'Tipo de arquivo não permitido. Use: JPEG, PNG, GIF ou WEBP',
+                        icon: 'error',
+                        confirmButtonText: 'OK'
+                    });
+                    return;
+                }
+                // Validar tamanho (máximo 5MB)
+                if (arquivo.size > 5 * 1024 * 1024) {
+                    Swal.fire({
+                        title: 'Arquivo muito grande!',
+                        text: 'Tamanho máximo permitido: 5MB',
+                        icon: 'error',
+                        confirmButtonText: 'OK'
+                    });
+                    return;
+                }
+                formData.append('imagem', arquivo);
+                // Se está enviando nova imagem, não remover
+                if (feedbackIdEditando) {
+                    $('#removerImagem').val('0');
+                }
+            }
+        }
+        
+        // Determinar URL e método
+        // Para atualizações com arquivos, usar POST (PUT não funciona bem com multipart/form-data)
+        const temArquivo = arquivoInput && arquivoInput.files && arquivoInput.files.length > 0;
+        let url, method;
+        
+        if (feedbackIdEditando) {
+            // Sempre usar POST para atualizações (funciona melhor com multipart/form-data)
+            url = 'dashboard/api/feedback/' + feedbackIdEditando;
+            method = 'POST';
+        } else {
+            url = 'dashboard/api/feedback';
+            method = 'POST';
+        }
+        
+        // Desabilitar botão de submit durante o envio
+        const submitBtn = $(this).find('button[type="submit"]');
+        const originalText = submitBtn.text();
+        submitBtn.prop('disabled', true).text('Salvando...');
+        
+        // Enviar requisição
+        $.ajax({
+            url: url,
+            method: method,
+            data: formData,
+            processData: false,
+            contentType: false,
+            cache: false,
+            success: function(response) {
+                if (response.success) {
+                    Swal.fire({
+                        title: 'Sucesso!',
+                        text: feedbackIdEditando ? 'Feedback atualizado com sucesso!' : 'Feedback criado com sucesso!',
+                        icon: 'success',
+                        confirmButtonText: 'OK'
+                    }).then(function() {
+                        $('#offcanvasFeedback').offcanvas('hide');
+                        setTimeout(function() {
+                            location.reload();
+                        }, 300);
+                    });
+                } else {
+                    Swal.fire({
+                        title: 'Erro!',
+                        text: response.message || 'Erro desconhecido',
+                        icon: 'error',
+                        confirmButtonText: 'OK'
+                    }).then(function() {
+                        submitBtn.prop('disabled', false).text(originalText);
+                    });
+                }
+            },
+            error: function(xhr, status, error) {
+                let mensagem = 'Erro ao salvar feedback';
+                
+                if (xhr.responseJSON && xhr.responseJSON.message) {
+                    mensagem = xhr.responseJSON.message;
+                } else if (xhr.responseText) {
+                    try {
+                        const response = JSON.parse(xhr.responseText);
+                        mensagem = response.message || mensagem;
+                    } catch (e) {
+                        mensagem = xhr.responseText.substring(0, 200);
+                    }
+                }
+                
+                Swal.fire({
+                    title: 'Erro!',
+                    text: mensagem,
+                    icon: 'error',
+                    confirmButtonText: 'OK'
+                }).then(function() {
+                    submitBtn.prop('disabled', false).text(originalText);
+                });
+            }
+        });
+    });
+    
+    // Inicializar datepicker quando o offcanvas abrir (mesmo padrão do quiz)
+    $('#offcanvasFeedback').on('shown.bs.offcanvas', function() {
+        if ($.fn.datepicker) {
+            $('.datepicker').datepicker({
+                format: 'dd/mm/yyyy',
+                autoclose: true,
+                language: 'pt-BR'
+            });
+        }
+    });
+    
+    // Quando o offcanvas for aberto (novo feedback)
+    $('#offcanvasFeedback').on('shown.bs.offcanvas', function() {
+        if (!feedbackIdEditando) {
+            // Limpar formulário
+            $('#offcanvasFeedback form')[0].reset();
+            // Limpar formulário completamente
+            $('#offcanvasFeedback form')[0].reset();
+            $('#fileUpload').val(''); // Limpar input file
+            $('.upload-text').text('Escolher Ficheiro');
+            $('.upload-text').css('color', '#6c757d');
+            $('#previewImagem').hide();
+            $('#imagemPreview').attr('src', '');
+            $('#btnRemoverImagem').hide(); // Esconder botão de remover
+            $('#removerImagem').val('0'); // Resetar flag de remoção
+            feedbackIdEditando = null; // Resetar ID de edição
+            // Limpar operadores
+            if ($.fn.selectpicker) {
+                $('#operadores').selectpicker('val', []);
+                $('#operadores').selectpicker('refresh');
+            }
+            // Limpar campos de recompensa
+            $('#valorGanhar').val(0);
+            $('#moedaTipo').val('');
+            $('.modal-title').text('Novo Feedback');
+            $('button[type="submit"]').text('Adicionar Feedback');
+        }
+    });
+    
+    // Quando o offcanvas for fechado
+    $('#offcanvasFeedback').on('hidden.bs.offcanvas', function() {
+        feedbackIdEditando = null;
+    });
+    
+    // Inicializar status-select e adicionar classes baseadas no valor
+    $(document).ready(function() {
+        $('.status-select').each(function() {
+            const $select = $(this);
+            const valorAtual = $select.val();
+            $select.removeClass('status-rascunho status-publicado status-expirado status-arquivado');
+            $select.addClass('status-' + valorAtual);
+            // Salvar status original para poder reverter em caso de erro
+            $select.data('status-original', valorAtual);
+        });
+    });
+    
+    // Event listener para mudança de status
+    $(document).on('change', '.status-select', function(e) {
+        const $select = $(this);
+        const feedbackId = $select.data('feedback-id');
+        const novoStatus = $select.val();
+        
+        if (!feedbackId || !novoStatus) {
+            return;
+        }
+        
+        // Pegar status anterior ANTES de salvar o novo
+        const statusAnterior = $select.data('status-original');
+        
+        // Salvar novo status como original
+        $select.data('status-original', novoStatus);
+        
+        // Atualizar classe visual imediatamente
+        $select.removeClass('status-rascunho status-publicado status-expirado status-arquivado');
+        $select.addClass('status-' + novoStatus);
+        
+        // Atualizar status via API
+        atualizarStatusFeedback(feedbackId, novoStatus, $select, statusAnterior);
+    });
+    
+    // Função para atualizar status do feedback
+    function atualizarStatusFeedback(feedbackId, novoStatus, $selectElement, statusAnterior) {
+        const url = 'dashboard/api/feedback/' + feedbackId + '/status/direct';
+        const body = JSON.stringify({ status: novoStatus });
+        
+        fetch(url, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'Accept': 'application/json'
+            },
+            body: body
+        })
+        .then(response => {
+            if (!response.ok) {
+                return response.json().then(err => {
+                    throw new Error(err.message || 'Erro HTTP: ' + response.status);
+                });
+            }
+            return response.json();
+        })
+        .then(data => {
+            if (data.success) {
+                // Status atualizado com sucesso, já está atualizado visualmente
+                // Não precisa fazer nada, a classe já foi atualizada antes da chamada
+            } else {
+                // Reverter para status anterior em caso de erro
+                if ($selectElement && statusAnterior) {
+                    $selectElement.val(statusAnterior);
+                    $selectElement.removeClass('status-rascunho status-publicado status-expirado status-arquivado');
+                    $selectElement.addClass('status-' + statusAnterior);
+                    $selectElement.data('status-original', statusAnterior);
+                }
+                Swal.fire({
+                    title: 'Erro!',
+                    text: data.message || 'Erro ao atualizar status',
+                    icon: 'error',
+                    confirmButtonText: 'OK'
+                });
+            }
+        })
+        .catch(error => {
+            console.error('Erro ao atualizar status:', error);
+            // Reverter para status anterior em caso de erro
+            if ($selectElement && statusAnterior) {
+                $selectElement.val(statusAnterior);
+                $selectElement.removeClass('status-rascunho status-publicado status-expirado status-arquivado');
+                $selectElement.addClass('status-' + statusAnterior);
+                $selectElement.data('status-original', statusAnterior);
+            }
+            Swal.fire({
+                title: 'Erro!',
+                text: 'Erro ao atualizar status: ' + (error.message || 'Erro desconhecido'),
+                icon: 'error',
+                confirmButtonText: 'OK'
+            });
+        });
+    }
+    
+    // Funções auxiliares
+    function formatarData(data) {
+        if (!data) return '';
+        const date = new Date(data);
+        const dia = String(date.getDate()).padStart(2, '0');
+        const mes = String(date.getMonth() + 1).padStart(2, '0');
+        const ano = date.getFullYear();
+        return dia + '/' + mes + '/' + ano;
+    }
+    
+    function converterData(data) {
+        if (!data) return '';
+        
+        // Remover espaços
+        data = String(data).trim();
+        
+        // Formato dd/mm/yyyy (formato brasileiro - prioridade)
+        if (data.match(/^\d{2}\/\d{2}\/\d{4}$/)) {
+            const partes = data.split('/');
+            const primeiro = parseInt(partes[0], 10);
+            const segundo = parseInt(partes[1], 10);
+            const ano = parseInt(partes[2], 10);
+            
+            // Se o primeiro número > 12, definitivamente é dd/mm/yyyy
+            if (primeiro > 12) {
+                const dia = primeiro;
+                const mes = segundo;
+                const dataObj = new Date(ano, mes - 1, dia);
+                if (dataObj.getFullYear() === ano && 
+                    dataObj.getMonth() === (mes - 1) && 
+                    dataObj.getDate() === dia &&
+                    ano >= 1900 && ano <= 2100) {
+                    return String(ano).padStart(4, '0') + '-' + 
+                           String(mes).padStart(2, '0') + '-' + 
+                           String(dia).padStart(2, '0');
+                }
+            }
+            // Se o segundo número > 12, definitivamente é mm/dd/yyyy
+            else if (segundo > 12) {
+                const mes = primeiro;
+                const dia = segundo;
+                const dataObj = new Date(ano, mes - 1, dia);
+                if (dataObj.getFullYear() === ano && 
+                    dataObj.getMonth() === (mes - 1) && 
+                    dataObj.getDate() === dia &&
+                    ano >= 1900 && ano <= 2100) {
+                    return String(ano).padStart(4, '0') + '-' + 
+                           String(mes).padStart(2, '0') + '-' + 
+                           String(dia).padStart(2, '0');
+                }
+            }
+            // Ambos <= 12, assumir formato brasileiro dd/mm/yyyy (padrão)
+            else {
+                const dia = primeiro;
+                const mes = segundo;
+                const dataObj = new Date(ano, mes - 1, dia);
+                if (dataObj.getFullYear() === ano && 
+                    dataObj.getMonth() === (mes - 1) && 
+                    dataObj.getDate() === dia &&
+                    ano >= 1900 && ano <= 2100) {
+                    return String(ano).padStart(4, '0') + '-' + 
+                           String(mes).padStart(2, '0') + '-' + 
+                           String(dia).padStart(2, '0');
+                }
+            }
+        }
+        
+        // Formato yyyy-mm-dd (já está correto)
+        if (data.match(/^\d{4}-\d{2}-\d{2}$/)) {
+            const partes = data.split('-');
+            const ano = parseInt(partes[0], 10);
+            const mes = parseInt(partes[1], 10);
+            const dia = parseInt(partes[2], 10);
+            
+            const dataObj = new Date(ano, mes - 1, dia);
+            if (dataObj.getFullYear() === ano && 
+                dataObj.getMonth() === (mes - 1) && 
+                dataObj.getDate() === dia) {
+                return data;
+            }
+        }
+        
+        return '';
+    }
+        });
+    }
+    
+    // Iniciar quando DOM estiver pronto
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', initFeedback);
+    } else {
+        initFeedback();
+    }
+})();
+
+// Detectar parâmetro 'edit' na URL e abrir modal automaticamente
+(function() {
+    function initEditFromUrl() {
+        if (typeof jQuery === 'undefined') {
+            setTimeout(initEditFromUrl, 100);
+            return;
+        }
+        
+        var $ = jQuery;
+        
+$(document).ready(function() {
+    // Verificar se há parâmetro 'edit' na URL
+    const urlParams = new URLSearchParams(window.location.search);
+    const editId = urlParams.get('edit');
+    
+    if (editId) {
+        // Simular clique no botão de editar
+        // Usar setTimeout para garantir que a página esteja totalmente carregada
+        setTimeout(function() {
+            // Encontrar a linha da tabela com o ID correspondente
+            const $row = $('tr[data-id="' + editId + '"]');
+            if ($row.length > 0) {
+                // Encontrar o botão de editar dentro dessa linha
+                const $editBtn = $row.find('.btn-edit');
+                if ($editBtn.length > 0) {
+                    // Simular clique no botão
+                    $editBtn.trigger('click');
+                    // Remover o parâmetro da URL após abrir o modal
+                    const newUrl = window.location.pathname;
+                    window.history.replaceState({}, document.title, newUrl);
+                }
+            } else {
+                // Se a linha não foi encontrada, pode ser que a tabela ainda não foi carregada
+                // Tentar novamente após um pequeno delay
+                setTimeout(function() {
+                    const $rowRetry = $('tr[data-id="' + editId + '"]');
+                    if ($rowRetry.length > 0) {
+                        const $editBtnRetry = $rowRetry.find('.btn-edit');
+                        if ($editBtnRetry.length > 0) {
+                            $editBtnRetry.trigger('click');
+                            const newUrl = window.location.pathname;
+                            window.history.replaceState({}, document.title, newUrl);
+                        }
+                    }
+                }, 1000);
+            }
+        }, 500);
+    }
+});
+    }
+    
+    // Iniciar quando DOM estiver pronto
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', initEditFromUrl);
+    } else {
+        initEditFromUrl();
+    }
+})();
+
+// Função de ordenação de tabelas
+(function() {
+    function initTableSorting() {
+        const tables = document.querySelectorAll('.data-table');
+        
+        tables.forEach(function(table) {
+            const tbody = table.querySelector('tbody');
+            if (!tbody) return;
+            
+            const sortableHeaders = table.querySelectorAll('thead th.sortable');
+            
+            sortableHeaders.forEach(function(header, index) {
+                header.style.cursor = 'pointer';
+                
+                header.addEventListener('click', function() {
+                    const icon = this.querySelector('.sort-icon');
+                    if (!icon) return;
+                    
+                    let isAscending = false;
+                    if (icon.classList.contains('fa-sort-up')) {
+                        isAscending = true;
+                    } else if (icon.classList.contains('fa-sort-down')) {
+                        isAscending = false;
+                    }
+                    
+                    sortableHeaders.forEach(function(otherHeader) {
+                        const otherIcon = otherHeader.querySelector('.sort-icon');
+                        if (otherIcon) {
+                            otherIcon.classList.remove('fa-sort-up', 'fa-sort-down');
+                            otherIcon.classList.add('fa-sort');
+                        }
+                    });
+                    
+                    const newOrder = !isAscending;
+                    
+                    icon.classList.remove('fa-sort', 'fa-sort-up', 'fa-sort-down');
+                    icon.classList.add(newOrder ? 'fa-sort-up' : 'fa-sort-down');
+                    
+                    const rows = Array.from(tbody.querySelectorAll('tr'));
+                    
+                    rows.sort(function(a, b) {
+                        const aCell = a.cells[index];
+                        const bCell = b.cells[index];
+                        
+                        if (!aCell || !bCell) return 0;
+                        
+                        let aText = aCell.textContent.trim();
+                        let bText = bCell.textContent.trim();
+                        
+                        const aNum = parseFloat(aText.replace(/[^\d.-]/g, ''));
+                        const bNum = parseFloat(bText.replace(/[^\d.-]/g, ''));
+                        
+                        if (!isNaN(aNum) && !isNaN(bNum)) {
+                            return newOrder ? aNum - bNum : bNum - aNum;
+                        }
+                        
+                        aText = aText.toLowerCase();
+                        bText = bText.toLowerCase();
+                        
+                        if (newOrder) {
+                            return aText.localeCompare(bText, 'pt', { numeric: true });
+                        } else {
+                            return bText.localeCompare(aText, 'pt', { numeric: true });
+                        }
+                    });
+                    
+                    rows.forEach(function(row) {
+                        tbody.appendChild(row);
+                    });
+                });
+            });
+        });
+    }
+    
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', initTableSorting);
+    } else {
+        initTableSorting();
+    }
+})();
+</script>
+{% endblock %}

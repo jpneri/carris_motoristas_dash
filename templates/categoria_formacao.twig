@@ -1,0 +1,1100 @@
+{% extends "base.twig" %}
+
+{% block content %}
+<div class="container-fluid categoria-page">
+    <!-- Breadcrumb -->
+    <div class="page-title">
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item">
+                    <a href="/">Admin</a>
+                </li>
+                <li class="breadcrumb-item">
+                    <a href="/recompensa/categoria">Configurações</a>
+                </li>
+                <li class="breadcrumb-item">
+                    <a href="/recompensa/categoria">Categorias</a>
+                </li>
+                <li class="breadcrumb-item active" aria-current="page"><strong>Formações</strong></li>
+            </ol>
+        </nav>
+            </div>
+
+    <!-- Layout em 2 colunas -->
+    <div class="two-column-layout">
+        <!-- Coluna Esquerda: Formulário -->
+        <div class="left-column">
+            <div class="form-panel">
+                <h2 class="panel-title">Nova Categoria</h2>
+
+                <form id="formCategoriaFormacao" method="post" action="/categoria-formacao/store">
+                    <!-- Nome -->
+                    <div class="form-group">
+                        <label for="nome" class="form-label">Nome</label>
+                        <input type="text" class="form-control" id="nome" name="nome" placeholder="Nome da categoria">
+                        <input type="hidden" name="situacao" value="ativo">
+                    </div>
+
+                    <!-- Botão -->
+                    <button type="submit" class="btn-register-full">Registrar</button>
+                </form>
+        </div>
+    </div>
+
+        <!-- Coluna Direita: Tabela -->
+        <div class="right-column">
+            <div class="table-panel">
+                <div class="table-panel-header">
+                    <h2 class="panel-title">Categorias</h2>
+                    <button type="button" class="btn-export">
+                        <i class="fas fa-file-excel"></i> Exportar Listagem
+                    </button>
+                    </div>
+
+                <!-- Tabela -->
+                <div class="table-wrapper">
+                    <table class="data-table">
+                        <thead>
+                                <tr>
+                                <th>Nome</th>
+                                <th>Itens</th>
+                                <th>Status</th>
+                                <th>Ação</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                            {% if categorias is empty %}
+                            <tr>
+                                <td colspan="4" style="text-align: center; padding: 2rem; color: #6c757d;">
+                                    Nenhuma categoria encontrada
+                                    </td>
+                                </tr>
+                            {% else %}
+                                {% for categoria in categorias %}
+                            <tr data-id="{{ categoria.id }}">
+                                <td class="categoria-nome">{{ categoria.nome }}</td>
+                                <td class="categoria-itens">{{ categoria.total_formacoes|default(0) }}</td>
+                                    <td>
+                                    {% set situacao = categoria.situacao|default('inativo') %}
+                                    {% if situacao == 'ativo' %}
+                                        <span class="status-badge status-ativo">Ativo</span>
+                                    {% else %}
+                                        <span class="status-badge status-inativo">Inativo</span>
+                                    {% endif %}
+                                    </td>
+                                <td class="categoria-actions">
+                                    <div class="action-buttons">
+                                        <button class="btn-action btn-edit" type="button" title="Editar" data-id="{{ categoria.id }}">
+                                            <i class="fas fa-pen"></i>
+                                            </button>
+                                        <button class="btn-action btn-delete" type="button" title="Excluir" data-id="{{ categoria.id }}">
+                                            <i class="fas fa-trash"></i>
+                                            </button>
+                                        </div>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            {% endif %}
+                            </tbody>
+                        </table>
+                    </div>
+
+                <!-- Paginação -->
+                <div class="pagination-footer">
+                    {% if paginacao is defined %}
+                        {% set inicio = ((paginacao.pagina - 1) * paginacao.por_pagina) + 1 %}
+                        {% set fim = inicio + categorias|length - 1 %}
+                        <div class="pagination-info">
+                            <span>Mostrando {{ inicio }} a {{ fim }} de {{ paginacao.total }} entradas</span>
+                </div>
+                        <div class="pagination-controls">
+                            {% if paginacao.pagina > 1 %}
+                            <button class="page-btn" onclick="window.location.href='?pagina={{ paginacao.pagina - 1 }}'">
+                                <i class="fas fa-chevron-left"></i>
+                            </button>
+                            {% endif %}
+
+                            {% for p in 1..paginacao.total_paginas %}
+                                {% if paginacao.total_paginas <= 5 %}
+                                    {# Mostrar todas as páginas se houver 5 ou menos #}
+                                    <button class="page-btn {% if p == paginacao.pagina %}active{% endif %}" onclick="window.location.href='?pagina={{ p }}'">{{ p }}</button>
+                                {% elseif p == 1 or p == paginacao.total_paginas %}
+                                    {# Sempre mostrar primeira e última página #}
+                                    <button class="page-btn {% if p == paginacao.pagina %}active{% endif %}" onclick="window.location.href='?pagina={{ p }}'">{{ p }}</button>
+                                {% elseif (p >= paginacao.pagina - 1 and p <= paginacao.pagina + 1) %}
+                                    {# Mostrar 1 página antes e depois da atual (máximo 3 páginas) #}
+                                    <button class="page-btn {% if p == paginacao.pagina %}active{% endif %}" onclick="window.location.href='?pagina={{ p }}'">{{ p }}</button>
+                                {% elseif (p == 2 and paginacao.pagina > 3) or (p == paginacao.total_paginas - 1 and paginacao.pagina < paginacao.total_paginas - 2) %}
+                                    {# Mostrar ellipsis quando necessário #}
+                                    <span style="padding: 0 8px;">...</span>
+                                {% endif %}
+                            {% endfor %}
+
+                            {% if paginacao.pagina < paginacao.total_paginas %}
+                            <button class="page-btn" onclick="window.location.href='?pagina={{ paginacao.pagina + 1 }}'">
+                                <i class="fas fa-chevron-right"></i>
+                            </button>
+                            {% endif %}
+                        </div>
+                    {% else %}
+                        <div class="pagination-info">
+                            <span>Mostrando {{ categorias|length }} entrada(s)</span>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+/* Estilo da página de categorias (reutiliza o mesmo padrão de Recompensas) */
+.categoria-page {
+    padding: 20px;
+    background-color: #f8f9fa;
+    min-height: 100vh;
+}
+
+.two-column-layout {
+    display: grid;
+    grid-template-columns: 350px 1fr;
+    gap: 20px;
+    max-width: 1400px;
+    margin: 0 auto;
+}
+
+.left-column {
+    background: #ffffff;
+    border-radius: 8px;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+    height: fit-content;
+}
+
+.right-column {
+    background: #ffffff;
+    border-radius: 8px;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+    display: flex;
+    flex-direction: column;
+}
+
+.form-panel {
+    padding: 24px;
+}
+
+.panel-title {
+    font-size: 18px;
+    font-weight: 600;
+    color: #2c3e50;
+    margin: 0 0 24px 0;
+}
+
+.form-group {
+    margin-bottom: 20px;
+}
+
+.form-label {
+    display: block;
+    font-weight: 600;
+    color: #2c3e50;
+    margin-bottom: 8px;
+    font-size: 14px;
+}
+
+.form-control {
+    width: 100%;
+    padding: 10px 12px;
+    border: 1px solid #ced4da;
+    border-radius: 6px;
+    font-size: 14px;
+    transition: border-color 0.15s ease-in-out, box-shadow 0.15s ease-in-out;
+    background-color: #ffffff;
+}
+
+.form-control:focus {
+    border-color: #007bff;
+    outline: 0;
+    box-shadow: 0 0 0 0.2rem rgba(0, 123, 255, 0.25);
+}
+
+.form-control::placeholder {
+    color: #6c757d;
+}
+
+.btn-register-full {
+    width: 100%;
+    background-color: #007bff;
+    color: #ffffff;
+    border: none;
+    padding: 12px 20px;
+    border-radius: 6px;
+    font-weight: 500;
+    font-size: 14px;
+    cursor: pointer;
+    transition: all 0.2s ease-in-out;
+    margin-top: 8px;
+}
+
+.btn-register-full:hover {
+    background-color: #0056b3;
+}
+
+.table-panel {
+    padding: 24px;
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+}
+
+.table-panel-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 16px;
+}
+
+.btn-export {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: #e7f1ff;
+    color: #1f6feb;
+    border: 1px solid #d0e4ff;
+    padding: 8px 12px;
+    border-radius: 8px;
+    font-size: 14px;
+    cursor: pointer;
+}
+
+.btn-export:hover {
+    background: #d0e4ff;
+}
+
+.table-wrapper {
+    flex: 1;
+    overflow-x: auto;
+}
+
+.data-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 14px;
+}
+
+.data-table thead th {
+    background-color: #f8f9fa;
+    color: #495057;
+    font-weight: 600;
+    padding: 12px 16px;
+    text-align: left;
+    border-bottom: 2px solid #e9ecef;
+    white-space: nowrap;
+}
+
+.data-table tbody td {
+    padding: 14px 16px;
+    border-bottom: 1px solid #f8f9fa;
+    vertical-align: middle;
+}
+
+.data-table tbody tr:hover {
+    background-color: #f8f9fa;
+}
+
+.categoria-nome {
+    font-weight: 600;
+    color: #2c3e50;
+}
+
+.categoria-itens {
+    color: #6c757d;
+    font-weight: 500;
+}
+
+.status-badge {
+    display: inline-block;
+    padding: 4px 14px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.status-ativo {
+    background-color: #d4edda;
+    color: #28a745;
+}
+
+.status-inativo {
+    background-color: #f8d7da;
+    color: #dc3545;
+}
+
+.categoria-actions {
+    text-align: center;
+}
+
+.action-buttons {
+    display: flex;
+    gap: 8px;
+    justify-content: center;
+}
+
+.btn-action {
+    width: 32px;
+    height: 32px;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+    color: #ffffff;
+}
+
+.btn-edit {
+    background-color: #007bff;
+}
+
+.btn-edit:hover {
+    background-color: #0056b3;
+}
+
+.btn-delete {
+    background-color: #dc3545;
+}
+
+.btn-delete:hover {
+    background-color: #c82333;
+}
+
+.pagination-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-top: 20px;
+    margin-top: 20px;
+    border-top: 1px solid #e9ecef;
+}
+
+.pagination-info {
+    color: #6c757d;
+    font-size: 14px;
+    font-weight: 500;
+}
+
+.pagination-controls {
+    display: flex;
+    gap: 4px;
+    align-items: center;
+}
+
+.page-btn {
+    min-width: 32px;
+    height: 32px;
+    border: 1px solid #dee2e6;
+    background-color: #ffffff;
+    color: #6c757d;
+    border-radius: 6px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+    font-weight: 500;
+    transition: all 0.2s ease;
+}
+
+.page-btn:hover {
+    background-color: #e9ecef;
+    border-color: #dee2e6;
+    color: #495057;
+}
+
+.page-btn.active {
+    background-color: #007bff;
+    border-color: #007bff;
+    color: #ffffff;
+}
+
+.page-btn i {
+    font-size: 12px;
+}
+
+@media (max-width: 1024px) {
+    .two-column-layout {
+        grid-template-columns: 1fr;
+}
+
+    .left-column {
+        margin-bottom: 20px;
+    }
+}
+
+@media (max-width: 768px) {
+    .categoria-page {
+        padding: 10px;
+}
+
+    .pagination-footer {
+        flex-direction: column;
+        gap: 16px;
+        text-align: center;
+}
+
+    .data-table {
+        font-size: 12px;
+}
+
+    .data-table thead th,
+    .data-table tbody td {
+        padding: 10px 8px;
+}
+}
+
+/* Offcanvas Styles */
+.custom-offcanvas {
+    width: 500px !important;
+    background: #ffffff;
+}
+
+.offcanvas-header {
+    border-bottom: 1px solid #e9ecef;
+    padding: 1.5rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.modal-title {
+    font-size: 1.25rem;
+    font-weight: 600;
+    color: #2c3e50;
+    margin: 0;
+}
+
+.btn-close-custom {
+    width: 2rem;
+    height: 2rem;
+    background-color: #dc3545;
+    border: none;
+    border-radius: 4px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #ffffff;
+    cursor: pointer;
+    transition: background-color 0.2s;
+    padding: 0;
+}
+
+.btn-close-custom:hover {
+    background-color: #c82333;
+}
+
+.btn-close-custom i {
+    font-size: 14px;
+}
+
+.offcanvas-body {
+    padding: 1.5rem;
+    overflow-y: auto;
+    max-height: calc(100vh - 120px);
+}
+
+.offcanvas-body .form-group {
+    margin-bottom: 20px;
+}
+
+.offcanvas-body .form-label {
+    display: block;
+    font-weight: 600;
+    color: #2c3e50;
+    margin-bottom: 8px;
+    font-size: 14px;
+}
+
+.offcanvas-body .form-control {
+    width: 100%;
+    padding: 10px 12px;
+    border: 1px solid #ced4da;
+    border-radius: 6px;
+    font-size: 14px;
+    transition: border-color 0.15s ease-in-out, box-shadow 0.15s ease-in-out;
+    background-color: #ffffff;
+}
+
+.offcanvas-body .form-control:disabled {
+    background-color: #e9ecef;
+    color: #6c757d;
+    cursor: not-allowed;
+}
+
+.offcanvas-body .form-control:focus {
+    border-color: #007bff;
+    outline: 0;
+    box-shadow: 0 0 0 0.2rem rgba(0, 123, 255, 0.25);
+}
+
+.offcanvas-body select.form-control {
+    cursor: pointer;
+    background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3e%3cpath stroke='%236b7280' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5' d='m6 8 4 4 4-4'/%3e%3c/svg%3e");
+    background-position: right 12px center;
+    background-repeat: no-repeat;
+    background-size: 16px;
+    padding-right: 40px;
+    appearance: none;
+}
+
+.required {
+    color: #dc3545;
+    margin-left: 0.25rem;
+}
+
+.form-actions {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+    margin-top: 2rem;
+    padding-top: 1rem;
+    border-top: 1px solid #e9ecef;
+}
+
+.form-actions .btn {
+    padding: 0.75rem 1.5rem;
+    border: none;
+    border-radius: 6px;
+    font-weight: 500;
+    font-size: 14px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    flex: 1;
+}
+
+.form-actions .btn-cancel {
+    background-color: #f8d7da;
+    color: #721c24;
+}
+
+.form-actions .btn-cancel:hover {
+    background-color: #f5c6cb;
+}
+
+.form-actions .btn-update {
+    background-color: #007bff;
+    color: #ffffff;
+}
+
+.form-actions .btn-update:hover {
+    background-color: #0056b3;
+}
+</style>
+
+<!-- Offcanvas Editar Categoria -->
+<div class="offcanvas offcanvas-end custom-offcanvas" tabindex="-1" id="offcanvasEditCategoriaFormacao">
+    <div class="offcanvas-header">
+        <h2 class="modal-title">Editar Categoria / <span id="editCategoriaTitulo"></span></h2>
+        <button type="button" class="btn-close-custom" data-bs-dismiss="offcanvas" aria-label="Close">
+            <i class="fa-solid fa-xmark"></i>
+        </button>
+    </div>
+    <div class="offcanvas-body">
+        <form id="formEditCategoriaFormacao">
+            <input type="hidden" id="editCategoriaId">
+
+            <div class="form-group">
+                <label class="form-label" for="editCategoriaNome">Nome<span class="required">*</span></label>
+                <input type="text" id="editCategoriaNome" class="form-control" placeholder="Nome da categoria">
+            </div>
+
+            <div class="form-group">
+                <label class="form-label" for="editCategoriaStatus">Status<span class="required">*</span></label>
+                <select id="editCategoriaStatus" class="form-control">
+                    <option value="inativo">Inativo</option>
+                    <option value="ativo">Ativo</option>
+                </select>
+            </div>
+
+            <div class="form-actions">
+                <button type="button" class="btn btn-cancel" id="btnExcluirCategoriaFormacao">Excluir</button>
+                <button type="submit" class="btn btn-update">Salvar</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const form = document.getElementById('formCategoriaFormacao');
+    if (!form) return;
+
+    form.addEventListener('submit', async function (e) {
+        e.preventDefault();
+
+        const nome = document.getElementById('nome')?.value.trim();
+        
+        if (!nome) {
+            if (typeof Swal !== 'undefined') {
+                Swal.fire({
+                    icon: 'warning',
+                    title: 'Campos obrigatórios',
+                    text: 'Preencha o Nome antes de registrar.',
+                    confirmButtonColor: '#007bff'
+                });
+            } else {
+                alert('Preencha o Nome antes de registrar.');
+            }
+            return;
+        }
+
+        const formData = new FormData(form);
+
+        try {
+            const response = await fetch(form.action, {
+                method: 'POST',
+                body: formData
+            });
+
+            const text = await response.text();
+            let data;
+            try {
+                data = JSON.parse(text);
+            } catch (err) {
+                data = { success: response.ok, message: text };
+            }
+
+            if (data.success) {
+                if (typeof Swal !== 'undefined') {
+                    Swal.fire({
+                        icon: 'success',
+                        title: 'Sucesso!',
+                        text: data.message || 'Categoria criada com sucesso.',
+                        confirmButtonColor: '#28a745'
+                    }).then(() => {
+                        window.location.reload();
+                    });
+                } else {
+                    alert(data.message || 'Categoria criada com sucesso.');
+                    window.location.reload();
+                }
+            } else {
+                if (typeof Swal !== 'undefined') {
+                    Swal.fire({
+                        icon: 'error',
+                        title: 'Erro!',
+                        text: data.message || 'Erro ao criar categoria.',
+                        confirmButtonColor: '#dc3545'
+                    });
+                } else {
+                    alert(data.message || 'Erro ao criar categoria.');
+                }
+            }
+        } catch (error) {
+            console.error('Erro ao enviar formulário:', error);
+            if (typeof Swal !== 'undefined') {
+                Swal.fire({
+                    icon: 'error',
+                    title: 'Erro!',
+                    text: 'Não foi possível comunicar com o servidor.',
+                    confirmButtonColor: '#dc3545'
+                });
+            } else {
+                alert('Não foi possível comunicar com o servidor.');
+            }
+        }
+    });
+
+    // =========================
+    // EDIÇÃO / EXCLUSÃO
+    // =========================
+
+    const offcanvasEl = document.getElementById('offcanvasEditCategoriaFormacao');
+    const editTitulo = document.getElementById('editCategoriaTitulo');
+    const editIdInput = document.getElementById('editCategoriaId');
+    const editNomeInput = document.getElementById('editCategoriaNome');
+    const editStatusSelect = document.getElementById('editCategoriaStatus');
+    const formEdit = document.getElementById('formEditCategoriaFormacao');
+    const btnExcluir = document.getElementById('btnExcluirCategoriaFormacao');
+
+    function getBootstrapOffcanvas() {
+        if (!offcanvasEl || typeof bootstrap === 'undefined' || !bootstrap.Offcanvas) return null;
+        let instance = bootstrap.Offcanvas.getInstance(offcanvasEl);
+        if (!instance) {
+            instance = new bootstrap.Offcanvas(offcanvasEl);
+        }
+        return instance;
+    }
+
+    // Abrir offcanvas ao clicar em editar
+    document.querySelectorAll('.btn-edit').forEach(function (btn) {
+        btn.addEventListener('click', async function () {
+            const tr = this.closest('tr');
+            const id = tr?.getAttribute('data-id') || this.getAttribute('data-id');
+            if (!id) return;
+
+            try {
+                const resp = await fetch(`/dashboard/api/categoria-formacao/${id}`);
+                const data = await resp.json();
+                if (!data.success || !data.data) {
+                    throw new Error(data.message || 'Erro ao carregar categoria');
+                }
+
+                const cat = data.data;
+                editIdInput.value = cat.id;
+                editNomeInput.value = cat.nome || '';
+                editStatusSelect.value = cat.situacao || 'inativo';
+                editTitulo.textContent = cat.nome || '';
+
+                const off = getBootstrapOffcanvas();
+                if (off) off.show();
+            } catch (error) {
+                console.error(error);
+                if (typeof Swal !== 'undefined') {
+                    Swal.fire({
+                        icon: 'error',
+                        title: 'Erro!',
+                        text: error.message || 'Erro ao carregar categoria.',
+                        confirmButtonColor: '#dc3545'
+                    });
+                } else {
+                    alert('Erro ao carregar categoria.');
+                }
+            }
+        });
+    });
+
+    // Salvar edição
+    if (formEdit) {
+        formEdit.addEventListener('submit', async function (e) {
+            e.preventDefault();
+            const id = editIdInput.value;
+            const nome = editNomeInput.value.trim();
+            const situacao = editStatusSelect.value;
+
+            if (!nome) {
+                if (typeof Swal !== 'undefined') {
+                    Swal.fire({
+                        icon: 'warning',
+                        title: 'Campos obrigatórios',
+                        text: 'Preencha o Nome antes de salvar.',
+                        confirmButtonColor: '#007bff'
+                    });
+                } else {
+                    alert('Preencha o Nome antes de salvar.');
+                }
+                return;
+            }
+
+            const formData = new FormData();
+            formData.append('nome', nome);
+            formData.append('situacao', situacao);
+
+            try {
+                const resp = await fetch(`/categoria-formacao/update/${id}`, {
+                    method: 'POST',
+                    body: formData
+                });
+                const text = await resp.text();
+                let data;
+                try {
+                    data = JSON.parse(text);
+                } catch (err) {
+                    data = { success: resp.ok, message: text };
+                }
+
+                if (data.success) {
+                    if (typeof Swal !== 'undefined') {
+                        Swal.fire({
+                            icon: 'success',
+                            title: 'Sucesso!',
+                            text: data.message || 'Categoria atualizada com sucesso.',
+                            confirmButtonColor: '#28a745'
+                        }).then(() => window.location.reload());
+                    } else {
+                        alert(data.message || 'Categoria atualizada com sucesso.');
+                        window.location.reload();
+                    }
+                } else {
+                    if (typeof Swal !== 'undefined') {
+                        Swal.fire({
+                            icon: 'error',
+                            title: 'Erro!',
+                            text: data.message || 'Erro ao atualizar categoria.',
+                            confirmButtonColor: '#dc3545'
+                        });
+                    } else {
+                        alert(data.message || 'Erro ao atualizar categoria.');
+                    }
+                }
+            } catch (error) {
+                console.error(error);
+                if (typeof Swal !== 'undefined') {
+                    Swal.fire({
+                        icon: 'error',
+                        title: 'Erro!',
+                        text: 'Não foi possível comunicar com o servidor.',
+                        confirmButtonColor: '#dc3545'
+                    });
+                } else {
+                    alert('Não foi possível comunicar com o servidor.');
+                }
+            }
+        });
+    }
+
+    // Excluir categoria (botão dentro do offcanvas)
+    if (btnExcluir) {
+        btnExcluir.addEventListener('click', async function () {
+            const id = editIdInput.value;
+            const nome = editNomeInput.value.trim();
+
+            if (!id) return;
+
+            let confirmar = true;
+            if (typeof Swal !== 'undefined') {
+                const result = await Swal.fire({
+                    title: 'Tem certeza?',
+                    html: `Deseja excluir a categoria <strong>${nome || ''}</strong>?`,
+                    icon: 'warning',
+                    showCancelButton: true,
+                    confirmButtonColor: '#dc3545',
+                    cancelButtonColor: '#6c757d',
+                    confirmButtonText: 'Sim, excluir',
+                    cancelButtonText: 'Cancelar',
+                    reverseButtons: true
+                });
+                confirmar = result.isConfirmed === true;
+            } else {
+                confirmar = confirm('Tem certeza que deseja excluir esta categoria?');
+            }
+
+            if (!confirmar) return;
+
+            try {
+                const resp = await fetch(`/categoria-formacao/delete/${id}`, {
+                    method: 'POST'
+                });
+                const text = await resp.text();
+                let data;
+                try {
+                    data = JSON.parse(text);
+                } catch (err) {
+                    data = { success: resp.ok, message: text };
+                }
+
+                if (data.success) {
+                    if (typeof Swal !== 'undefined') {
+                        Swal.fire({
+                            icon: 'success',
+                            title: 'Excluída!',
+                            text: data.message || 'Categoria excluída com sucesso.',
+                            confirmButtonColor: '#28a745'
+                        }).then(() => window.location.reload());
+                    } else {
+                        alert(data.message || 'Categoria excluída com sucesso.');
+                        window.location.reload();
+                    }
+                } else {
+                    if (typeof Swal !== 'undefined') {
+                        Swal.fire({
+                            icon: 'error',
+                            title: 'Erro!',
+                            text: data.message || 'Erro ao excluir categoria.',
+                            confirmButtonColor: '#dc3545'
+                        });
+                    } else {
+                        alert(data.message || 'Erro ao excluir categoria.');
+                    }
+                }
+            } catch (error) {
+                console.error(error);
+                if (typeof Swal !== 'undefined') {
+                    Swal.fire({
+                        icon: 'error',
+                        title: 'Erro!',
+                        text: 'Não foi possível comunicar com o servidor.',
+                        confirmButtonColor: '#dc3545'
+                    });
+                } else {
+                    alert('Não foi possível comunicar com o servidor.');
+                }
+            }
+        });
+    }
+
+    // Excluir categoria (botão na tabela)
+    const deleteButtons = document.querySelectorAll('.btn-delete');
+    console.log('Botões de excluir encontrados:', deleteButtons.length);
+    
+    deleteButtons.forEach(function (btn) {
+        btn.addEventListener('click', async function (e) {
+        e.preventDefault();
+            e.stopPropagation();
+            e.stopImmediatePropagation();
+
+            const tr = this.closest('tr');
+            const id = this.getAttribute('data-id') || tr?.getAttribute('data-id');
+            const nome = tr?.querySelector('.categoria-nome')?.textContent?.trim() || '';
+
+            console.log('Tentando excluir categoria:', { id, nome });
+
+            if (!id) {
+                console.error('ID não encontrado');
+                if (typeof Swal !== 'undefined') {
+                    Swal.fire({
+                        icon: 'error',
+                        title: 'Erro!',
+                        text: 'Não foi possível identificar a categoria.',
+                        confirmButtonColor: '#dc3545'
+                    });
+                } else {
+                    alert('Não foi possível identificar a categoria.');
+                }
+                return;
+            }
+
+            // Verificar se tem formações vinculadas
+            const itens = parseInt(tr?.querySelector('.categoria-itens')?.textContent?.trim()) || 0;
+            if (itens > 0) {
+                if (typeof Swal !== 'undefined') {
+                    Swal.fire({
+                        icon: 'warning',
+                        title: 'Não é possível excluir',
+                        html: `A categoria <strong>"${nome}"</strong> possui <strong>${itens}</strong> formação(ões) vinculada(s).<br><br>Para excluir esta categoria, primeiro remova ou reatribua todas as formações vinculadas.`,
+                        confirmButtonText: 'Entendi',
+                        confirmButtonColor: '#007bff'
+                    });
+                } else {
+                    alert(`A categoria "${nome}" possui ${itens} formação(ões) vinculada(s). Não é possível excluir.`);
+                }
+                return;
+            }
+
+            // Confirmação usando SweetAlert
+            const result = await Swal.fire({
+                title: 'Tem certeza?',
+                html: `Deseja excluir a categoria<br><strong>"${nome}"</strong>?`,
+                icon: 'warning',
+                showCancelButton: true,
+                confirmButtonColor: '#dc3545',
+                cancelButtonColor: '#6c757d',
+                confirmButtonText: 'Sim, excluir!',
+                cancelButtonText: 'Cancelar',
+                reverseButtons: true,
+                focusConfirm: false,
+                focusCancel: true,
+                allowOutsideClick: false,
+                allowEscapeKey: true
+            });
+            
+            console.log('Resultado da confirmação:', result);
+            // Verificar tanto isConfirmed quanto value (dependendo da versão do SweetAlert2)
+            const isConfirmed = result.isConfirmed || result.value === true || result.value === 'confirm';
+            console.log('isConfirmed:', isConfirmed, 'value:', result.value, 'result.isConfirmed:', result.isConfirmed);
+            
+            if (!isConfirmed) {
+                console.log('Exclusão cancelada pelo usuário');
+                return;
+            }
+            
+            console.log('Prosseguindo com a exclusão...');
+            
+            try {
+                console.log('Enviando requisição para:', `/categoria-formacao/delete/${id}`);
+                const resp = await fetch(`/categoria-formacao/delete/${id}`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Accept': 'application/json'
+                    }
+                });
+                
+                console.log('Resposta recebida:', resp.status, resp.statusText);
+                const text = await resp.text();
+                console.log('Texto da resposta:', text);
+                
+                let data;
+                try {
+                    data = JSON.parse(text);
+                    console.log('Dados parseados:', data);
+                } catch (err) {
+                    console.error('Erro ao fazer parse do JSON:', err);
+                    data = { success: resp.ok, message: text };
+                }
+
+                if (data.success) {
+                    if (typeof Swal !== 'undefined') {
+                        Swal.fire({
+                            icon: 'success',
+                            title: 'Excluída!',
+                            text: data.message || 'Categoria excluída com sucesso.',
+                            timer: 2000,
+                            showConfirmButton: false
+                        });
+                    } else {
+                        alert(data.message || 'Categoria excluída com sucesso.');
+                    }
+
+                    // Remover linha da tabela com animação
+                    if (tr) {
+                        tr.style.transition = 'opacity 0.3s ease';
+                        tr.style.opacity = '0';
+                        setTimeout(() => {
+                            tr.remove();
+                            // Verificar se não há mais linhas
+                            const tbody = document.querySelector('.data-table tbody');
+                            if (tbody && tbody.children.length === 0) {
+                                tbody.innerHTML = `
+                                    <tr>
+                                        <td colspan="4" style="text-align: center; padding: 2rem; color: #6c757d;">
+                                            Nenhuma categoria encontrada
+                                        </td>
+                                    </tr>
+                                `;
+                            }
+                        }, 300);
+                    } else {
+                        window.location.reload();
+                    }
+                } else {
+                    console.error('Erro na resposta:', data);
+                    if (typeof Swal !== 'undefined') {
+                        Swal.fire({
+                            icon: 'error',
+                            title: 'Erro!',
+                            text: data.message || 'Erro ao excluir categoria.',
+                            confirmButtonColor: '#dc3545'
+                        });
+                    } else {
+                        alert(data.message || 'Erro ao excluir categoria.');
+                    }
+                }
+            } catch (error) {
+                console.error('Erro ao excluir:', error);
+                if (typeof Swal !== 'undefined') {
+                    Swal.fire({
+                        icon: 'error',
+                        title: 'Erro!',
+                        text: 'Não foi possível comunicar com o servidor: ' + error.message,
+                        confirmButtonColor: '#dc3545'
+                    });
+                } else {
+                    alert('Não foi possível comunicar com o servidor: ' + error.message);
+                }
+            }
+        });
+    });
+
+    // Exportar listagem
+    const btnExport = document.querySelector('.btn-export');
+    if (btnExport) {
+        btnExport.addEventListener('click', function() {
+            window.location.href = '/categoria-formacao/exportar';
+        });
+    }
+});
+</script>
+
+{% endblock %}
+

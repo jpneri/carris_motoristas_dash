@@ -1,0 +1,1822 @@
+{% extends "base.twig" %}
+
+{% block content %}
+<!-- Start - Page Title & Breadcrumb -->
+<div class="page-title">
+	<nav aria-label="breadcrumb">
+		<ol class="breadcrumb">
+			<li class="breadcrumb-item">
+				<a href="/">Admin</a>
+			</li>
+			<li class="breadcrumb-item">
+				<a href="/administracao">Utilizadores</a>
+			</li>
+			<li class="breadcrumb-item active" aria-current="page"><strong>Administração</strong></li>
+		</ol>
+	</nav>
+</div>
+<!-- End - Page Title & Breadcrumb -->
+
+<div class="container-fluid">
+    <!-- Bloco Principal -->
+    <div class="main-block">
+        <!-- Header com Título e Botão -->
+        <div class="header-section">
+            <h1 class="page-title">Utilizadores da Administração</h1>
+            <button type="button" class="btn-new-user" data-bs-toggle="offcanvas" data-bs-target="#offcanvasEmployee">
+                + Novo Utilizador
+            </button>
+        </div>
+
+        <!-- Seção de Filtros -->
+        <div class="filters-section">
+            <div class="filter-row">
+                <div class="filter-group">
+                    <label class="filter-label">Pesquisar</label>
+                    <input type="text" class="filter-input" id="filtro-nome" placeholder="Nome do funcionário" value="{{ filtros.nome|default('') }}">
+                </div>
+                <div class="filter-group">
+                    <label class="filter-label">Operador</label>
+                    <select class="filter-select" id="filtro-operador">
+                        <option value="">Todos</option>
+                        {% for operador in operadores_configurados %}
+                        <option value="{{ operador.codigo }}" {% if filtros.operador|default('') == operador.codigo %}selected{% endif %}>{{ operador.nome }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="filter-group">
+                    <label class="filter-label">Permissão</label>
+                    <select class="filter-select" id="filtro-permissao">
+                        <option value="">Todos</option>
+                        {% for permissao in permissoes %}
+                        <option value="{{ permissao.slug }}" {% if filtros.permissao|default('') == permissao.slug %}selected{% endif %}>{{ permissao.nome }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="filter-group">
+                    <label class="filter-label">Status</label>
+                    <select class="filter-select" id="filtro-status">
+                        <option value="">Todos</option>
+                        <option value="ativo" {% if filtros.status|default('') == 'ativo' %}selected{% endif %}>Ativo</option>
+                        <option value="inativo" {% if filtros.status|default('') == 'inativo' %}selected{% endif %}>Inativo</option>
+                    </select>
+                </div>
+                <div class="filter-actions">
+                    <button type="button" class="btn btn-apply">Aplicar</button>
+                    <button type="button" class="btn btn-cancel">Cancelar</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tabela de Dados -->
+        <div class="table-section">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th class="sortable">
+                            Nome
+                            <i class="fas fa-sort sort-icon"></i>
+                        </th>
+                        <th class="sortable">
+                            E-mail
+                            <i class="fas fa-sort sort-icon"></i>
+                        </th>
+                        <th class="sortable">
+                            Operador
+                            <i class="fas fa-sort sort-icon"></i>
+                        </th>
+                        <th class="sortable">
+                            Permissão
+                            <i class="fas fa-sort sort-icon"></i>
+                        </th>
+                        <th class="sortable">
+                            Status
+                            <i class="fas fa-sort sort-icon"></i>
+                        </th>
+                        <th class="sortable">
+                            Ações
+                            <i class="fas fa-sort sort-icon"></i>
+                        </th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% if funcionarios|length > 0 %}
+                        {% for funcionario in funcionarios %}
+                        <tr data-id="{{ funcionario.id }}">
+                            <td class="user-name">{{ funcionario.nome_completo }}</td>
+                            <td class="user-email">
+                                <span style="color: #007bff;">{{ funcionario.email }}</span>
+                            </td>
+                            <td class="user-operator">{{ funcionario.operadores }}</td>
+                            <td class="user-permission">{{ funcionario.permissao_nome }}</td>
+                            <td class="user-status">
+                                {% set funcionarioStatus = funcionario.status|default('inativo') %}
+                                <select class="status-select" 
+                                        data-funcionario-id="{{ funcionario.id }}"
+                                        data-funcionario-nome="{{ funcionario.nome_completo|e }}">
+                                    <option value="ativo" {% if funcionarioStatus == 'ativo' %}selected{% endif %}>Ativo</option>
+                                    <option value="inativo" {% if funcionarioStatus == 'inativo' %}selected{% endif %}>Inativo</option>
+                                </select>
+                            </td>
+                            <td class="user-actions">
+                                <div class="action-buttons">
+                                    <button class="btn-action btn-edit" title="Editar">
+                                        <i class="fas fa-pencil-alt"></i>
+                                    </button>
+                                    <button class="btn-action btn-delete" title="Excluir">
+                                        <i class="fas fa-trash"></i>
+                                    </button>
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    {% else %}
+                        <tr>
+                            <td colspan="6" style="text-align: center; padding: 40px; color: #6c757d;">
+                                {% if erro %}
+                                    <p style="color: #dc3545;">{{ erro }}</p>
+                                {% else %}
+                                    <p>Nenhum funcionário encontrado.</p>
+                                {% endif %}
+                            </td>
+                        </tr>
+                    {% endif %}
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Paginação -->
+        {% if paginacao is defined and paginacao.total_paginas > 1 %}
+        <div class="pagination-section">
+            <div class="pagination-info" data-total-paginas="{{ paginacao.total_paginas }}">
+                <span>Mostrando {{ ((paginacao.pagina - 1) * paginacao.por_pagina + 1) }} a {{ min(paginacao.pagina * paginacao.por_pagina, paginacao.total) }} de {{ paginacao.total }} entradas</span>
+            </div>
+            <div class="pagination-controls">
+                {% if paginacao.pagina > 1 %}
+                <button class="page-btn" onclick="navegarPagina({{ paginacao.pagina - 1 }})">
+                    <i class="fas fa-chevron-left"></i>
+                </button>
+                {% endif %}
+                {% for i in 1..paginacao.total_paginas %}
+                    {% if paginacao.total_paginas <= 5 %}
+                        {# Mostrar todas as páginas se houver 5 ou menos #}
+                        <button class="page-btn {% if i == paginacao.pagina %}active{% endif %}" onclick="navegarPagina({{ i }})">{{ i }}</button>
+                    {% elseif i == 1 or i == paginacao.total_paginas %}
+                        {# Sempre mostrar primeira e última página #}
+                        <button class="page-btn {% if i == paginacao.pagina %}active{% endif %}" onclick="navegarPagina({{ i }})">{{ i }}</button>
+                    {% elseif (i >= paginacao.pagina - 1 and i <= paginacao.pagina + 1) %}
+                        {# Mostrar 1 página antes e depois da atual (máximo 3 páginas) #}
+                        <button class="page-btn {% if i == paginacao.pagina %}active{% endif %}" onclick="navegarPagina({{ i }})">{{ i }}</button>
+                    {% elseif (i == 2 and paginacao.pagina > 3) or (i == paginacao.total_paginas - 1 and paginacao.pagina < paginacao.total_paginas - 2) %}
+                        {# Mostrar ellipsis quando necessário #}
+                        <span class="page-btn" style="border: none; background: transparent; cursor: default; padding: 8px 12px;">...</span>
+                    {% endif %}
+                {% endfor %}
+                {% if paginacao.pagina < paginacao.total_paginas %}
+                <button class="page-btn" onclick="navegarPagina({{ paginacao.pagina + 1 }})">
+                    <i class="fas fa-chevron-right"></i>
+                </button>
+                {% endif %}
+            </div>
+        </div>
+        {% elseif paginacao is defined and paginacao.total > 0 %}
+        <div class="pagination-section">
+            <div class="pagination-info">
+                <span>Mostrando {{ ((paginacao.pagina - 1) * paginacao.por_pagina + 1) }} a {{ min(paginacao.pagina * paginacao.por_pagina, paginacao.total) }} de {{ paginacao.total }} entradas</span>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Modal de Adicionar Utilizador -->
+<div class="offcanvas offcanvas-end custom-offcanvas" tabindex="-1" id="offcanvasEmployee">
+    <div class="offcanvas-header">
+        <h2 class="modal-title fs-5">Novo Utilizador Administrador</h2>
+        <button type="button" class="btn btn-square btn-danger light btn-sm ms-auto" data-bs-dismiss="offcanvas" aria-label="Close">
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="18" y1="6" x2="6" y2="18"></line>
+                <line x1="6" y1="6" x2="18" y2="18"></line>
+            </svg>
+        </button>
+    </div>
+    <div class="offcanvas-body">
+        <form id="formEmployee" method="POST" action="dashboard/api/administracao">
+            <!-- Nome e Apelido -->
+            <div class="row mb-3">
+                <div class="col-xl-6">
+                    <label for="nome" class="form-label">Nome <span class="text-danger">*</span></label>
+                    <input type="text" class="form-control" id="nome" name="nome" placeholder="Nome" required>
+                </div>
+                <div class="col-xl-6">
+                    <label for="apelido" class="form-label">Apelido <span class="text-danger">*</span></label>
+                    <input type="text" class="form-control" id="apelido" name="apelido" placeholder="Apelido" required>
+                </div>
+            </div>
+
+            <!-- Email -->
+            <div class="mb-3">
+                <label for="email" class="form-label">E-mail <span class="text-danger">*</span></label>
+                <input type="email" class="form-control" id="email" name="email" placeholder="E-mail" required>
+            </div>
+
+            <!-- Senha e Confirmar Senha -->
+            <div class="row mb-3">
+                <div class="col-xl-6">
+                    <label for="senha" class="form-label">Senha <span class="text-danger" id="senha-required">*</span></label>
+                    <input type="password" class="form-control" id="senha" name="senha" placeholder="Senha">
+                </div>
+                <div class="col-xl-6">
+                    <label for="confirmar_senha" class="form-label">Confirmar Senha</label>
+                    <input type="password" class="form-control" id="confirmar_senha" name="confirmar_senha" placeholder="Confirmar senha">
+                </div>
+            </div>
+
+            <!-- Operador -->
+            <div class="mb-3">
+                <label for="operadores" class="form-label">Operador <span class="text-danger">*</span></label>
+                <select class="selectpicker form-select" id="operadores" name="operadores" multiple data-live-search="true" required>
+                    {% for operador in operadores_configurados %}
+                    <option value="{{ operador.id }}">{{ operador.nome }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <!-- Permissão -->
+            <div class="mb-3">
+                <label for="permissao_id" class="form-label">Permissão <span class="text-danger">*</span></label>
+                <select class="selectpicker form-select" id="permissao_id" name="permissao_id" required>
+                    <option value="">Selecione</option>
+                    {% for permissao in permissoes %}
+                    <option value="{{ permissao.id }}" data-slug="{{ permissao.slug }}">{{ permissao.nome }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+
+            <!-- Botões de Ação -->
+            <div class="row clearfix">
+                <div class="col-12 d-flex justify-content-end gap-2">
+                    <button type="button" class="btn btn-danger light" data-bs-dismiss="offcanvas">Cancelar</button>
+                    <button type="submit" class="btn btn-primary me-2">Adicionar Utilizador</button>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+
+<style>
+/* Reset e base */
+* {
+    box-sizing: border-box;
+}
+
+.container-fluid {
+    padding: 0;
+    background-color: #f8f9fa;
+    min-height: 100vh;
+}
+
+/* Bloco principal */
+.main-block {
+    background: #ffffff;
+    border-radius: 8px;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+    margin: 20px;
+    overflow: hidden;
+}
+
+/* Header Section */
+.header-section {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 24px 32px;
+    border-bottom: 1px solid #e9ecef;
+    background: #ffffff;
+}
+
+.page-title {
+    font-size: 20px;
+    font-weight: 600;
+    color: #2c3e50;
+    margin: 0;
+    line-height: 1.2;
+}
+
+.btn-new-user {
+    background-color: #337ab7;
+    color: #ffffff;
+    border: none;
+    border-radius: 6px;
+    padding: 10px 20px;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    transition: background-color 0.2s ease;
+}
+
+.btn-new-user:hover {
+    background-color: #286090;
+}
+
+/* Seção de Filtros */
+.filters-section {
+    padding: 24px 32px;
+    background: #ffffff;
+    border-bottom: 1px solid #e9ecef;
+}
+
+.filter-row {
+    display: flex;
+    align-items: end;
+    gap: 20px;
+    flex-wrap: wrap;
+}
+
+.filter-group {
+    display: flex;
+    flex-direction: column;
+    min-width: 150px;
+    flex: 1;
+}
+
+.filter-label {
+    font-size: 14px;
+    font-weight: 600;
+    color: #495057;
+    margin-bottom: 8px;
+    line-height: 1.2;
+}
+
+.filter-input, .filter-select {
+    height: 40px;
+    border: 1px solid #ced4da;
+    border-radius: 6px;
+    padding: 0 12px;
+    font-size: 14px;
+    background-color: #ffffff;
+    color: #495057;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.filter-input:focus, .filter-select:focus {
+    border-color: #007bff;
+    outline: none;
+    box-shadow: 0 0 0 3px rgba(0, 123, 255, 0.1);
+}
+
+.filter-select {
+    cursor: pointer;
+    background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3e%3cpath stroke='%236b7280' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5' d='m6 8 4 4 4-4'/%3e%3c/svg%3e");
+    background-position: right 12px center;
+    background-repeat: no-repeat;
+    background-size: 16px;
+    padding-right: 40px;
+}
+
+.filter-actions {
+    display: flex;
+    gap: 12px;
+    margin-left: auto;
+}
+
+.btn {
+    padding: 10px 20px;
+    border: none;
+    border-radius: 6px;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.btn-apply {
+    background-color: #337ab7;
+    color: #ffffff;
+}
+
+.btn-apply:hover {
+    background-color: #286090;
+}
+
+.btn-cancel {
+    background-color: #dc3545;
+    color: #ffffff;
+}
+
+.btn-cancel:hover {
+    background-color: #c82333;
+}
+
+/* Seção da Tabela */
+.table-section {
+    background: #ffffff;
+}
+
+.data-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 14px;
+}
+
+.data-table thead th {
+    background-color: #f8f9fa;
+    color: #495057;
+    font-weight: 600;
+    padding: 16px 24px;
+    text-align: left;
+    border-bottom: 2px solid #e9ecef;
+    position: relative;
+}
+
+.data-table tbody td {
+    padding: 16px 24px;
+    border-bottom: 1px solid #f8f9fa;
+    vertical-align: middle;
+}
+
+.data-table tbody tr:hover {
+    background-color: #f8f9fa;
+}
+
+/* Cabeçalhos com ordenação */
+.sortable {
+    cursor: pointer;
+    user-select: none;
+    position: relative;
+}
+
+.sort-icon {
+    margin-left: 8px;
+    color: #6c757d;
+    font-size: 12px;
+    opacity: 0.7;
+}
+
+.sortable:hover .sort-icon {
+    opacity: 1;
+}
+
+/* Estilos das células */
+.user-name {
+    font-weight: 600;
+    color: #2c3e50;
+    font-size: 14px;
+}
+
+.user-email a {
+    color: #007bff;
+    text-decoration: none;
+    font-size: 14px;
+}
+
+.user-email a:hover {
+    text-decoration: underline;
+}
+
+.user-operator, .user-permission {
+    color: #6c757d;
+    font-weight: 500;
+    font-size: 14px;
+}
+
+/* Badges de status */
+.status-badge {
+    padding: 6px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    display: inline-block;
+}
+
+.status-active {
+    background-color: #d4edda;
+    color: #155724;
+}
+
+.status-inactive {
+    background-color: #f8d7da;
+    color: #721c24;
+}
+
+/* Select de status estilizado como badge */
+.status-select {
+    display: inline-block;
+    padding: 4px 28px 4px 14px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    border: none;
+    cursor: pointer;
+    appearance: none;
+    background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3e%3cpath stroke='%236b7280' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5' d='m6 8 4 4 4-4'/%3e%3c/svg%3e");
+    background-position: right 8px center;
+    background-repeat: no-repeat;
+    background-size: 12px;
+    transition: all 0.2s ease;
+    outline: none;
+    min-width: 90px;
+}
+
+.status-select:focus {
+    box-shadow: 0 0 0 2px rgba(0, 123, 255, 0.25);
+}
+
+.status-select.status-ativo {
+    background-color: #d4edda;
+    color: #155724;
+}
+
+.status-select.status-ativo:hover {
+    background-color: #c3e6cb;
+}
+
+.status-select.status-inativo {
+    background-color: #f8d7da;
+    color: #721c24;
+}
+
+.status-select.status-inativo:hover {
+    background-color: #f5c6cb;
+}
+
+.status-select option {
+    padding: 8px;
+    background-color: #ffffff;
+    color: #2c3e50;
+}
+
+.status-select option[value="ativo"] {
+    background-color: #d4edda;
+    color: #155724;
+}
+
+.status-select option[value="inativo"] {
+    background-color: #f8d7da;
+    color: #721c24;
+}
+
+/* Seção de Paginação */
+.pagination-section {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 20px 32px;
+    background-color: #f8f9fa;
+    border-top: 1px solid #e9ecef;
+}
+
+.pagination-info {
+    color: #6c757d;
+    font-size: 14px;
+    font-weight: 500;
+}
+
+.pagination-controls {
+    display: flex;
+    gap: 4px;
+    align-items: center;
+}
+
+.page-btn {
+    width: 40px;
+    height: 40px;
+    border: 1px solid #dee2e6;
+    background-color: #ffffff;
+    color: #6c757d;
+    border-radius: 6px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+    font-weight: 500;
+    transition: all 0.2s ease;
+}
+
+.page-btn:hover {
+    background-color: #e9ecef;
+    border-color: #dee2e6;
+    color: #495057;
+}
+
+.page-btn.active {
+    background-color: #337ab7;
+    border-color: #337ab7;
+    color: #ffffff;
+}
+
+.page-btn i {
+    font-size: 12px;
+}
+
+/* Modal offcanvas */
+.custom-offcanvas {
+    width: 600px !important;
+    background: #ffffff;
+}
+
+.offcanvas-header {
+    border-bottom: 1px solid #e9ecef;
+    padding: 1.5rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.modal-title {
+    font-size: 1.25rem;
+    font-weight: 600;
+    color: #2c3e50;
+    margin: 0;
+}
+
+.btn-square {
+    width: 2rem;
+    height: 2rem;
+    padding: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 0.25rem;
+    font-size: 0.875rem;
+    flex-shrink: 0;
+}
+
+.btn-square svg {
+    width: 16px;
+    height: 16px;
+}
+
+/* Estilo específico para botão de fechar (btn-square) - PRIORIDADE MÁXIMA */
+.offcanvas-header .btn-danger.light.btn-square {
+    padding: 0 !important;
+    background-color: #dc3545 !important;
+    color: #ffffff !important;
+    border: none !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+}
+
+.offcanvas-header .btn-danger.light.btn-square:hover,
+.offcanvas-header .btn-danger.light.btn-square:focus,
+.offcanvas-header .btn-danger.light.btn-square:active {
+    background-color: #c82333 !important;
+    color: #ffffff !important;
+}
+
+.offcanvas-header .btn-danger.light.btn-square svg {
+    width: 16px !important;
+    height: 16px !important;
+    color: #ffffff !important;
+    stroke: #ffffff !important;
+    fill: none !important;
+}
+
+.offcanvas-header .btn-danger.light.btn-square svg line {
+    stroke: #ffffff !important;
+    stroke-width: 2 !important;
+}
+
+.btn-close-custom {
+    width: 2rem;
+    height: 2rem;
+    background-color: #f8d7da;
+    border: none;
+    border-radius: 0.25rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #721c24;
+    cursor: pointer;
+}
+
+.btn-close-custom:hover {
+    background-color: #f5c6cb;
+}
+
+.offcanvas-body {
+    padding: 1.5rem;
+}
+
+/* Layout do formulário */
+.form-row {
+    display: flex;
+    gap: 2rem;
+    margin-bottom: 2rem;
+}
+
+.form-column {
+    flex: 1;
+}
+
+.form-group {
+    margin-bottom: 1.5rem;
+}
+
+.form-label {
+    display: block;
+    font-weight: 600;
+    color: #2c3e50;
+    margin-bottom: 0.5rem;
+    font-size: 0.875rem;
+}
+
+.required {
+    color: #dc3545;
+    margin-left: 0.25rem;
+}
+
+.form-control {
+    width: 100%;
+    padding: 0.75rem;
+    border: 1px solid #ced4da;
+    border-radius: 0.375rem;
+    font-size: 0.875rem;
+    transition: border-color 0.15s ease-in-out, box-shadow 0.15s ease-in-out;
+}
+
+.form-control:focus {
+    border-color: #007bff;
+    outline: 0;
+    box-shadow: 0 0 0 0.2rem rgba(0, 123, 255, 0.25);
+}
+
+/* Selectpicker customization */
+.bootstrap-select .dropdown-toggle {
+    border: 1px solid #ced4da;
+    border-radius: 0.375rem;
+    padding: 0.625rem 0.75rem;
+    font-size: 0.875rem;
+    background-color: #ffffff;
+    min-height: calc(1.5em + 1.25rem + 2px);
+}
+
+.bootstrap-select .dropdown-toggle:focus {
+    border-color: #80bdff;
+    outline: 0;
+    box-shadow: 0 0 0 0.2rem rgba(0, 123, 255, 0.25);
+}
+
+/* Estilo para tags de operadores selecionados */
+.bootstrap-select .filter-option-inner-inner {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    align-items: center;
+}
+
+.bootstrap-select .filter-option-inner-inner .badge {
+    background-color: #fff3cd;
+    color: #856404;
+    padding: 0.375rem 0.75rem;
+    border-radius: 0.375rem;
+    font-size: 0.875rem;
+    font-weight: 500;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    border: 1px solid #ffc107;
+}
+
+.bootstrap-select .filter-option-inner-inner .badge .remove-tag {
+    cursor: pointer;
+    font-size: 1rem;
+    line-height: 1;
+    color: #856404;
+    opacity: 0.7;
+    transition: opacity 0.2s;
+    margin-left: 0.25rem;
+}
+
+.bootstrap-select .filter-option-inner-inner .badge .remove-tag:hover {
+    opacity: 1;
+}
+
+/* Quando não há seleção */
+.bootstrap-select .filter-option-inner-inner:empty::before {
+    content: "Selecione";
+    color: #6c757d;
+}
+
+/* Multi-select customizado */
+.multi-select-container {
+    position: relative;
+}
+
+.multi-select-input {
+    border: 1px solid #ced4da;
+    border-radius: 0.375rem;
+    padding: 0.5rem;
+    background: #ffffff;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 2.5rem;
+}
+
+.selected-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    flex: 1;
+}
+
+.tag {
+    background-color: #fff3cd;
+    color: #856404;
+    padding: 0.25rem 0.5rem;
+    border-radius: 1rem;
+    font-size: 0.75rem;
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+}
+
+.tag i {
+    cursor: pointer;
+    font-size: 0.625rem;
+}
+
+.dropdown-icon {
+    color: #6c757d;
+    font-size: 0.75rem;
+}
+
+/* Botões de ação */
+.user-actions {
+    text-align: center;
+}
+
+.action-buttons {
+    display: flex;
+    gap: 8px;
+    justify-content: center;
+}
+
+.btn-action {
+    width: 32px;
+    height: 32px;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s ease;
+}
+
+.btn-edit {
+    background-color: #007bff;
+    color: #ffffff;
+}
+
+.btn-edit:hover {
+    background-color: #0056b3;
+}
+
+.btn-delete {
+    background-color: #dc3545;
+    color: #ffffff;
+}
+
+.btn-delete:hover {
+    background-color: #c82333;
+}
+
+.btn-action i {
+    font-size: 12px;
+}
+
+.form-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 1rem;
+    margin-top: 2rem;
+    padding-top: 1rem;
+    border-top: 1px solid #e9ecef;
+}
+
+.btn-cancel {
+    background-color: #f8d7da;
+    color: #721c24;
+    border: none;
+    padding: 0.75rem 1.5rem;
+    border-radius: 0.375rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background-color 0.15s ease-in-out;
+}
+
+.btn-cancel:hover {
+    background-color: #f5c6cb;
+}
+
+.btn-register {
+    background-color: #007bff;
+    color: #ffffff;
+    border: none;
+    padding: 0.75rem 1.5rem;
+    border-radius: 0.375rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background-color 0.15s ease-in-out;
+}
+
+.btn-register:hover {
+    background-color: #0056b3;
+}
+
+/* Responsividade */
+@media (max-width: 768px) {
+    .main-block {
+        margin: 10px;
+    }
+    
+    .header-section {
+        flex-direction: column;
+        gap: 16px;
+        align-items: flex-start;
+    }
+    
+    .filter-row {
+        flex-direction: column;
+        align-items: stretch;
+    }
+    
+    .filter-group {
+        min-width: auto;
+        width: 100%;
+    }
+    
+    .filter-actions {
+        margin-left: 0;
+        justify-content: center;
+    }
+    
+    .pagination-section {
+        flex-direction: column;
+        gap: 16px;
+        text-align: center;
+    }
+    
+    .form-row {
+        flex-direction: column;
+        gap: 1rem;
+    }
+    
+    .form-actions {
+        flex-direction: column;
+    }
+    
+    .custom-offcanvas {
+        width: 100% !important;
+    }
+}
+
+/* Botões de ação */
+.clearfix {
+    display: flex;
+    justify-content: flex-end;
+    gap: 0.5rem;
+    margin-top: 2rem;
+    padding-top: 1rem;
+}
+
+/* Estilo específico para botões de ação (não o botão de fechar) */
+.btn-danger.light:not(.btn-square) {
+    background-color: #f8d7da;
+    color: #721c24;
+    border: none;
+    padding: 0.625rem 1.25rem;
+    border-radius: 0.375rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background-color 0.15s ease-in-out;
+    font-size: 0.875rem;
+}
+
+.btn-danger.light:not(.btn-square):hover {
+    background-color: #f5c6cb;
+    color: #721c24;
+}
+
+.btn-primary {
+    background-color: #007bff;
+    color: #ffffff;
+    border: none;
+    padding: 0.625rem 1.25rem;
+    border-radius: 0.375rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background-color 0.15s ease-in-out;
+    font-size: 0.875rem;
+}
+
+.btn-primary:hover {
+    background-color: #0056b3;
+    color: #ffffff;
+}
+</style>
+
+<script>
+// Aguardar jQuery estar disponível
+(function() {
+    function initEmployee() {
+        if (typeof jQuery === 'undefined') {
+            setTimeout(initEmployee, 100);
+            return;
+        }
+        
+        var $ = jQuery;
+        
+        $(document).ready(function() {
+            var funcionarioIdEditando = null;
+            var paginaAtual = {{ paginacao.pagina|default(1) }};
+            var atualizarTagsOperadores;
+            
+            // Função para carregar funcionários com filtros
+            function carregarFuncionarios(pagina = 1) {
+                const filtros = {
+                    nome: $('#filtro-nome').val() || '',
+                    operador: $('#filtro-operador').val() || '',
+                    permissao: $('#filtro-permissao').val() || '',
+                    status: $('#filtro-status').val() || ''
+                };
+                
+                // Remover filtros vazios
+                Object.keys(filtros).forEach(key => {
+                    if (!filtros[key] || filtros[key].trim() === '') {
+                        delete filtros[key];
+                    }
+                });
+                
+                const params = new URLSearchParams({ pagina: pagina, ...filtros });
+                window.location.href = 'administracao?' + params.toString();
+            }
+            
+            // Aplicar filtros
+            $('.btn-apply').on('click', function() {
+                paginaAtual = 1;
+                carregarFuncionarios(1);
+            });
+            
+            // Cancelar filtros
+            $('.filter-actions .btn-cancel').on('click', function() {
+                $('#filtro-nome').val('');
+                $('#filtro-operador').val('');
+                $('#filtro-permissao').val('');
+                $('#filtro-status').val('');
+                paginaAtual = 1;
+                carregarFuncionarios(1);
+            });
+            
+            // Paginação
+            $('.page-btn').on('click', function() {
+                if ($(this).hasClass('active') || $(this).prop('disabled')) return;
+                
+                const texto = $(this).text().trim();
+                if ($(this).find('i.fa-chevron-left').length > 0) {
+                    if (paginaAtual > 1) {
+                        paginaAtual--;
+                        carregarFuncionarios(paginaAtual);
+                    }
+                } else if ($(this).find('i.fa-chevron-right').length > 0) {
+                    const totalPaginas = parseInt($('.pagination-info').data('total-paginas') || '1');
+                    if (paginaAtual < totalPaginas) {
+                        paginaAtual++;
+                        carregarFuncionarios(paginaAtual);
+                    }
+                } else {
+                    paginaAtual = parseInt(texto);
+                    if (!isNaN(paginaAtual)) {
+                        carregarFuncionarios(paginaAtual);
+                    }
+                }
+            });
+
+            // Função para atualizar tags dos operadores
+            atualizarTagsOperadores = function() {
+                setTimeout(function() {
+                    const $select = $('#operadores');
+                    if (!$select.length) return;
+                    
+                    const selected = $select.val() || [];
+                    const $bsSelect = $select.next('.bootstrap-select');
+                    if (!$bsSelect.length) return;
+                    
+                    const $toggle = $bsSelect.find('.filter-option-inner-inner');
+                    if (!$toggle.length) return;
+                    
+                    if (selected.length === 0 || !Array.isArray(selected) || selected.length === 0) {
+                        $toggle.html('<span style="color: #6c757d;">Selecione</span>');
+                    } else {
+                        let html = '';
+                        selected.forEach(function(id) {
+                            const option = $select.find('option[value="' + id + '"]');
+                            const nome = option.text();
+                            if (nome && nome.trim() !== '') {
+                                html += '<span class="badge">' + nome + '<span class="remove-tag" data-id="' + id + '">×</span></span>';
+                            }
+                        });
+                        $toggle.html(html);
+                    }
+                }, 100);
+            };
+            
+            // Inicializar Selectpicker
+            if ($('.selectpicker').length > 0) {
+                $('.selectpicker').selectpicker();
+                
+                // Aguardar renderização completa
+                setTimeout(function() {
+                    atualizarTagsOperadores();
+                }, 200);
+                
+                // Customizar exibição de tags para o campo operadores
+                $('#operadores').on('changed.bs.select', function() {
+                    atualizarTagsOperadores();
+                });
+                
+                // Também atualizar quando o selectpicker for renderizado
+                $('#operadores').on('rendered.bs.select', function() {
+                    atualizarTagsOperadores();
+                });
+                
+                // Remover tag ao clicar no X
+                $(document).on('click', '.remove-tag', function(e) {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    const id = $(this).data('id');
+                    const current = $('#operadores').val() || [];
+                    const newVal = current.filter(function(val) {
+                        return String(val) != String(id);
+                    });
+                    $('#operadores').val(newVal);
+                    $('#operadores').selectpicker('refresh');
+                    setTimeout(function() {
+                        atualizarTagsOperadores();
+                    }, 100);
+                });
+                
+                // Atualizar tags ao abrir o modal
+                $('#offcanvasEmployee').on('shown.bs.offcanvas', function() {
+                    setTimeout(function() {
+                        atualizarTagsOperadores();
+                    }, 200);
+                });
+            }
+            
+            // Botão de editar
+            $(document).on('click', '.btn-edit', function() {
+                const id = $(this).closest('tr').data('id');
+                funcionarioIdEditando = id;
+                
+                // Carregar dados do funcionário
+                $.ajax({
+                    url: 'dashboard/api/administracao/' + id,
+                    method: 'GET',
+                    success: function(response) {
+                        if (response.success) {
+                            const funcionario = response.data;
+                            
+                            // Preencher formulário
+                            $('#nome').val(funcionario.nome);
+                            $('#apelido').val(funcionario.apelido);
+                            $('#email').val(funcionario.email);
+                            $('#permissao_id').val(funcionario.permissao_id);
+                            $('#permissao_id').selectpicker('refresh');
+                            
+                            // Limpar senhas ao editar
+                            $('#senha').val('');
+                            $('#confirmar_senha').val('');
+                            $('#senha-required').hide();
+                            
+                            // Preencher operadores (usar operadores_ids se disponível, senão usar operador_id)
+                            if (funcionario.operadores_ids && Array.isArray(funcionario.operadores_ids) && funcionario.operadores_ids.length > 0) {
+                                // Converter IDs para strings (selectpicker pode precisar)
+                                const operadoresIds = funcionario.operadores_ids.map(id => String(id));
+                                $('#operadores').selectpicker('val', operadoresIds);
+                                $('#operadores').selectpicker('refresh');
+                            } else if (funcionario.operador_id) {
+                                // Fallback para operador_id
+                                $('#operadores').val([funcionario.operador_id]);
+                                $('#operadores').selectpicker('refresh');
+                            } else {
+                                $('#operadores').selectpicker('val', []);
+                                $('#operadores').selectpicker('refresh');
+                            }
+                            
+                            // Atualizar tags dos operadores após refresh
+                            setTimeout(function() {
+                                atualizarTagsOperadores();
+                            }, 200);
+                            
+                            // Atualizar título do modal
+                            $('.modal-title').text('Editar Utilizador Administrador');
+                            $('button[type="submit"]').text('Atualizar Utilizador');
+                            
+                            // Abrir modal
+                            $('#offcanvasEmployee').offcanvas('show');
+                        }
+                    },
+                    error: function() {
+                        Swal.fire({
+                            title: 'Erro!',
+                            text: 'Erro ao carregar funcionário',
+                            icon: 'error',
+                            confirmButtonText: 'OK'
+                        });
+                    }
+                });
+            });
+            
+            // Botão de excluir
+            $(document).on('click', '.btn-delete', function(e) {
+                e.preventDefault();
+                e.stopPropagation();
+                e.stopImmediatePropagation();
+                
+                const $btn = $(this);
+                const $row = $btn.closest('tr');
+                const id = $row.data('id');
+                const nomeFuncionario = $row.find('.user-name').text().trim();
+                
+                console.log('Botão excluir clicado - ID:', id, 'Nome:', nomeFuncionario);
+                
+                if (!id) {
+                    Swal.fire({
+                        title: 'Erro!',
+                        text: 'ID do utilizador não encontrado',
+                        icon: 'error',
+                        confirmButtonText: 'OK'
+                    });
+                    return false;
+                }
+                
+                Swal.fire({
+                    title: 'Tem certeza?',
+                    text: 'Deseja realmente excluir o utilizador "' + nomeFuncionario + '"?',
+                    icon: 'warning',
+                    showCancelButton: true,
+                    confirmButtonColor: '#dc3545',
+                    cancelButtonColor: '#6c757d',
+                    confirmButtonText: 'Sim, excluir!',
+                    cancelButtonText: 'Cancelar',
+                    focusConfirm: false,
+                    focusCancel: true
+                }).then(function(result) {
+                    // Verificar se foi confirmado - SweetAlert2 pode retornar isConfirmed OU value === true
+                    var foiConfirmado = result && (
+                        result.isConfirmed === true || 
+                        result.value === true
+                    );
+                    
+                    if (foiConfirmado) {
+                        console.log('Confirmado - enviando DELETE para dashboard/api/administracao/' + id);
+                        
+                        // Mostrar loading
+                        Swal.fire({
+                            title: 'Excluindo...',
+                            text: 'Por favor, aguarde',
+                            allowOutsideClick: false,
+                            allowEscapeKey: false,
+                            showConfirmButton: false,
+                            didOpen: function() {
+                                Swal.showLoading();
+                            }
+                        });
+                        
+                        $.ajax({
+                            url: 'dashboard/api/administracao/' + id,
+                            method: 'DELETE',
+                            dataType: 'json',
+                            timeout: 30000,
+                            success: function(response) {
+                                console.log('Resposta do servidor:', response);
+                                Swal.close();
+                                if (response && response.success) {
+                                    Swal.fire({
+                                        title: 'Excluído!',
+                                        text: 'Utilizador excluído com sucesso!',
+                                        icon: 'success',
+                                        confirmButtonText: 'OK'
+                                    }).then(function() {
+                                        location.reload();
+                                    });
+                                } else {
+                                    Swal.fire({
+                                        title: 'Erro!',
+                                        text: (response && response.message) ? response.message : 'Erro ao excluir utilizador',
+                                        icon: 'error',
+                                        confirmButtonText: 'OK'
+                                    });
+                                }
+                            },
+                            error: function(xhr, status, error) {
+                                console.error('Erro na requisição:', xhr, status, error);
+                                Swal.close();
+                                var mensagem = 'Erro ao excluir utilizador';
+                                if (xhr.responseJSON && xhr.responseJSON.message) {
+                                    mensagem = xhr.responseJSON.message;
+                                } else if (xhr.responseText) {
+                                    try {
+                                        const response = JSON.parse(xhr.responseText);
+                                        if (response.message) {
+                                            mensagem = response.message;
+                                        }
+                                    } catch(e) {
+                                        mensagem = 'Erro ao excluir utilizador: ' + error;
+                                    }
+                                }
+                                Swal.fire({
+                                    title: 'Erro!',
+                                    text: mensagem,
+                                    icon: 'error',
+                                    confirmButtonText: 'OK'
+                                });
+                            }
+                        });
+                    } else {
+                        // Apenas log, não mostrar mensagem ao usuário
+                        console.log('Exclusão cancelada pelo usuário. Result:', result);
+                    }
+                });
+            });
+            
+            // Submissão do formulário
+            $('#formEmployee').on('submit', function(e) {
+                e.preventDefault();
+                
+                const nome = $('#nome').val()?.trim();
+                const apelido = $('#apelido').val()?.trim();
+                const email = $('#email').val()?.trim();
+                const senha = $('#senha').val()?.trim();
+                const confirmarSenha = $('#confirmar_senha').val()?.trim();
+                const operadoresSelecionados = $('#operadores').val() || $('#operadores').selectpicker('val') || [];
+                const permissaoId = $('#permissao_id').val() || $('#permissao_id').selectpicker('val');
+                
+                const erros = [];
+                
+                if (!nome || nome.length === 0) erros.push('Nome');
+                if (!apelido || apelido.length === 0) erros.push('Apelido');
+                if (!email || email.length === 0) erros.push('E-mail');
+                if (!funcionarioIdEditando && (!senha || senha.length === 0)) erros.push('Senha');
+                if (!operadoresSelecionados || !Array.isArray(operadoresSelecionados) || operadoresSelecionados.length === 0) erros.push('Operadores');
+                if (!permissaoId || permissaoId === '' || permissaoId === null) erros.push('Permissão');
+                
+                if (erros.length > 0) {
+                    Swal.fire({
+                        title: 'Campos obrigatórios!',
+                        html: 'Por favor, preencha corretamente os seguintes campos obrigatórios:<br><br>' + erros.join('<br>'),
+                        icon: 'warning',
+                        confirmButtonText: 'OK'
+                    });
+                    return;
+                }
+                
+                // Validar email
+                if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+                    Swal.fire({
+                        title: 'Email inválido!',
+                        text: 'Por favor, informe um email válido',
+                        icon: 'error',
+                        confirmButtonText: 'OK'
+                    });
+                    return;
+                }
+                
+                // Validar senha se fornecida
+                if (senha && senha.length > 0) {
+                    if (senha.length < 6) {
+                        Swal.fire({
+                            title: 'Senha muito curta!',
+                            text: 'A senha deve ter no mínimo 6 caracteres',
+                            icon: 'error',
+                            confirmButtonText: 'OK'
+                        });
+                        return;
+                    }
+                    
+                    if (senha !== confirmarSenha) {
+                        Swal.fire({
+                            title: 'Senhas não coincidem!',
+                            text: 'As senhas informadas não são iguais',
+                            icon: 'error',
+                            confirmButtonText: 'OK'
+                        });
+                        return;
+                    }
+                }
+                
+                // Preparar dados
+                // Garantir que operadoresSelecionados seja um array
+                const operadoresArray = Array.isArray(operadoresSelecionados) 
+                    ? operadoresSelecionados 
+                    : (operadoresSelecionados ? [operadoresSelecionados] : []);
+                
+                const formData = {
+                    nome: nome,
+                    apelido: apelido,
+                    email: email,
+                    permissao_id: permissaoId
+                };
+                
+                // Adicionar senha se fornecida
+                if (senha && senha.length > 0) {
+                    formData.senha = senha;
+                    formData.confirmar_senha = confirmarSenha;
+                }
+                
+                // Adicionar operadores
+                if (operadoresArray.length > 0) {
+                    formData.operadores = operadoresArray.map(function(id) {
+                        return parseInt(id);
+                    });
+                }
+                
+                // Determinar URL e método
+                let url, method;
+                if (funcionarioIdEditando) {
+                    url = 'dashboard/api/administracao/' + funcionarioIdEditando;
+                    method = 'POST';
+                } else {
+                    url = 'dashboard/api/administracao';
+                    method = 'POST';
+                }
+                
+                // Desabilitar botão de submit durante o envio
+                const submitBtn = $(this).find('button[type="submit"]');
+                const originalText = submitBtn.text();
+                submitBtn.prop('disabled', true).text('Salvando...');
+                
+                // Enviar requisição
+                $.ajax({
+                    url: url,
+                    method: method,
+                    data: formData,
+                    dataType: 'json',
+                    success: function(response) {
+                        if (response.success) {
+                            Swal.fire({
+                                title: 'Sucesso!',
+                                text: funcionarioIdEditando ? 'Utilizador atualizado com sucesso!' : 'Utilizador criado com sucesso!',
+                                icon: 'success',
+                                confirmButtonText: 'OK'
+                            }).then(function() {
+                                $('#offcanvasEmployee').offcanvas('hide');
+                                setTimeout(function() {
+                                    location.reload();
+                                }, 300);
+                            });
+                        } else {
+                            Swal.fire({
+                                title: 'Erro!',
+                                text: response.message || 'Erro desconhecido',
+                                icon: 'error',
+                                confirmButtonText: 'OK'
+                            }).then(function() {
+                                submitBtn.prop('disabled', false).text(originalText);
+                            });
+                        }
+                    },
+                    error: function(xhr) {
+                        let mensagem = 'Erro ao salvar utilizador';
+                        if (xhr.responseJSON && xhr.responseJSON.message) {
+                            mensagem = xhr.responseJSON.message;
+                        }
+                        Swal.fire({
+                            title: 'Erro!',
+                            text: mensagem,
+                            icon: 'error',
+                            confirmButtonText: 'OK'
+                        }).then(function() {
+                            submitBtn.prop('disabled', false).text(originalText);
+                        });
+                    }
+                });
+            });
+            
+            // Quando o offcanvas for aberto (novo funcionário)
+            $('#offcanvasEmployee').on('shown.bs.offcanvas', function() {
+                if (!funcionarioIdEditando) {
+                    // Limpar formulário
+                    $('#formEmployee')[0].reset();
+                    $('#permissao_id').selectpicker('refresh');
+                    $('#operadores').val([]);
+                    $('#operadores').selectpicker('refresh');
+                    setTimeout(function() {
+                        atualizarTagsOperadores();
+                    }, 100);
+                    funcionarioIdEditando = null;
+                    $('.modal-title').text('Novo Utilizador Administrador');
+                    $('button[type="submit"]').text('Adicionar Utilizador');
+                    $('#senha-required').show();
+                }
+            });
+            
+            // Quando o offcanvas for fechado
+            $('#offcanvasEmployee').on('hidden.bs.offcanvas', function() {
+                funcionarioIdEditando = null;
+            });
+            
+            // Função para atualizar status do funcionário
+            window.atualizarStatusFuncionario = async function(id, nome, novoStatus) {
+                console.log('=== ATUALIZAR STATUS FUNCIONÁRIO ===');
+                console.log('ID:', id, 'Nome:', nome, 'Novo Status:', novoStatus);
+                
+                if (!id || id <= 0 || isNaN(id)) {
+                    console.error('❌ ID inválido:', id);
+                    Swal.fire({
+                        icon: 'error',
+                        title: 'Erro',
+                        text: 'ID do funcionário inválido.',
+                        confirmButtonColor: '#dc3545'
+                    });
+                    return;
+                }
+                
+                if (!novoStatus || !['ativo', 'inativo'].includes(novoStatus)) {
+                    console.error('❌ Status inválido:', novoStatus);
+                    Swal.fire({
+                        icon: 'error',
+                        title: 'Erro',
+                        text: 'Status inválido.',
+                        confirmButtonColor: '#dc3545'
+                    });
+                    return;
+                }
+                
+                const urlShow = `/dashboard/api/administracao/${id}`;
+                const urlUpdate = `/dashboard/api/administracao/${id}`;
+                console.log('🔗 URL para buscar dados:', urlShow);
+                console.log('🔗 URL para atualizar:', urlUpdate);
+                
+                try {
+                    // Primeiro, buscar os dados atuais do funcionário
+                    console.log('📥 Buscando dados atuais do funcionário...');
+                    const responseShow = await fetch(urlShow, {
+                        method: 'GET',
+                        headers: {
+                            'X-Requested-With': 'XMLHttpRequest',
+                            'Accept': 'application/json'
+                        }
+                    });
+                    
+                    if (!responseShow.ok) {
+                        throw new Error('Erro ao buscar dados do funcionário');
+                    }
+                    
+                    const dataShow = await responseShow.json();
+                    if (!dataShow.success || !dataShow.data) {
+                        throw new Error('Dados do funcionário não encontrados');
+                    }
+                    
+                    const funcionarioAtual = dataShow.data;
+                    console.log('✅ Dados atuais obtidos:', funcionarioAtual);
+                    
+                    // Agora atualizar com o novo status
+                    const formData = new FormData();
+                    formData.append('nome', funcionarioAtual.nome || '');
+                    formData.append('apelido', funcionarioAtual.apelido || '');
+                    formData.append('email', funcionarioAtual.email || '');
+                    formData.append('permissao_id', funcionarioAtual.permissao_id || '');
+                    formData.append('status', novoStatus);
+                    
+                    console.log('📤 Enviando requisição POST para atualizar status...');
+                    
+                    const response = await fetch(urlUpdate, {
+                        method: 'POST',
+                        body: formData,
+                        headers: {
+                            'X-Requested-With': 'XMLHttpRequest'
+                        }
+                    });
+                    
+                    console.log('✅ Resposta recebida - Status:', response.status);
+                    
+                    const text = await response.text();
+                    let data;
+                    
+                    try {
+                        data = JSON.parse(text);
+                        console.log('✅ JSON parseado:', data);
+                    } catch (parseError) {
+                        console.error('❌ Erro ao fazer parse do JSON:', parseError);
+                        data = { 
+                            success: false, 
+                            message: 'Resposta inválida do servidor'
+                        };
+                    }
+                    
+                    if (data.success) {
+                        console.log('✅ Status atualizado com sucesso!');
+                        // Atualizar a classe CSS do select
+                        const selectElement = document.querySelector(`.status-select[data-funcionario-id="${id}"]`);
+                        if (selectElement) {
+                            selectElement.classList.remove('status-ativo', 'status-inativo');
+                            selectElement.classList.add('status-' + novoStatus);
+                        }
+                        Swal.fire({
+                            icon: 'success',
+                            title: 'Status atualizado!',
+                            text: `Status do funcionário "${nome}" foi atualizado para "${novoStatus === 'ativo' ? 'Ativo' : 'Inativo'}".`,
+                            confirmButtonColor: '#28a745',
+                            timer: 2000
+                        }).then(() => {
+                            window.location.reload();
+                        });
+                    } else {
+                        console.error('❌ Erro ao atualizar status:', data.message);
+                        Swal.fire({
+                            icon: 'error',
+                            title: 'Erro ao atualizar status',
+                            text: data.message || 'Erro desconhecido',
+                            confirmButtonColor: '#dc3545',
+                            confirmButtonText: 'Entendi'
+                        });
+                        // Reverter o select para o valor anterior
+                        const selectElement = document.querySelector(`.status-select[data-funcionario-id="${id}"]`);
+                        if (selectElement) {
+                            const statusAnterior = novoStatus === 'ativo' ? 'inativo' : 'ativo';
+                            selectElement.value = statusAnterior;
+                        }
+                    }
+                } catch (error) {
+                    console.error('❌❌❌ ERRO AO ATUALIZAR STATUS ❌❌❌');
+                    console.error('Erro:', error);
+                    Swal.fire({
+                        icon: 'error',
+                        title: 'Erro ao atualizar status',
+                        text: 'Erro ao atualizar status. Verifique o console para mais detalhes.',
+                        confirmButtonColor: '#dc3545',
+                        confirmButtonText: 'Entendi'
+                    });
+                    // Reverter o select para o valor anterior
+                    const selectElement = document.querySelector(`.status-select[data-funcionario-id="${id}"]`);
+                    if (selectElement) {
+                        const statusAnterior = novoStatus === 'ativo' ? 'inativo' : 'ativo';
+                        selectElement.value = statusAnterior;
+                    }
+                }
+                
+                console.log('=== FIM ATUALIZAR STATUS ===');
+            };
+            
+            // Adicionar event listeners aos selects de status
+            $(document).on('change', '.status-select', function() {
+                const selectElement = $(this);
+                const funcionarioId = parseInt(selectElement.attr('data-funcionario-id'));
+                const funcionarioNome = selectElement.attr('data-funcionario-nome');
+                const novoStatus = selectElement.val();
+                
+                console.log('🔄 Status mudado para:', novoStatus);
+                console.log('ID:', funcionarioId, 'Nome:', funcionarioNome);
+                
+                // Atualizar status diretamente
+                if (typeof window.atualizarStatusFuncionario === 'function') {
+                    window.atualizarStatusFuncionario(funcionarioId, funcionarioNome, novoStatus);
+                }
+            });
+            
+            // Adicionar classes iniciais aos selects de status
+            $('.status-select').each(function() {
+                const selectElement = $(this);
+                const valorAtual = selectElement.val();
+                selectElement.addClass('status-' + valorAtual);
+            });
+            
+            console.log('✅ Event listeners de status adicionados');
+        });
+    }
+    
+    // Iniciar quando DOM estiver pronto
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', initEmployee);
+    } else {
+        initEmployee();
+    }
+})();
+
+// Função de ordenação de tabelas
+(function() {
+    function initTableSorting() {
+        const tables = document.querySelectorAll('.data-table');
+        
+        tables.forEach(function(table) {
+            const tbody = table.querySelector('tbody');
+            if (!tbody) return;
+            
+            const sortableHeaders = table.querySelectorAll('thead th.sortable');
+            
+            sortableHeaders.forEach(function(header, index) {
+                header.style.cursor = 'pointer';
+                
+                header.addEventListener('click', function() {
+                    const icon = this.querySelector('.sort-icon');
+                    if (!icon) return;
+                    
+                    // Determinar ordem atual e próxima
+                    let isAscending = false;
+                    if (icon.classList.contains('fa-sort-up')) {
+                        isAscending = true;
+                    } else if (icon.classList.contains('fa-sort-down')) {
+                        isAscending = false;
+                    }
+                    
+                    // Reset todos os ícones
+                    sortableHeaders.forEach(function(otherHeader) {
+                        const otherIcon = otherHeader.querySelector('.sort-icon');
+                        if (otherIcon) {
+                            otherIcon.classList.remove('fa-sort-up', 'fa-sort-down');
+                            otherIcon.classList.add('fa-sort');
+                        }
+                    });
+                    
+                    // Alternar ordem
+                    const newOrder = !isAscending; // Se estava ascending, vai para descending, senão ascending
+                    
+                    // Atualizar ícone
+                    icon.classList.remove('fa-sort', 'fa-sort-up', 'fa-sort-down');
+                    icon.classList.add(newOrder ? 'fa-sort-up' : 'fa-sort-down');
+                    
+                    // Ordenar linhas
+                    const rows = Array.from(tbody.querySelectorAll('tr'));
+                    
+                    rows.sort(function(a, b) {
+                        const aCell = a.cells[index];
+                        const bCell = b.cells[index];
+                        
+                        if (!aCell || !bCell) return 0;
+                        
+                        let aText = aCell.textContent.trim();
+                        let bText = bCell.textContent.trim();
+                        
+                        // Tentar converter para número
+                        const aNum = parseFloat(aText.replace(/[^\d.-]/g, ''));
+                        const bNum = parseFloat(bText.replace(/[^\d.-]/g, ''));
+                        
+                        if (!isNaN(aNum) && !isNaN(bNum)) {
+                            return newOrder ? aNum - bNum : bNum - aNum;
+                        }
+                        
+                        // Comparação de strings
+                        aText = aText.toLowerCase();
+                        bText = bText.toLowerCase();
+                        
+                        if (newOrder) {
+                            return aText.localeCompare(bText, 'pt', { numeric: true });
+                        } else {
+                            return bText.localeCompare(aText, 'pt', { numeric: true });
+                        }
+                    });
+                    
+                    // Reordenar no DOM
+                    rows.forEach(function(row) {
+                        tbody.appendChild(row);
+                    });
+                });
+            });
+        });
+    }
+    
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', initTableSorting);
+    } else {
+        initTableSorting();
+    }
+})();
+
+// Função para navegar entre páginas
+function navegarPagina(pagina) {
+    // Validar se página é um número válido
+    if (isNaN(pagina) || pagina < 1) return;
+    
+    // Obter total de páginas do elemento de paginação
+    const paginacaoInfo = document.querySelector('.pagination-info');
+    if (!paginacaoInfo) return;
+    
+    const totalPaginas = parseInt(paginacaoInfo.getAttribute('data-total-paginas')) || 1;
+    
+    // Validar se não excede o total de páginas
+    if (pagina > totalPaginas) return;
+    
+    const url = new URL(window.location.href);
+    url.searchParams.set('pagina', pagina);
+    window.location.href = url.toString();
+}
+</script>
+{% endblock %}

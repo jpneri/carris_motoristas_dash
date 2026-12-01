@@ -1,0 +1,1804 @@
+{% extends "base.twig" %}
+
+{% block content %}
+<!-- Start - Page Title & Breadcrumb -->
+<div class="page-title">
+	<nav aria-label="breadcrumb">
+		<ol class="breadcrumb">
+			<li class="breadcrumb-item">
+				<a href="/">Admin</a>
+			</li>
+			<li class="breadcrumb-item">
+				<a href="/feedback">Interações</a>
+			</li>
+			<li class="breadcrumb-item active" aria-current="page"><strong>Desafios</strong></li>
+		</ol>
+	</nav>
+</div>
+<!-- End - Page Title & Breadcrumb -->
+
+<div class="container-fluid">
+    <!-- Bloco Principal -->
+    <div class="main-block">
+        <!-- Header com Título e Botão -->
+        <div class="header-section">
+            <h1 class="page-title">Desafios</h1>
+            <button type="button" class="btn-new-user" data-bs-toggle="offcanvas" data-bs-target="#offcanvasChallenge">
+                + Novo Desafio
+            </button>
+        </div>
+
+        <!-- Seção de Filtros -->
+        <div class="filters-section">
+            <div class="filter-row">
+                <div class="filter-group">
+                    <label class="filter-label">Pesquisar</label>
+                    <input type="text" class="filter-input" placeholder="Nome do desafio" value="{{ filtros.nome|default('') }}">
+                </div>
+                <div class="filter-group">
+                    <label class="filter-label">Data de Criação</label>
+                    <input type="text" class="filter-input bs-datepicker" id="filtroDataCriacao" placeholder="dd/mm/aaaa" value="{% if filtros.data_criacao %}{% if filtros.data_criacao matches '/^\\d{4}-\\d{2}-\\d{2}$/' %}{{ filtros.data_criacao|date('d/m/Y') }}{% else %}{{ filtros.data_criacao }}{% endif %}{% endif %}">
+                </div>
+                <div class="filter-group">
+                    <label class="filter-label">Operador</label>
+                    <select class="filter-select">
+                        <option value="">Todos</option>
+                        {% for operador in operadores_configurados %}
+                        <option value="{{ operador.codigo }}" {% if filtros.operador|default('') == operador.codigo %}selected{% endif %}>{{ operador.nome }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="filter-group">
+                    <label class="filter-label">Status</label>
+                    <select class="filter-select">
+                        <option value="">Todos</option>
+                        <option value="rascunho" {% if filtros.status|default('') == 'rascunho' %}selected{% endif %}>Rascunho</option>
+                        <option value="publicado" {% if filtros.status|default('') == 'publicado' %}selected{% endif %}>Publicado</option>
+                        <option value="expirado" {% if filtros.status|default('') == 'expirado' %}selected{% endif %}>Expirado</option>
+                        <option value="arquivado" {% if filtros.status|default('') == 'arquivado' %}selected{% endif %}>Arquivado</option>
+                    </select>
+                </div>
+                <div class="filter-actions">
+                    <button type="button" class="btn btn-apply">Aplicar</button>
+                    <button type="button" class="btn btn-cancel">Cancelar</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tabela de Dados -->
+        <div class="table-section">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th class="sortable">Nome <i class="fas fa-sort sort-icon"></i></th>
+                        <th class="sortable">Respostas <i class="fas fa-sort sort-icon"></i></th>
+                        <th class="sortable">Criado em <i class="fas fa-sort sort-icon"></i></th>
+                        <th class="sortable">Expira em <i class="fas fa-sort sort-icon"></i></th>
+                        <th class="sortable">Status <i class="fas fa-sort sort-icon"></i></th>
+                        <th class="sortable">Operador <i class="fas fa-sort sort-icon"></i></th>
+                        <th class="sortable">Ações <i class="fas fa-sort sort-icon"></i></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% if desafios is defined and desafios|length > 0 %}
+                        {% for desafio in desafios %}
+                            <tr data-id="{{ desafio.id }}">
+                                <td class="user-name">
+                                    <div><a href="/desafio/{{ desafio.id }}" class="desafio-name-link">{{ desafio.nome }}</a></div>
+                                    {% if desafio.descricao is defined and desafio.descricao %}
+                                        <small class="text-muted" style="font-size: 12px; color: #6c757d;">{{ desafio.descricao|slice(0, 50) }}{% if desafio.descricao|length > 50 %}...{% endif %}</small>
+                                    {% endif %}
+                                </td>
+                                <td class="user-operator">{{ desafio.total_respostas|default(0) }}</td>
+                                <td class="user-operator">{{ desafio.created_at|date('d/m/Y') }}</td>
+                                <td class="user-operator">{{ desafio.data_expiracao|date('d/m/Y') }}</td>
+                                <td class="user-status">
+                                    {% set statusAtual = desafio.status|default('rascunho') %}
+                                    <select class="status-select status-{{ statusAtual }}" 
+                                            data-desafio-id="{{ desafio.id }}" 
+                                            data-status-original="{{ statusAtual }}">
+                                        <option value="rascunho" {% if statusAtual == 'rascunho' %}selected{% endif %}>Rascunho</option>
+                                        <option value="publicado" {% if statusAtual == 'publicado' %}selected{% endif %}>Publicado</option>
+                                        <option value="expirado" {% if statusAtual == 'expirado' %}selected{% endif %}>Expirado</option>
+                                        <option value="arquivado" {% if statusAtual == 'arquivado' %}selected{% endif %}>Arquivado</option>
+                                    </select>
+                                </td>
+                                <td class="user-operator">
+									{% if desafio.operadores is defined and desafio.operadores|length > 0 %}
+										{{ desafio.operadores|join(', ') }}
+									{% else %}
+										-
+									{% endif %}
+								</td>
+                                <td class="user-actions">
+                                    <div class="action-buttons">
+                                        <button class="btn-action btn-edit" title="Editar">
+                                            <i class="fas fa-pencil-alt"></i>
+                                        </button>
+                                        <button class="btn-action btn-delete" title="Excluir">
+                                            <i class="fas fa-trash"></i>
+                                        </button>
+                                    </div>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    {% else %}
+                        <tr>
+                            <td colspan="7" style="text-align: center; padding: 40px;">
+                                <p>Nenhum desafio encontrado</p>
+                            </td>
+                        </tr>
+                    {% endif %}
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Paginação -->
+        {% if paginacao is defined and paginacao.total_paginas > 1 %}
+        <div class="pagination-section">
+            <div class="pagination-info" data-total-paginas="{{ paginacao.total_paginas }}">
+                <span>Mostrando {{ ((paginacao.pagina - 1) * paginacao.por_pagina + 1) }} a {{ min(paginacao.pagina * paginacao.por_pagina, paginacao.total) }} de {{ paginacao.total }} entradas</span>
+            </div>
+            <div class="pagination-controls">
+                {% if paginacao.pagina > 1 %}
+                <button class="page-btn" id="btn-prev-desafio">
+                    <i class="fas fa-chevron-left"></i>
+                </button>
+                {% endif %}
+                {% for i in 1..paginacao.total_paginas %}
+                    {% if paginacao.total_paginas <= 5 %}
+                        {# Mostrar todas as páginas se houver 5 ou menos #}
+                        <button class="page-btn btn-page-desafio {% if i == paginacao.pagina %}active{% endif %}" data-pagina="{{ i }}">{{ i }}</button>
+                    {% elseif i == 1 or i == paginacao.total_paginas %}
+                        {# Sempre mostrar primeira e última página #}
+                        <button class="page-btn btn-page-desafio {% if i == paginacao.pagina %}active{% endif %}" data-pagina="{{ i }}">{{ i }}</button>
+                    {% elseif (i >= paginacao.pagina - 1 and i <= paginacao.pagina + 1) %}
+                        {# Mostrar 1 página antes e depois da atual (máximo 3 páginas) #}
+                        <button class="page-btn btn-page-desafio {% if i == paginacao.pagina %}active{% endif %}" data-pagina="{{ i }}">{{ i }}</button>
+                    {% elseif (i == 2 and paginacao.pagina > 3) or (i == paginacao.total_paginas - 1 and paginacao.pagina < paginacao.total_paginas - 2) %}
+                        {# Mostrar ellipsis quando necessário #}
+                        <span class="page-btn" style="border: none; background: transparent; cursor: default; padding: 8px 12px;">...</span>
+                    {% endif %}
+                {% endfor %}
+                {% if paginacao.pagina < paginacao.total_paginas %}
+                <button class="page-btn" id="btn-next-desafio">
+                    <i class="fas fa-chevron-right"></i>
+                </button>
+                {% endif %}
+            </div>
+        </div>
+        {% elseif paginacao is defined and paginacao.total > 0 %}
+        <div class="pagination-section">
+            <div class="pagination-info">
+                <span>Mostrando {{ ((paginacao.pagina - 1) * paginacao.por_pagina + 1) }} a {{ min(paginacao.pagina * paginacao.por_pagina, paginacao.total) }} de {{ paginacao.total }} entradas</span>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Modal de Adicionar/Editar Desafio -->
+<div class="offcanvas offcanvas-end custom-offcanvas" tabindex="-1" id="offcanvasChallenge">
+    <div class="offcanvas-header">
+        <h2 class="modal-title fs-5">Novo Desafio</h2>
+        <button type="button" class="btn btn-square btn-danger light btn-sm ms-auto" data-bs-dismiss="offcanvas" aria-label="Close">
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="18" y1="6" x2="6" y2="18"></line>
+                <line x1="6" y1="6" x2="18" y2="18"></line>
+            </svg>
+        </button>
+    </div>
+    <div class="offcanvas-body">
+        <form id="formChallenge" method="POST" action="dashboard/api/desafio" enctype="multipart/form-data">
+            <!-- Upload de Imagem -->
+            <div class="mb-4">
+                <label class="form-label">Imagem</label>
+                <label for="fileUpload" class="upload-area-custom" style="cursor: pointer; margin-bottom: 0;">
+                    <div class="upload-icon-wrapper">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="upload-cloud-icon">
+                            <path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z"></path>
+                            <polyline points="12 16 12 8 8 12"></polyline>
+                            <line x1="12" y1="8" x2="16" y2="8"></line>
+                        </svg>
+                    </div>
+                    <p class="upload-text">Escolher Ficheiro</p>
+                    <input type="file" class="d-none" id="fileUpload" name="imagem" accept="image/*">
+                </label>
+                <div id="previewImagem" class="mt-2" style="display: none; position: relative;">
+                    <img id="imagemPreview" src="" alt="Preview" style="max-width: 100%; max-height: 200px; border-radius: 8px; display: block;">
+                    <button type="button" id="btnRemoverImagem" class="btn btn-danger btn-sm" style="position: absolute; top: 5px; right: 5px; z-index: 10;" title="Remover imagem">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+                <input type="hidden" id="removerImagem" name="remover_imagem" value="0">
+            </div>
+
+            <div class="row">
+                <div class="col-xl-12 mb-3">
+                    <label for="nome" class="form-label">Nome <span class="text-danger">*</span></label>
+                    <input type="text" class="form-control" id="nome" name="nome" placeholder="" required>
+                </div>
+                <div class="col-xl-12 mb-3">
+                    <label for="dataExpiracao" class="form-label">Data de Expiração <span class="text-danger">*</span></label>
+                    <input type="text" class="form-control datepicker" id="dataExpiracao" name="dataExpiracao" placeholder="dd/mm/aaaa" required>
+                </div>
+                <div class="col-xl-12 mb-3">
+                    <label for="limiteRespostas" class="form-label">Limite de Respostas <span class="text-danger">*</span></label>
+                    <input type="number" class="form-control" id="limiteRespostas" name="limiteRespostas" placeholder="" min="1" required>
+                </div>
+                <div class="col-xl-12 mb-3">
+                    <label for="participantes" class="form-label">Participantes <span class="text-danger">*</span></label>
+                    <select class="form-control" id="participantes" name="participantes" required>
+                        <option value="1">1 - Individual</option>
+                        <option value="2">2 - Grupo de 2 pessoas</option>
+                        <option value="3">3 - Grupo de 3 pessoas</option>
+                        <option value="4">4 - Grupo de 4 pessoas</option>
+                        <option value="5">5 - Grupo de 5 pessoas</option>
+                    </select>
+                </div>
+
+                <div class="col-xl-12 mb-3">
+                    <label for="descricao" class="form-label">Descrição <span class="text-danger">*</span></label>
+                    <textarea rows="3" class="form-control" id="descricao" name="descricao" placeholder="" required></textarea>
+                </div>
+                <div class="col-xl-12 mb-3">
+                    <label for="instrucoes" class="form-label">Instruções <span class="text-danger">*</span></label>
+                    <textarea rows="4" class="form-control" id="instrucoes" name="instrucoes" placeholder="" required></textarea>
+                </div>
+                <div class="col-xl-12 mb-3">
+                    <label for="valorMaxGanhar" class="form-label">Valor a ganhar na conclusão <span class="text-danger">*</span></label>
+                    <input type="number" class="form-control" id="valorMaxGanhar" placeholder="0" min="0" value="0">
+                </div>
+                <div class="col-xl-12 mb-3">
+                    <label for="moedaTipo" class="form-label">Qual Moeda? <span class="text-danger">*</span></label>
+                    <select class="form-control" id="moedaTipo" name="moeda_tipo" required>
+                        <option value="ouro_prata">Ouro/Prata</option>
+                        <option value="ouro">Ouro</option>
+                        <option value="prata">Prata</option>    
+                    </select>
+                </div>
+                <!-- Seção Público -->
+                <div class="col-xl-12 mb-3">
+                    <label class="form-label" style="font-weight: 600; color: #495057; margin-bottom: 0.5rem;">Público</label>
+                    <hr style="margin: 0.5rem 0 1rem 0;">
+                </div>
+                <!-- Operadores -->
+                <div class="mb-3">
+                    <label for="operadores" class="form-label">Operador</label>
+                    <select class="selectpicker form-select" id="operadores" name="operadores" multiple data-live-search="true">
+                        {% for operador in operadores_configurados %}
+                        <option value="{{ operador.id }}">{{ operador.nome }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+            </div>
+
+            <div class="clearfix">
+                <button type="button" class="btn btn-danger light" data-bs-dismiss="offcanvas">Cancelar</button>
+                <button type="submit" class="btn btn-primary me-2">Adicionar Desafio</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<style>
+/* Estilos copiados do feedback.twig para manter consistência */
+.upload-area-custom {
+    border: 2px dashed #ced4da;
+    border-radius: 8px;
+    padding: 2rem;
+    text-align: center;
+    background-color: #f8f9fa;
+    transition: border-color 0.2s ease;
+    display: block;
+    margin-bottom: 1rem;
+}
+
+.upload-area-custom:hover {
+    border-color: #007bff;
+    background-color: #f0f8ff;
+}
+
+.upload-icon-wrapper {
+    margin-bottom: 0.5rem;
+}
+
+.upload-cloud-icon {
+    color: #6c757d;
+    width: 48px;
+    height: 48px;
+}
+
+.upload-text {
+    color: #6c757d;
+    font-size: 0.875rem;
+    margin: 0;
+}
+
+.status-archived {
+    background-color: #fff3cd;
+    color: #856404;
+}
+
+/* Outros estilos do challenge.twig mantidos */
+.container-fluid {
+    padding: 0;
+    background-color: #f8f9fa;
+    min-height: 100vh;
+}
+
+.main-block {
+    background: #ffffff;
+    border-radius: 8px;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+    margin: 20px;
+    overflow: hidden;
+}
+
+.header-section {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 24px 32px;
+    border-bottom: 1px solid #e9ecef;
+    background: #ffffff;
+}
+
+.page-title {
+    font-size: 20px;
+    font-weight: 600;
+    color: #2c3e50;
+    margin: 0;
+    line-height: 1.2;
+}
+
+.btn-new-user {
+    background-color: #337ab7;
+    color: #ffffff;
+    border: none;
+    border-radius: 6px;
+    padding: 10px 20px;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    transition: background-color 0.2s ease;
+}
+
+.btn-new-user:hover {
+    background-color: #286090;
+}
+
+.filters-section {
+    padding: 24px 32px;
+    background: #ffffff;
+    border-bottom: 1px solid #e9ecef;
+}
+
+.filter-row {
+    display: flex;
+    align-items: end;
+    gap: 20px;
+    flex-wrap: wrap;
+}
+
+.filter-group {
+    display: flex;
+    flex-direction: column;
+    min-width: 150px;
+    flex: 1;
+}
+
+.filter-label {
+    font-size: 14px;
+    font-weight: 600;
+    color: #495057;
+    margin-bottom: 8px;
+    line-height: 1.2;
+}
+
+.filter-input, .filter-select {
+    height: 40px;
+    border: 1px solid #ced4da;
+    border-radius: 6px;
+    padding: 0 12px;
+    font-size: 14px;
+    background-color: #ffffff;
+    color: #495057;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.filter-input:focus, .filter-select:focus {
+    border-color: #007bff;
+    outline: none;
+    box-shadow: 0 0 0 3px rgba(0, 123, 255, 0.1);
+}
+
+.filter-select {
+    appearance: none !important;
+    -webkit-appearance: none !important;
+    -moz-appearance: none !important;
+    -ms-expand: none !important;
+    cursor: pointer;
+    background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3e%3cpath stroke='%236b7280' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5' d='m6 8 4 4 4-4'/%3e%3c/svg%3e") !important;
+    background-position: right 12px center !important;
+    background-repeat: no-repeat !important;
+    background-size: 16px !important;
+    padding-right: 40px !important;
+    text-indent: 0.01px;
+    text-overflow: '';
+}
+
+/* Remover seta nativa do IE/Edge */
+.filter-select::-ms-expand {
+    display: none !important;
+}
+
+.filter-actions {
+    display: flex;
+    gap: 12px;
+    margin-left: auto;
+}
+
+.btn {
+    padding: 10px 20px;
+    border: none;
+    border-radius: 6px;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.btn-apply {
+    background-color: #337ab7;
+    color: #ffffff;
+}
+
+.btn-apply:hover {
+    background-color: #286090;
+}
+
+.btn-cancel {
+    background-color: #dc3545;
+    color: #ffffff;
+}
+
+.btn-cancel:hover {
+    background-color: #c82333;
+}
+
+.table-section {
+    background: #ffffff;
+}
+
+.data-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 14px;
+}
+
+.data-table thead th {
+    background-color: #f8f9fa;
+    color: #495057;
+    font-weight: 600;
+    padding: 16px 24px;
+    text-align: left;
+    border-bottom: 2px solid #e9ecef;
+    position: relative;
+}
+
+.data-table tbody td {
+    padding: 16px 24px;
+    border-bottom: 1px solid #f8f9fa;
+    vertical-align: middle;
+}
+
+.data-table tbody tr:hover {
+    background-color: #f8f9fa;
+}
+
+.sortable {
+    cursor: pointer;
+    user-select: none;
+    position: relative;
+}
+
+.sort-icon {
+    margin-left: 8px;
+    color: #6c757d;
+    font-size: 12px;
+    opacity: 0.7;
+}
+
+.sortable:hover .sort-icon {
+    opacity: 1;
+}
+
+.user-name {
+    font-weight: 600;
+    color: #2c3e50;
+    font-size: 14px;
+}
+
+.user-operator {
+    color: #6c757d;
+    font-weight: 500;
+    font-size: 14px;
+}
+
+.status-badge {
+    padding: 6px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    display: inline-block;
+}
+
+.status-draft {
+    background-color: #e9ecef;
+    color: #6c757d;
+}
+
+.status-published {
+    background-color: #d4edda;
+    color: #155724;
+}
+
+.status-expired {
+    background-color: #f8d7da;
+    color: #721c24;
+}
+
+/* Status Select Styles */
+.status-select {
+    display: inline-block;
+    padding: 4px 28px 4px 14px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 600;
+    border: none;
+    cursor: pointer;
+    appearance: none;
+    background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3e%3cpath stroke='%236b7280' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5' d='m6 8 4 4 4-4'/%3e%3c/svg%3e");
+    background-position: right 8px center;
+    background-repeat: no-repeat;
+    background-size: 12px;
+    transition: all 0.2s ease;
+    outline: none;
+    min-width: 120px;
+    text-transform: uppercase;
+}
+
+.status-select:focus {
+    box-shadow: 0 0 0 2px rgba(0, 123, 255, 0.25);
+}
+
+/* Cores baseadas no status */
+.status-select.status-rascunho {
+    background-color: #e9ecef;
+    color: #6c757d;
+}
+
+.status-select.status-rascunho:hover {
+    background-color: #dee2e6;
+}
+
+.status-select.status-publicado {
+    background-color: #d4edda;
+    color: #28a745;
+}
+
+.status-select.status-publicado:hover {
+    background-color: #c3e6cb;
+}
+
+.status-select.status-expirado {
+    background-color: #f8d7da;
+    color: #dc3545;
+}
+
+.status-select.status-expirado:hover {
+    background-color: #f5c6cb;
+}
+
+.status-select.status-arquivado {
+    background-color: #d1ecf1;
+    color: #0c5460;
+}
+
+.status-select.status-arquivado:hover {
+    background-color: #bee5eb;
+}
+
+/* Estilos para as opções do select */
+.status-select option {
+    padding: 8px;
+    background-color: #ffffff;
+    color: #2c3e50;
+}
+
+.status-select option[value="rascunho"] {
+    background-color: #e9ecef;
+    color: #6c757d;
+}
+
+.status-select option[value="publicado"] {
+    background-color: #d4edda;
+    color: #28a745;
+}
+
+.status-select option[value="expirado"] {
+    background-color: #f8d7da;
+    color: #dc3545;
+}
+
+.status-select option[value="arquivado"] {
+    background-color: #d1ecf1;
+    color: #0c5460;
+}
+
+.user-actions {
+    text-align: center;
+}
+
+.action-buttons {
+    display: flex;
+    gap: 8px;
+    justify-content: center;
+}
+
+.btn-action {
+    width: 32px;
+    height: 32px;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s ease;
+}
+
+.btn-edit {
+    background-color: #007bff;
+    color: #ffffff;
+}
+
+.btn-edit:hover {
+    background-color: #0056b3;
+}
+
+.btn-delete {
+    background-color: #dc3545;
+    color: #ffffff;
+}
+
+.btn-delete:hover {
+    background-color: #c82333;
+}
+
+.btn-action i {
+    font-size: 12px;
+}
+
+.pagination-section {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 20px 32px;
+    background-color: #f8f9fa;
+    border-top: 1px solid #e9ecef;
+}
+
+.pagination-info {
+    color: #6c757d;
+    font-size: 14px;
+    font-weight: 500;
+}
+
+.pagination-controls {
+    display: flex;
+    gap: 4px;
+    align-items: center;
+}
+
+.page-btn {
+    width: 40px;
+    height: 40px;
+    border: 1px solid #dee2e6;
+    background-color: #ffffff;
+    color: #6c757d;
+    border-radius: 6px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+    font-weight: 500;
+    transition: all 0.2s ease;
+}
+
+.page-btn:hover:not(:disabled) {
+    background-color: #e9ecef;
+    border-color: #dee2e6;
+    color: #495057;
+}
+
+.page-btn.active {
+    background-color: #337ab7;
+    border-color: #337ab7;
+    color: #ffffff;
+}
+
+.page-btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.page-btn i {
+    font-size: 12px;
+}
+
+.custom-offcanvas {
+    width: 600px !important;
+    background: #ffffff;
+}
+
+.offcanvas-header {
+    border-bottom: 1px solid #e9ecef;
+    padding: 1.5rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.modal-title {
+    font-size: 1.25rem;
+    font-weight: 600;
+    color: #2c3e50;
+    margin: 0;
+}
+
+.btn-square {
+    width: 2rem;
+    height: 2rem;
+    padding: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 0.25rem;
+    font-size: 0.875rem;
+    flex-shrink: 0;
+}
+
+.btn-square svg {
+    width: 16px;
+    height: 16px;
+}
+
+/* Estilo específico para botão de fechar (btn-square) - PRIORIDADE MÁXIMA */
+.offcanvas-header .btn-danger.light.btn-square {
+    padding: 0 !important;
+    background-color: #dc3545 !important;
+    color: #ffffff !important;
+    border: none !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+}
+
+.offcanvas-header .btn-danger.light.btn-square:hover,
+.offcanvas-header .btn-danger.light.btn-square:focus,
+.offcanvas-header .btn-danger.light.btn-square:active {
+    background-color: #c82333 !important;
+    color: #ffffff !important;
+}
+
+.offcanvas-header .btn-danger.light.btn-square svg {
+    width: 16px !important;
+    height: 16px !important;
+    color: #ffffff !important;
+    stroke: #ffffff !important;
+    fill: none !important;
+}
+
+.offcanvas-header .btn-danger.light.btn-square svg line {
+    stroke: #ffffff !important;
+    stroke-width: 2 !important;
+}
+
+.btn-close-custom {
+    width: 2rem;
+    height: 2rem;
+    background-color: #f8d7da;
+    border: none;
+    border-radius: 0.25rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #721c24;
+    cursor: pointer;
+}
+
+.btn-close-custom:hover {
+    background-color: #f5c6cb;
+}
+
+.offcanvas-body {
+    padding: 1.5rem;
+}
+
+@media (max-width: 768px) {
+    .main-block {
+        margin: 10px;
+    }
+    
+    .header-section {
+        flex-direction: column;
+        gap: 16px;
+        align-items: flex-start;
+    }
+    
+    .filter-row {
+        flex-direction: column;
+        align-items: stretch;
+    }
+    
+    .filter-group {
+        min-width: auto;
+        width: 100%;
+    }
+    
+    .filter-actions {
+        margin-left: 0;
+        justify-content: center;
+    }
+    
+    .pagination-section {
+        flex-direction: column;
+        gap: 16px;
+        text-align: center;
+    }
+    
+    .custom-offcanvas {
+        width: 100% !important;
+    }
+}
+
+/* Botões de ação */
+.clearfix {
+    display: flex;
+    justify-content: flex-end;
+    gap: 0.5rem;
+    margin-top: 2rem;
+    padding-top: 1rem;
+}
+
+/* Estilo específico para botões de ação (não o botão de fechar) */
+.btn-danger.light:not(.btn-square) {
+    background-color: #f8d7da;
+    color: #721c24;
+    border: none;
+    padding: 0.625rem 1.25rem;
+    border-radius: 0.375rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background-color 0.15s ease-in-out;
+    font-size: 0.875rem;
+}
+
+.btn-danger.light:not(.btn-square):hover {
+    background-color: #f5c6cb;
+    color: #721c24;
+}
+
+.btn-primary {
+    background-color: #007bff;
+    color: #ffffff;
+    border: none;
+    padding: 0.625rem 1.25rem;
+    border-radius: 0.375rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background-color 0.15s ease-in-out;
+    font-size: 0.875rem;
+}
+
+.btn-primary:hover {
+    background-color: #0056b3;
+    color: #ffffff;
+}
+</style>
+
+<script>
+// Aguardar jQuery estar disponível
+(function() {
+    function initChallenge() {
+        if (typeof jQuery === 'undefined') {
+            setTimeout(initChallenge, 100);
+            return;
+        }
+        
+        var $ = jQuery;
+        
+        $(document).ready(function() {
+    var desafioIdEditando = null;
+    var paginaAtual = 1;
+    
+    // Inicializar Datepicker para filtros
+    if ($('.bs-datepicker').length > 0) {
+        $('.bs-datepicker').datepicker({
+            format: 'dd/mm/yyyy',
+            autoclose: true,
+            todayHighlight: true,
+            language: 'pt-BR',
+            orientation: 'bottom auto',
+            clearBtn: true,
+            todayBtn: 'linked',
+            weekStart: 1,
+            forceParse: false
+        });
+    }
+    
+    // Campo de data de expiração agora usa input type="date" (não precisa de datepicker)
+    
+
+    // Upload de arquivo
+    $('#fileUpload').on('change', function(e) {
+        var file = e.target.files[0];
+        if (file) {
+            $('.upload-text').text(file.name);
+            $('.upload-text').css('color', '#28a745');
+            $('#removerImagem').val('0');
+            
+            // Mostrar preview da imagem
+            var reader = new FileReader();
+            reader.onload = function(e) {
+                $('#imagemPreview').attr('src', e.target.result);
+                $('#previewImagem').show();
+                $('#btnRemoverImagem').css('display', 'block').show();
+            };
+            reader.readAsDataURL(file);
+        } else {
+            $('.upload-text').text('Escolher Ficheiro');
+            $('.upload-text').css('color', '#6c757d');
+            $('#previewImagem').hide();
+            $('#btnRemoverImagem').hide();
+        }
+    });
+    
+    // Botão para remover imagem
+    $(document).on('click', '#btnRemoverImagem', function(e) {
+        e.preventDefault();
+        e.stopPropagation();
+        e.stopImmediatePropagation();
+        
+        const isEditing = desafioIdEditando !== null;
+        
+        Swal.fire({
+            title: 'Remover imagem?',
+            text: 'Deseja realmente remover esta imagem?',
+            icon: 'warning',
+            showCancelButton: true,
+            confirmButtonColor: '#dc3545',
+            cancelButtonColor: '#6c757d',
+            confirmButtonText: 'Sim, remover!',
+            cancelButtonText: 'Cancelar'
+        }).then(function(result) {
+            var foiConfirmado = result && (
+                result.isConfirmed === true || 
+                result.value === true
+            );
+            
+            if (foiConfirmado) {
+                $('#fileUpload').val('');
+                $('#previewImagem').hide();
+                $('#imagemPreview').attr('src', '');
+                $('#btnRemoverImagem').hide();
+                $('.upload-text').text('Escolher Ficheiro');
+                $('.upload-text').css('color', '#6c757d');
+                if (isEditing) {
+                    $('#removerImagem').val('1');
+                } else {
+                    $('#removerImagem').val('0');
+                }
+            }
+        });
+        
+        return false;
+    });
+
+    // Função para carregar desafios
+    function carregarDesafios(pagina = 1) {
+        const nome = $('.filter-input').eq(0).val() || '';
+        const dataCriacaoRaw = $('.filter-input').eq(1).val() || '';
+        const operador = $('.filter-select').eq(0).val() || '';
+        const status = $('.filter-select').eq(1).val() || '';
+        
+        // Converter data de criação de dd/mm/yyyy para yyyy-mm-dd
+        let dataCriacao = '';
+        if (dataCriacaoRaw && dataCriacaoRaw.trim() !== '') {
+            const dataConvertida = converterData(dataCriacaoRaw);
+            if (dataConvertida && dataConvertida !== '') {
+                dataCriacao = dataConvertida;
+            } else {
+                dataCriacao = dataCriacaoRaw;
+            }
+        }
+        
+        const filtros = {
+            nome: nome,
+            data_criacao: dataCriacao,
+            operador: operador,
+            status: status
+        };
+        
+        Object.keys(filtros).forEach(key => {
+            if (!filtros[key] || filtros[key].trim() === '') {
+                delete filtros[key];
+            }
+        });
+        
+        const params = new URLSearchParams({ pagina: pagina, ...filtros });
+        window.location.href = 'desafio?' + params.toString();
+    }
+
+    // Aplicar filtros
+    $('.btn-apply').on('click', function() {
+        paginaAtual = 1;
+        carregarDesafios(1);
+    });
+    
+    // Cancelar filtros
+    $('.filter-actions .btn-cancel').on('click', function() {
+        $('.filter-input').val('');
+        $('.filter-select').val('');
+        paginaAtual = 1;
+        carregarDesafios(1);
+    });
+    
+    // Paginação
+    // Paginação
+    $(document).on('click', '#btn-prev-desafio', function() {
+        if (paginaAtual > 1) {
+            paginaAtual--;
+            carregarDesafios(paginaAtual);
+        }
+    });
+    
+    $(document).on('click', '#btn-next-desafio', function() {
+        const totalPaginas = parseInt($('.pagination-info').data('total-paginas') || '1');
+        if (paginaAtual < totalPaginas) {
+            paginaAtual++;
+            carregarDesafios(paginaAtual);
+        }
+    });
+    
+    $(document).on('click', '.btn-page-desafio', function() {
+        if ($(this).hasClass('active')) return;
+        const pagina = parseInt($(this).data('pagina'));
+        if (!isNaN(pagina) && pagina >= 1) {
+            const totalPaginas = parseInt($('.pagination-info').data('total-paginas') || '1');
+            if (pagina <= totalPaginas) {
+                paginaAtual = pagina;
+                carregarDesafios(paginaAtual);
+            }
+        }
+    });
+    
+    // Botão de editar
+    $(document).on('click', '.btn-edit', function() {
+        const id = $(this).closest('tr').data('id');
+        desafioIdEditando = id;
+        
+        $.ajax({
+            url: 'dashboard/api/desafio/' + id,
+            method: 'GET',
+            success: function(response) {
+                if (response.success) {
+                    const desafio = response.data;
+                    
+                    $('#nome').val(desafio.nome);
+                    // Preencher data de expiração (input type="date" usa formato yyyy-mm-dd)
+                    if (desafio.data_expiracao) {
+                        // Preencher data de expiração (converter de yyyy-mm-dd para dd/mm/yyyy)
+                        if (desafio.data_expiracao) {
+                            const dataFormatada = desafio.data_expiracao.match(/^\d{4}-\d{2}-\d{2}$/) 
+                                ? desafio.data_expiracao.split('-').reverse().join('/')
+                                : desafio.data_expiracao;
+                            $('#dataExpiracao').val(dataFormatada);
+                        }
+                    }
+                    $('#limiteRespostas').val(desafio.limite_respostas);
+                    $('#descricao').val(desafio.descricao);
+                    $('#instrucoes').val(desafio.instrucoes);
+                    
+                    // Preencher operadores (selectpicker)
+                    console.log('Operadores IDs recebidos:', desafio.operadores_ids);
+                    if (desafio.operadores_ids && desafio.operadores_ids.length > 0) {
+                        // Converter IDs para strings (selectpicker pode precisar)
+                        const operadoresIds = desafio.operadores_ids.map(id => String(id));
+                        console.log('Operadores IDs convertidos:', operadoresIds);
+                        $('#operadores').selectpicker('val', operadoresIds);
+                        $('#operadores').selectpicker('refresh');
+                    } else {
+                        $('#operadores').selectpicker('val', []);
+                        $('#operadores').selectpicker('refresh');
+                    }
+                    
+                    // Status não está no formulário, é editado diretamente na tabela
+                    
+                    // Preencher campos
+                    // Calcular participantes baseado em tipo_quantidade_pessoas
+                    let participantesEditValue = 1;
+                    if (desafio.tipo_quantidade_pessoas === 'Grupo_2') participantesEditValue = 2;
+                    else if (desafio.tipo_quantidade_pessoas === 'Grupo_3') participantesEditValue = 3;
+                    else if (desafio.tipo_quantidade_pessoas === 'Grupo_4') participantesEditValue = 4;
+                    else if (desafio.tipo_quantidade_pessoas === 'Grupo_5') participantesEditValue = 5;
+                    $('#participantes').val(participantesEditValue);
+                    
+                    // Calcular valor_max_ganhar e moeda_tipo baseado nas recompensas
+                    const recompensaOuroEdit = desafio.recompensa_moeda_ouro || 0;
+                    const recompensaPrataEdit = desafio.recompensa_moeda_prata || 0;
+                    let valorMaxGanharEditValue = 0;
+                    let moedaTipoEditValue = 'ouro_prata';
+                    if (recompensaOuroEdit > 0 && recompensaPrataEdit > 0) {
+                        valorMaxGanharEditValue = recompensaOuroEdit; // Assumir que são iguais
+                        moedaTipoEditValue = 'ouro_prata';
+                    } else if (recompensaOuroEdit > 0) {
+                        valorMaxGanharEditValue = recompensaOuroEdit;
+                        moedaTipoEditValue = 'ouro';
+                    } else if (recompensaPrataEdit > 0) {
+                        valorMaxGanharEditValue = recompensaPrataEdit;
+                        moedaTipoEditValue = 'prata';
+                    }
+                    $('#valorMaxGanhar').val(valorMaxGanharEditValue);
+                    $('#moedaTipo').val(moedaTipoEditValue);
+                    
+                    // Mostrar imagem se existir
+                    if (desafio.imagem) {
+                        const img = new Image();
+                        img.onload = function() {
+                            $('#imagemPreview').attr('src', desafio.imagem);
+                            $('#previewImagem').show();
+                            $('#btnRemoverImagem').css('display', 'block').show();
+                            $('.upload-text').text('Imagem atual');
+                            $('.upload-text').css('color', '#28a745');
+                            $('#removerImagem').val('0');
+                        };
+                        img.onerror = function() {
+                            $('#previewImagem').hide();
+                            $('#btnRemoverImagem').hide();
+                            $('.upload-text').text('Escolher Ficheiro');
+                            $('.upload-text').css('color', '#6c757d');
+                            $('#removerImagem').val('0');
+                        };
+                        img.src = desafio.imagem;
+                    } else {
+                        $('#previewImagem').hide();
+                        $('#btnRemoverImagem').hide();
+                        $('.upload-text').text('Escolher Ficheiro');
+                        $('.upload-text').css('color', '#6c757d');
+                        $('#removerImagem').val('0');
+                    }
+                    
+                    $('.modal-title').text('Editar Desafio');
+                    $('button[type="submit"]').text('Atualizar Desafio');
+                    $('#offcanvasChallenge').offcanvas('show');
+                }
+            },
+            error: function() {
+                Swal.fire({
+                    title: 'Erro!',
+                    text: 'Erro ao carregar desafio',
+                    icon: 'error',
+                    confirmButtonText: 'OK'
+                });
+            }
+        });
+    });
+    
+    // Botão de excluir
+    $(document).on('click', '.btn-delete', function(e) {
+        e.preventDefault();
+        e.stopPropagation();
+        e.stopImmediatePropagation();
+        
+        const $btn = $(this);
+        const $row = $btn.closest('tr');
+        const id = $row.data('id');
+        const nomeDesafio = $row.find('.user-name').text().trim();
+        
+        if (!id) {
+            Swal.fire({
+                title: 'Erro!',
+                text: 'ID do desafio não encontrado',
+                icon: 'error',
+                confirmButtonText: 'OK'
+            });
+            return false;
+        }
+        
+        Swal.fire({
+            title: 'Tem certeza?',
+            text: 'Deseja realmente excluir o desafio "' + nomeDesafio + '"?',
+            icon: 'warning',
+            showCancelButton: true,
+            confirmButtonColor: '#dc3545',
+            cancelButtonColor: '#6c757d',
+            confirmButtonText: 'Sim, excluir!',
+            cancelButtonText: 'Cancelar',
+            focusConfirm: false,
+            focusCancel: true
+        }).then(function(result) {
+            var foiConfirmado = result && (
+                result.isConfirmed === true || 
+                result.value === true
+            );
+            
+            if (foiConfirmado) {
+                Swal.fire({
+                    title: 'Excluindo...',
+                    text: 'Por favor, aguarde',
+                    allowOutsideClick: false,
+                    allowEscapeKey: false,
+                    showConfirmButton: false,
+                    didOpen: function() {
+                        Swal.showLoading();
+                    }
+                });
+                
+                $.ajax({
+                    url: 'dashboard/api/desafio/' + id,
+                    method: 'DELETE',
+                    dataType: 'json',
+                    timeout: 30000,
+                    success: function(response) {
+                        Swal.close();
+                        if (response && response.success) {
+                            Swal.fire({
+                                title: 'Excluído!',
+                                text: 'Desafio excluído com sucesso!',
+                                icon: 'success',
+                                confirmButtonText: 'OK'
+                            }).then(function() {
+                                location.reload();
+                            });
+                        } else {
+                            Swal.fire({
+                                title: 'Erro!',
+                                text: (response && response.message) ? response.message : 'Erro ao excluir desafio',
+                                icon: 'error',
+                                confirmButtonText: 'OK'
+                            });
+                        }
+                    },
+                    error: function(xhr, status, error) {
+                        Swal.close();
+                        var mensagem = 'Erro ao excluir desafio';
+                        if (xhr.responseJSON && xhr.responseJSON.message) {
+                            mensagem = xhr.responseJSON.message;
+                        } else if (xhr.responseText) {
+                            try {
+                                const response = JSON.parse(xhr.responseText);
+                                if (response.message) {
+                                    mensagem = response.message;
+                                }
+                            } catch(e) {
+                                mensagem = 'Erro ao excluir desafio: ' + error;
+                            }
+                        }
+                        Swal.fire({
+                            title: 'Erro!',
+                            text: mensagem,
+                            icon: 'error',
+                            confirmButtonText: 'OK'
+                        });
+                    }
+                });
+            }
+        });
+    });
+    
+    // Submissão do formulário
+    $('#formChallenge').on('submit', function(e) {
+        e.preventDefault();
+        
+        const nome = $('#nome').val()?.trim();
+        // Converter data de dd/mm/yyyy para yyyy-mm-dd antes de validar/enviar
+        const dataExpiracaoValue = $('#dataExpiracao').val()?.trim();
+        let dataExpiracao = dataExpiracaoValue;
+        if (dataExpiracaoValue && dataExpiracaoValue.match(/^\d{2}\/\d{2}\/\d{4}$/)) {
+            const partes = dataExpiracaoValue.split('/');
+            dataExpiracao = `${partes[2]}-${partes[1]}-${partes[0]}`;
+        }
+        const limiteRespostas = $('#limiteRespostas').val()?.trim();
+        const descricao = $('#descricao').val()?.trim();
+        const instrucoes = $('#instrucoes').val()?.trim();
+        // Coletar operadores selecionados (selectpicker)
+        let operadoresSelecionados = $('#operadores').val() || [];
+        // Se selectpicker não retornar valor, tentar pegar diretamente
+        if (!operadoresSelecionados || operadoresSelecionados.length === 0) {
+            operadoresSelecionados = $('#operadores').selectpicker('val') || [];
+        }
+        // Garantir que seja um array
+        if (!Array.isArray(operadoresSelecionados)) {
+            operadoresSelecionados = operadoresSelecionados ? [operadoresSelecionados] : [];
+        }
+        const operadores = operadoresSelecionados.filter(id => id && id !== '').join(',');
+        console.log('Operadores selecionados:', operadoresSelecionados, 'String:', operadores);
+        // Status não está no formulário, sempre usar 'rascunho' ao criar/editar via modal
+        const status = 'rascunho';
+        
+        const erros = [];
+        
+        if (!nome || nome.length === 0) {
+            erros.push('Nome');
+        }
+        if (!dataExpiracao || dataExpiracao.length === 0) {
+            erros.push('Data de Expiração');
+        }
+        if (!limiteRespostas || limiteRespostas.length === 0 || parseInt(limiteRespostas) <= 0) {
+            erros.push('Limite de Respostas');
+        }
+        if (!descricao || descricao.length === 0) {
+            erros.push('Descrição');
+        }
+        if (!instrucoes || instrucoes.length === 0) {
+            erros.push('Instruções');
+        }
+        const participantes = $('#participantes').val()?.trim();
+        if (!participantes || participantes.length === 0 || parseInt(participantes) < 1 || parseInt(participantes) > 5) {
+            erros.push('Participantes');
+        }
+        const valorMaxGanhar = $('#valorMaxGanhar').val()?.trim();
+        if (!valorMaxGanhar || valorMaxGanhar.length === 0) {
+            erros.push('Valor a ganhar na conclusão');
+        }
+        const moedaTipo = $('#moedaTipo').val();
+        if (!moedaTipo || moedaTipo.length === 0) {
+            erros.push('Qual Moeda?');
+        }
+        // Status não precisa ser validado - não está no formulário
+        
+        if (erros.length > 0) {
+            Swal.fire({
+                title: 'Campos obrigatórios!',
+                html: 'Por favor, preencha corretamente os seguintes campos obrigatórios:<br><br>' + erros.join('<br>'),
+                icon: 'warning',
+                confirmButtonText: 'OK'
+            });
+            return;
+        }
+        
+        // Validar data (já convertida de dd/mm/yyyy para yyyy-mm-dd)
+        if (!dataExpiracao) {
+            Swal.fire({
+                title: 'Data Obrigatória!',
+                text: 'Por favor, selecione uma data de expiração',
+                icon: 'error',
+                confirmButtonText: 'OK'
+            });
+            $('#dataExpiracao').focus();
+            return;
+        }
+        
+        const formData = new FormData();
+        formData.append('nome', nome);
+        formData.append('data_expiracao', dataExpiracao);
+        formData.append('limite_respostas', parseInt(limiteRespostas));
+        formData.append('descricao', descricao);
+        formData.append('instrucoes', instrucoes);
+        formData.append('participantes', participantes);
+        formData.append('valor_max_ganhar', valorMaxGanhar);
+        formData.append('moeda_tipo', moedaTipo);
+        // Adicionar operadores selecionados (como string separada por vírgula)
+        if (operadores && operadores.length > 0) {
+            formData.append('operadores', operadores);
+        }
+        formData.append('status', status);
+        
+        if (desafioIdEditando) {
+            const removerImagem = $('#removerImagem').val();
+            if (removerImagem === '1' || removerImagem === 1) {
+                formData.append('remover_imagem', '1');
+            }
+        }
+        
+        const arquivoInput = $('#fileUpload')[0];
+        if (arquivoInput && arquivoInput.files && arquivoInput.files.length > 0) {
+            const arquivo = arquivoInput.files[0];
+            if (arquivo) {
+                const tiposPermitidos = ['image/jpeg', 'image/png', 'image/gif', 'image/webp'];
+                if (!tiposPermitidos.includes(arquivo.type)) {
+                    Swal.fire({
+                        title: 'Tipo inválido!',
+                        text: 'Tipo de arquivo não permitido. Use: JPEG, PNG, GIF ou WEBP',
+                        icon: 'error',
+                        confirmButtonText: 'OK'
+                    });
+                    return;
+                }
+                if (arquivo.size > 5 * 1024 * 1024) {
+                    Swal.fire({
+                        title: 'Arquivo muito grande!',
+                        text: 'Tamanho máximo permitido: 5MB',
+                        icon: 'error',
+                        confirmButtonText: 'OK'
+                    });
+                    return;
+                }
+                formData.append('imagem', arquivo);
+                if (desafioIdEditando) {
+                    $('#removerImagem').val('0');
+                }
+            }
+        }
+        
+        let url, method;
+        if (desafioIdEditando) {
+            url = 'dashboard/api/desafio/' + desafioIdEditando;
+            method = 'POST';
+        } else {
+            url = 'dashboard/api/desafio';
+            method = 'POST';
+        }
+        
+        const submitBtn = $(this).find('button[type="submit"]');
+        const originalText = submitBtn.text();
+        submitBtn.prop('disabled', true).text('Salvando...');
+        
+        $.ajax({
+            url: url,
+            method: method,
+            data: formData,
+            processData: false,
+            contentType: false,
+            cache: false,
+            success: function(response) {
+                if (response.success) {
+                    Swal.fire({
+                        title: 'Sucesso!',
+                        text: desafioIdEditando ? 'Desafio atualizado com sucesso!' : 'Desafio criado com sucesso!',
+                        icon: 'success',
+                        confirmButtonText: 'OK'
+                    }).then(function() {
+                        $('#offcanvasChallenge').offcanvas('hide');
+                        setTimeout(function() {
+                            location.reload();
+                        }, 300);
+                    });
+                } else {
+                    Swal.fire({
+                        title: 'Erro!',
+                        text: response.message || 'Erro desconhecido',
+                        icon: 'error',
+                        confirmButtonText: 'OK'
+                    }).then(function() {
+                        submitBtn.prop('disabled', false).text(originalText);
+                    });
+                }
+            },
+            error: function(xhr, status, error) {
+                let mensagem = 'Erro ao salvar desafio';
+                
+                if (xhr.responseJSON && xhr.responseJSON.message) {
+                    mensagem = xhr.responseJSON.message;
+                } else if (xhr.responseText) {
+                    try {
+                        const response = JSON.parse(xhr.responseText);
+                        mensagem = response.message || mensagem;
+                    } catch (e) {
+                        mensagem = xhr.responseText.substring(0, 200);
+                    }
+                }
+                
+                Swal.fire({
+                    title: 'Erro!',
+                    text: mensagem,
+                    icon: 'error',
+                    confirmButtonText: 'OK'
+                }).then(function() {
+                    submitBtn.prop('disabled', false).text(originalText);
+                });
+            }
+        });
+    });
+    
+    // Inicializar datepicker quando o offcanvas abrir (mesmo padrão do quiz)
+    $('#offcanvasChallenge').on('shown.bs.offcanvas', function() {
+        if ($.fn.datepicker) {
+            $('.datepicker').datepicker({
+                format: 'dd/mm/yyyy',
+                autoclose: true,
+                language: 'pt-BR'
+            });
+        }
+    });
+    
+    // Quando o offcanvas for aberto (novo desafio)
+    $('#offcanvasChallenge').on('shown.bs.offcanvas', function() {
+        if (!desafioIdEditando) {
+            $('#formChallenge')[0].reset();
+            $('#fileUpload').val('');
+            $('.upload-text').text('Escolher Ficheiro');
+            $('.upload-text').css('color', '#6c757d');
+            $('#previewImagem').hide();
+            $('#imagemPreview').attr('src', '');
+            $('#btnRemoverImagem').hide();
+            $('#removerImagem').val('0');
+            desafioIdEditando = null;
+            // Status não está no formulário, é editado diretamente na tabela
+            // Limpar campos
+            $('#participantes').val('1');
+            $('#valorMaxGanhar').val(0);
+            $('#moedaTipo').val('ouro_prata');
+            // Limpar operadores
+            $('#operadores').selectpicker('val', []);
+            $('.modal-title').text('Novo Desafio');
+            $('button[type="submit"]').text('Adicionar Desafio');
+        }
+    });
+    
+    // Quando o offcanvas for fechado
+    $('#offcanvasChallenge').on('hidden.bs.offcanvas', function() {
+        desafioIdEditando = null;
+    });
+    
+    // Funções auxiliares
+    function converterData(data) {
+        if (!data) return '';
+        
+        data = String(data).trim();
+        
+        if (data.match(/^\d{2}\/\d{2}\/\d{4}$/)) {
+            const partes = data.split('/');
+            const primeiro = parseInt(partes[0], 10);
+            const segundo = parseInt(partes[1], 10);
+            const ano = parseInt(partes[2], 10);
+            
+            if (primeiro > 12) {
+                const dia = primeiro;
+                const mes = segundo;
+                const dataObj = new Date(ano, mes - 1, dia);
+                if (dataObj.getFullYear() === ano && 
+                    dataObj.getMonth() === (mes - 1) && 
+                    dataObj.getDate() === dia &&
+                    ano >= 1900 && ano <= 2100) {
+                    return String(ano).padStart(4, '0') + '-' + 
+                           String(mes).padStart(2, '0') + '-' + 
+                           String(dia).padStart(2, '0');
+                }
+            } else if (segundo > 12) {
+                const mes = primeiro;
+                const dia = segundo;
+                const dataObj = new Date(ano, mes - 1, dia);
+                if (dataObj.getFullYear() === ano && 
+                    dataObj.getMonth() === (mes - 1) && 
+                    dataObj.getDate() === dia &&
+                    ano >= 1900 && ano <= 2100) {
+                    return String(ano).padStart(4, '0') + '-' + 
+                           String(mes).padStart(2, '0') + '-' + 
+                           String(dia).padStart(2, '0');
+                }
+            } else {
+                const dia = primeiro;
+                const mes = segundo;
+                const dataObj = new Date(ano, mes - 1, dia);
+                if (dataObj.getFullYear() === ano && 
+                    dataObj.getMonth() === (mes - 1) && 
+                    dataObj.getDate() === dia &&
+                    ano >= 1900 && ano <= 2100) {
+                    return String(ano).padStart(4, '0') + '-' + 
+                           String(mes).padStart(2, '0') + '-' + 
+                           String(dia).padStart(2, '0');
+                }
+            }
+        }
+        
+        if (data.match(/^\d{4}-\d{2}-\d{2}$/)) {
+            const partes = data.split('-');
+            const ano = parseInt(partes[0], 10);
+            const mes = parseInt(partes[1], 10);
+            const dia = parseInt(partes[2], 10);
+            
+            const dataObj = new Date(ano, mes - 1, dia);
+            if (dataObj.getFullYear() === ano && 
+                dataObj.getMonth() === (mes - 1) && 
+                dataObj.getDate() === dia) {
+                return data;
+            }
+        }
+        
+        return '';
+    }
+    
+    // Inicializar classes de status ao carregar a página
+    $('.status-select').each(function() {
+        const $select = $(this);
+        const valorAtual = $select.val();
+        $select.removeClass('status-rascunho status-publicado status-expirado status-arquivado');
+        $select.addClass('status-' + valorAtual);
+        $select.data('status-original', valorAtual); // Salvar status original
+    });
+    
+    // Event listener para mudança de status
+    $(document).on('change', '.status-select', function(e) {
+        const $select = $(this);
+        const desafioId = $select.data('desafio-id');
+        const novoStatus = $select.val();
+        
+        if (!desafioId || !novoStatus) {
+            return;
+        }
+        
+        // Salvar status anterior ANTES de fazer a mudança
+        const statusAnterior = $select.data('status-original');
+        $select.data('status-original', novoStatus); // Atualizar o status original para o novo status
+        
+        // Atualizar classe visual imediatamente
+        $select.removeClass('status-rascunho status-publicado status-expirado status-arquivado');
+        $select.addClass('status-' + novoStatus);
+        
+        // Atualizar status via API
+        atualizarStatusDesafio(desafioId, novoStatus, $select, statusAnterior);
+    });
+    
+    // Função para atualizar status do desafio
+    function atualizarStatusDesafio(desafioId, novoStatus, $selectElement, statusAnterior) {
+        const url = 'dashboard/api/desafio/' + desafioId + '/status/direct';
+        const body = JSON.stringify({ status: novoStatus });
+        
+        fetch(url, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'Accept': 'application/json'
+            },
+            body: body
+        })
+        .then(response => {
+            if (!response.ok) {
+                return response.json().then(err => {
+                    throw new Error(err.message || 'Erro HTTP: ' + response.status);
+                });
+            }
+            return response.json();
+        })
+        .then(data => {
+            if (data.success) {
+                // Status atualizado com sucesso, a classe já foi atualizada
+                // O status-original já foi atualizado no evento 'change'
+            } else {
+                // Reverter para status anterior em caso de erro
+                if ($selectElement && statusAnterior) {
+                    $selectElement.val(statusAnterior);
+                    $selectElement.removeClass('status-rascunho status-publicado status-expirado status-arquivado');
+                    $selectElement.addClass('status-' + statusAnterior);
+                    $selectElement.data('status-original', statusAnterior); // Reverter status original
+                }
+                Swal.fire({
+                    title: 'Erro!',
+                    text: data.message || 'Erro ao atualizar status',
+                    icon: 'error',
+                    confirmButtonText: 'OK'
+                });
+            }
+        })
+        .catch(error => {
+            console.error('Erro ao atualizar status:', error);
+            // Reverter para status anterior em caso de erro
+            if ($selectElement && statusAnterior) {
+                $selectElement.val(statusAnterior);
+                $selectElement.removeClass('status-rascunho status-publicado status-expirado status-arquivado');
+                $selectElement.addClass('status-' + statusAnterior);
+                $selectElement.data('status-original', statusAnterior); // Reverter status original
+            }
+            Swal.fire({
+                title: 'Erro!',
+                text: 'Erro ao atualizar status: ' + (error.message || 'Erro desconhecido'),
+                icon: 'error',
+                confirmButtonText: 'OK'
+            });
+        });
+    }
+        });
+    }
+    
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', initChallenge);
+    } else {
+        initChallenge();
+    }
+})();
+
+// Função de ordenação de tabelas
+(function() {
+    function initTableSorting() {
+        const tables = document.querySelectorAll('.data-table');
+        
+        tables.forEach(function(table) {
+            const tbody = table.querySelector('tbody');
+            if (!tbody) return;
+            
+            const sortableHeaders = table.querySelectorAll('thead th.sortable');
+            
+            sortableHeaders.forEach(function(header, index) {
+                header.style.cursor = 'pointer';
+                
+                header.addEventListener('click', function() {
+                    const icon = this.querySelector('.sort-icon');
+                    if (!icon) return;
+                    
+                    let isAscending = false;
+                    if (icon.classList.contains('fa-sort-up')) {
+                        isAscending = true;
+                    } else if (icon.classList.contains('fa-sort-down')) {
+                        isAscending = false;
+                    }
+                    
+                    sortableHeaders.forEach(function(otherHeader) {
+                        const otherIcon = otherHeader.querySelector('.sort-icon');
+                        if (otherIcon) {
+                            otherIcon.classList.remove('fa-sort-up', 'fa-sort-down');
+                            otherIcon.classList.add('fa-sort');
+                        }
+                    });
+                    
+                    const newOrder = !isAscending;
+                    
+                    icon.classList.remove('fa-sort', 'fa-sort-up', 'fa-sort-down');
+                    icon.classList.add(newOrder ? 'fa-sort-up' : 'fa-sort-down');
+                    
+                    const rows = Array.from(tbody.querySelectorAll('tr'));
+                    
+                    rows.sort(function(a, b) {
+                        const aCell = a.cells[index];
+                        const bCell = b.cells[index];
+                        
+                        if (!aCell || !bCell) return 0;
+                        
+                        let aText = aCell.textContent.trim();
+                        let bText = bCell.textContent.trim();
+                        
+                        const aNum = parseFloat(aText.replace(/[^\d.-]/g, ''));
+                        const bNum = parseFloat(bText.replace(/[^\d.-]/g, ''));
+                        
+                        if (!isNaN(aNum) && !isNaN(bNum)) {
+                            return newOrder ? aNum - bNum : bNum - aNum;
+                        }
+                        
+                        aText = aText.toLowerCase();
+                        bText = bText.toLowerCase();
+                        
+                        if (newOrder) {
+                            return aText.localeCompare(bText, 'pt', { numeric: true });
+                        } else {
+                            return bText.localeCompare(aText, 'pt', { numeric: true });
+                        }
+                    });
+                    
+                    rows.forEach(function(row) {
+                        tbody.appendChild(row);
+                    });
+                });
+            });
+        });
+    }
+    
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', initTableSorting);
+    } else {
+        initTableSorting();
+    }
+})();
+</script>
+{% endblock %}

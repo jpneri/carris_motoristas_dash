@@ -1,0 +1,71 @@
+/* Estilos partilhados — jogos em mobile (Tetris, Cobra) */
+
+html.jogos-game-active,
+html.jogos-game-active body {
+    height: 100%;
+    max-height: 100%;
+    overflow: hidden;
+    overscroll-behavior: none;
+    -webkit-text-size-adjust: 100%;
+}
+
+html.jogos-game-active body {
+    position: fixed;
+    width: 100%;
+    left: 0;
+    top: 0;
+    touch-action: manipulation;
+}
+
+.jogos-wrap--tetris,
+.jogos-wrap--cobra {
+    height: 100dvh;
+    max-height: 100dvh;
+    min-height: 0;
+    overflow: hidden;
+    overscroll-behavior: none;
+    -webkit-overflow-scrolling: auto;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+    align-items: stretch;
+    touch-action: none;
+}
+
+.tetris-back,
+.cobra-back {
+    align-self: flex-start;
+    width: auto;
+    max-width: 100%;
+}
+
+.jogos-wrap--tetris .tetris-sidebar,
+.jogos-wrap--tetris .tetris-next-preview,
+.jogos-wrap--tetris .tetris-card,
+.jogos-wrap--cobra .cobra-results,
+.jogos-wrap--cobra .cobra-results__panel {
+    touch-action: none;
+}
+
+.jogos-wrap--tetris a,
+.jogos-wrap--cobra a,
+.jogos-wrap--tetris button,
+.jogos-wrap--cobra button,
+.jogos-wrap--tetris .tetris-card,
+.jogos-wrap--cobra .cobra-results,
+.jogos-wrap--cobra .cobra-results__panel {
+    -webkit-tap-highlight-color: transparent;
+}
+
+.jogos-wrap--tetris .tetris-back,
+.jogos-wrap--cobra .cobra-btn,
+.jogos-wrap--cobra .cobra-back {
+    user-select: none;
+    -webkit-user-select: none;
+}
+
+.jogos-wrap--tetris .tetris-canvas-wrap,
+.jogos-wrap--cobra .cobra-canvas-wrap,
+.jogos-wrap--cobra .cobra-stage {
+    touch-action: none;
+}

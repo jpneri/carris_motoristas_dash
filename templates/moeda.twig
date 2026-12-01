@@ -1,0 +1,131 @@
+{% extends "base.twig" %}
+
+{% block content %}
+<!-- Start - Page Title & Breadcrumb -->
+<div class="page-title">
+	<nav aria-label="breadcrumb">
+		<ol class="breadcrumb">
+			<li class="breadcrumb-item">
+				<a href="/">Admin</a>
+			</li>
+			<li class="breadcrumb-item">
+				<a href="/recompensa">Recompensas</a>
+			</li>
+			<li class="breadcrumb-item active" aria-current="page"><strong>Moedas</strong></li>
+		</ol>
+	</nav>
+</div>
+<!-- End - Page Title & Breadcrumb -->
+
+<div class="container-fluid">
+    <!-- Bloco Principal -->
+    <div class="main-block">
+        <!-- Header com Título -->
+        <div class="header-section">
+            <h1 class="page-title">Moedas</h1>
+        </div>
+
+        <!-- Cards de Moedas -->
+        <div class="row" style="margin-top: 32px; row-gap: 32px; column-gap: 32px;">
+            <!-- Card Moeda Prata -->
+            <div class="col-12 col-md-6 col-lg-4" style="padding-left: 0; padding-right: 0;">
+                <div style="max-width: 340px; min-height: 400px; margin: 0 0 20px 0; background: #ffffff; border-radius: 16px; padding: 32px 32px 28px 32px; box-shadow: 0 8px 24px rgba(15, 23, 42, 0.08);">
+                <!-- Ícone -->
+                <div style="display: flex; justify-content: center; margin-bottom: 20px;">
+                    <div style="width: 80px; height: 80px; border-radius: 50%; background: #f8f9fa; display: flex; align-items: center; justify-content: center;">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="50" height="50" viewBox="0 0 24 24" fill="none">
+                            <circle cx="12" cy="12" r="10" fill="#9CA3AF" stroke="#6B7280" stroke-width="2"/>
+                            <path d="M12 6V18M6 12H18" stroke="white" stroke-width="2" stroke-linecap="round"/>
+                        </svg>
+                    </div>
+                </div>
+                
+                <!-- Título -->
+                <h2 style="text-align: center; font-size: 28px; font-weight: 700; margin: 0 0 6px 0; color: #111827;">Moeda Prata</h2>
+                
+                <!-- Expira em -->
+                <p style="text-align: center; color: #6b7280; font-size: 14px; margin: 0 0 28px 0;">Expira em 3 meses</p>
+                
+                <!-- Estatísticas -->
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px;">
+                    <div style="background: #f3f4f6; border-radius: 10px; padding: 14px 18px; text-align: center;">
+                        <div style="font-size: 26px; font-weight: 700; color: #111827; margin-bottom: 4px; letter-spacing: 0.02em;">
+                            {{ estatisticas_prata.distribuidos|number_format(0, ',', '.') }}
+                        </div>
+                        <div style="font-size: 12px; color: #6b7280;">Distribuídos</div>
+                    </div>
+                    <div style="background: #f3f4f6; border-radius: 10px; padding: 14px 18px; text-align: center;">
+                        <div style="font-size: 26px; font-weight: 700; color: #111827; margin-bottom: 4px; letter-spacing: 0.02em;">
+                            {{ estatisticas_prata.guardados|number_format(0, ',', '.') }}
+                        </div>
+                        <div style="font-size: 12px; color: #6b7280;">Guardados</div>
+                    </div>
+                    <div style="background: #f3f4f6; border-radius: 10px; padding: 14px 18px; text-align: center;">
+                        <div style="font-size: 26px; font-weight: 700; color: #111827; margin-bottom: 4px; letter-spacing: 0.02em;">
+                            {{ estatisticas_prata.expirados|number_format(0, ',', '.') }}
+                        </div>
+                        <div style="font-size: 12px; color: #6b7280;">Expirados</div>
+                    </div>
+                    <div style="background: #f3f4f6; border-radius: 10px; padding: 14px 18px; text-align: center;">
+                        <div style="font-size: 26px; font-weight: 700; color: #111827; margin-bottom: 4px; letter-spacing: 0.02em;">
+                            {{ estatisticas_prata.gastos|number_format(0, ',', '.') }}
+                        </div>
+                        <div style="font-size: 12px; color: #6b7280;">Gastos</div>
+                    </div>
+                </div>
+                </div>
+            </div>
+
+            <!-- Card Moeda Ouro -->
+            <div class="col-12 col-md-6 col-lg-4">
+                <div style="max-width: 340px; min-height: 400px; margin: 0 0 20px 0; background: #ffffff; border-radius: 16px; padding: 32px 32px 28px 32px; box-shadow: 0 8px 24px rgba(15, 23, 42, 0.08);">
+                <!-- Ícone -->
+                <div style="display: flex; justify-content: center; margin-bottom: 20px;">
+                    <div style="width: 80px; height: 80px; border-radius: 50%; background: #FEF3C7; display: flex; align-items: center; justify-content: center;">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="50" height="50" viewBox="0 0 24 24" fill="none">
+                            <circle cx="12" cy="12" r="10" fill="#FCD34D" stroke="#F59E0B" stroke-width="2"/>
+                            <path d="M12 6V18M6 12H18" stroke="white" stroke-width="2" stroke-linecap="round"/>
+                        </svg>
+                    </div>
+                </div>
+                
+                <!-- Título -->
+                <h2 style="text-align: center; font-size: 28px; font-weight: 700; margin: 0 0 6px 0; color: #111827;">Moeda Ouro</h2>
+                
+                <!-- Expira em -->
+                <p style="text-align: center; color: #6b7280; font-size: 14px; margin: 0 0 28px 0;">Expira em 6 meses</p>
+                
+                <!-- Estatísticas -->
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px;">
+                    <div style="background: #FEF3C7; border-radius: 10px; padding: 14px 18px; text-align: center;">
+                        <div style="font-size: 26px; font-weight: 700; color: #111827; margin-bottom: 4px; letter-spacing: 0.02em;">
+                            {{ estatisticas_ouro.distribuidos|number_format(0, ',', '.') }}
+                        </div>
+                        <div style="font-size: 12px; color: #6b7280;">Distribuídos</div>
+                    </div>
+                    <div style="background: #FEF3C7; border-radius: 10px; padding: 14px 18px; text-align: center;">
+                        <div style="font-size: 26px; font-weight: 700; color: #111827; margin-bottom: 4px; letter-spacing: 0.02em;">
+                            {{ estatisticas_ouro.guardados|number_format(0, ',', '.') }}
+                        </div>
+                        <div style="font-size: 12px; color: #6b7280;">Guardados</div>
+                    </div>
+                    <div style="background: #FEF3C7; border-radius: 10px; padding: 14px 18px; text-align: center;">
+                        <div style="font-size: 26px; font-weight: 700; color: #111827; margin-bottom: 4px; letter-spacing: 0.02em;">
+                            {{ estatisticas_ouro.expirados|number_format(0, ',', '.') }}
+                        </div>
+                        <div style="font-size: 12px; color: #6b7280;">Expirados</div>
+                    </div>
+                    <div style="background: #FEF3C7; border-radius: 10px; padding: 14px 18px; text-align: center;">
+                        <div style="font-size: 26px; font-weight: 700; color: #111827; margin-bottom: 4px; letter-spacing: 0.02em;">
+                            {{ estatisticas_ouro.gastos|number_format(0, ',', '.') }}
+                        </div>
+                        <div style="font-size: 12px; color: #6b7280;">Gastos</div>
+                    </div>
+                </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+

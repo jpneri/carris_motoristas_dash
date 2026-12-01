@@ -1,0 +1,31 @@
+# Segredos
+.env
+.env.*
+!.env.example
+
+# Dependências / build
+/vendor/
+/demo/
+composer.phar
+
+# Runtime e dados
+/notificacoes/
+*.log
+*.csv
+
+# Dumps de banco (migrations continuam versionadas)
+sql/*.sql
+!sql/migrations/
+
+# Deploy/infra local
+pull.sh
+.user.ini
+verificar_php.php
+test_feedback.php
+
+# Artefatos locais
+*.bak
+*.backup
+.DS_Store
+.cursor/
+.vscode/

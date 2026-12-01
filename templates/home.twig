@@ -1,0 +1,43 @@
+{% extends "base.twig" %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <div class="jumbotron bg-primary text-white p-5 rounded">
+            <h1 class="display-4">{{ title }}</h1>
+            <p class="lead">{{ message }}</p>
+            <hr class="my-4">
+            <p>Sistema MVC completo com Slim Framework, Twig e Bootstrap</p>
+            <a class="btn btn-light btn-lg" href="/teste" role="button">Ir para Teste</a>
+        </div>
+    </div>
+</div>
+
+<div class="row mt-4">
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-body">
+                <h5 class="card-title">Slim Framework</h5>
+                <p class="card-text">Framework PHP micro para desenvolvimento de APIs e aplicações web.</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-body">
+                <h5 class="card-title">Twig</h5>
+                <p class="card-text">Motor de templates moderno, rápido e seguro para PHP.</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-body">
+                <h5 class="card-title">Bootstrap</h5>
+                <p class="card-text">Framework CSS para desenvolvimento responsivo e mobile-first.</p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+

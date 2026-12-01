@@ -1,0 +1,247 @@
+/* Tetris — layout mockup (campo + sidebar) */
+
+:root {
+    --tetris-ui-reserve: 8rem;
+    --tetris-card-bg: #2c2c2e;
+    --tetris-divider: rgba(255, 255, 255, 0.12);
+}
+
+.jogos-wrap--tetris {
+    width: 100%;
+    max-width: 420px;
+    margin: 0 auto;
+    padding: max(0.75rem, env(safe-area-inset-top, 0)) 1.25rem max(1rem, env(safe-area-inset-bottom, 0));
+    display: flex;
+    flex-direction: column;
+    box-sizing: border-box;
+}
+
+.jogos-main--tetris {
+    flex: 1;
+    min-height: 0;
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+}
+
+.tetris-back {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    color: #fff;
+    text-decoration: none;
+    font-size: 1rem;
+    margin-bottom: 0.75rem;
+    flex-shrink: 0;
+}
+
+.tetris-back:hover { color: #ccc; }
+
+.tetris-back__chevron {
+    font-size: 1.1rem;
+    line-height: 1;
+}
+
+.tetris-play-row {
+    display: flex;
+    flex-direction: row;
+    align-items: stretch;
+    gap: 0.65rem;
+    flex: 1 1 auto;
+    min-height: 0;
+    width: 100%;
+    overflow: hidden;
+}
+
+.tetris-board-col {
+    flex: 1 1 62%;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+}
+
+.tetris-canvas-wrap {
+    position: relative;
+    flex: 1;
+    min-height: 12rem;
+    background: #000;
+    touch-action: none;
+    overflow: hidden;
+}
+
+#tetris-canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+}
+
+.tetris-overlay {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.75rem;
+    background: rgba(0, 0, 0, 0.75);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s;
+    z-index: 2;
+    padding: 1rem;
+    cursor: pointer;
+}
+
+.tetris-overlay.is-visible {
+    opacity: 1;
+    pointer-events: auto;
+}
+
+.tetris-overlay__title {
+    margin: 0;
+    font-size: 1.2rem;
+    font-weight: 600;
+    color: #fff;
+    text-align: center;
+}
+
+.tetris-overlay__sub {
+    margin: 0;
+    font-size: 0.85rem;
+    color: #aaa;
+    text-align: center;
+}
+
+.tetris-sidebar {
+    flex: 0 0 38%;
+    max-width: 9.5rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    min-height: 0;
+}
+
+.tetris-next__title {
+    margin: 0 0 0.25rem;
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: #fff;
+}
+
+.tetris-next-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+    margin-bottom: 0.35rem;
+}
+
+.tetris-next-preview {
+    background: #000;
+    border-radius: 6px;
+    width: 100%;
+    aspect-ratio: 1;
+    max-height: 3.5rem;
+}
+
+.tetris-card {
+    background: var(--tetris-card-bg);
+    border-radius: 12px;
+    padding: 0.55rem 0.65rem;
+    flex-shrink: 0;
+}
+
+.tetris-card__label {
+    display: block;
+    font-size: 0.7rem;
+    color: rgba(255, 255, 255, 0.85);
+    margin-bottom: 0.35rem;
+}
+
+.tetris-card__divider {
+    height: 1px;
+    background: var(--tetris-divider);
+    margin-bottom: 0.4rem;
+}
+
+.tetris-card__value {
+    font-size: 1.35rem;
+    font-weight: 700;
+    color: #fff;
+    font-variant-numeric: tabular-nums;
+    line-height: 1.1;
+}
+
+.tetris-card__value--sm {
+    font-size: 1.1rem;
+}
+
+.tetris-card--points .tetris-card__value-row {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.35rem;
+}
+
+.tetris-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 2.75rem;
+    padding: 0.15rem 0.45rem;
+    background: #00e676;
+    color: #0a0a0a;
+    font-size: 0.7rem;
+    font-weight: 700;
+    border-radius: 999px;
+}
+
+.tetris-highscore {
+    margin: 0.5rem 0 0;
+    font-size: 0.75rem;
+    color: #666;
+    text-align: center;
+}
+
+.tetris-highscore strong {
+    color: #888;
+}
+
+@media (max-width: 359px) {
+    .tetris-play-row {
+        flex-direction: column;
+        max-height: none;
+    }
+
+    .tetris-sidebar {
+        flex: 0 0 auto;
+        max-width: 100%;
+        flex-direction: row;
+        flex-wrap: wrap;
+        align-items: flex-start;
+    }
+
+    .tetris-next-block {
+        width: 100%;
+    }
+
+    .tetris-next-list {
+        flex-direction: row;
+    }
+
+    .tetris-next-preview {
+        max-height: 2.5rem;
+        max-width: 3rem;
+    }
+
+    .tetris-card {
+        flex: 1 1 30%;
+        min-width: 5rem;
+    }
+}
+
+@media (hover: none) and (pointer: coarse) {
+    .tetris-highscore {
+        margin-top: 0.35rem;
+    }
+}

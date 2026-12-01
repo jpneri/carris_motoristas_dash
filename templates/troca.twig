@@ -1,0 +1,1955 @@
+{% extends "base.twig" %}
+
+{% block content %}
+<!-- Start - Page Title & Breadcrumb -->
+<div class="page-title">
+	<nav aria-label="breadcrumb">
+		<ol class="breadcrumb">
+			<li class="breadcrumb-item">
+				<a href="/">Admin</a>
+			</li>
+			<li class="breadcrumb-item">
+				<a href="/recompensa">Recompensas</a>
+			</li>
+			<li class="breadcrumb-item active" aria-current="page"><strong>Trocas</strong></li>
+		</ol>
+	</nav>
+</div>
+<!-- End - Page Title & Breadcrumb -->
+
+<div class="container-fluid">
+    <!-- Bloco Principal -->
+    <div class="main-block">
+        <!-- Header com Título e Botão -->
+        <div class="header-section">
+            <h1 class="page-title">Trocas</h1>
+            <button type="button" class="btn-new-user" data-bs-toggle="offcanvas" data-bs-target="#offcanvasTroca">
+                + Nova Troca
+            </button>
+        </div>
+
+        <!-- Seção de Filtros -->
+        <div class="filters-section">
+            <div class="filter-row">
+                <div class="filter-group">
+                    <label class="filter-label">Recompensa</label>
+                    <select class="filter-select" id="filtroRecompensa">
+                        <option value="">Todas</option>
+                        {% for recompensa in recompensas %}
+                        <option value="{{ recompensa.id }}" {% if filtros.recompensa_id == recompensa.id %}selected{% endif %}>{{ recompensa.nome }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="filter-group">
+                    <label class="filter-label">Tipo</label>
+                    <select class="filter-select" id="filtroTipo">
+                        <option value="">Todos</option>
+                        <option value="produto" {% if filtros.tipo == 'produto' %}selected{% endif %}>Produto</option>
+                        <option value="experiencia" {% if filtros.tipo == 'experiencia' %}selected{% endif %}>Experiência</option>
+                        <option value="servico" {% if filtros.tipo == 'servico' %}selected{% endif %}>Serviço</option>
+                    </select>
+                </div>
+                <div class="filter-group">
+                    <label class="filter-label">Categoria</label>
+                    <select class="filter-select" id="filtroCategoria">
+                        <option value="">Todas</option>
+                        {% for categoria in categorias %}
+                        <option value="{{ categoria.id }}" {% if filtros.categoria_id == categoria.id %}selected{% endif %}>{{ categoria.nome }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="filter-group">
+                    <label class="filter-label">Status</label>
+                    <select class="filter-select" id="filtroStatus">
+                        <option value="">Todos</option>
+                        <option value="disponivel" {% if filtros.status == 'disponivel' %}selected{% endif %}>Disponível</option>
+                        <option value="confirmada" {% if filtros.status == 'confirmada' %}selected{% endif %}>Confirmada</option>
+                        <option value="pendente" {% if filtros.status == 'pendente' %}selected{% endif %}>Pendente</option>
+                        <option value="retirada" {% if filtros.status == 'retirada' %}selected{% endif %}>Retirada</option>
+                    </select>
+                </div>
+                <div class="filter-actions">
+                    <button type="button" class="btn btn-apply" id="btnAplicarFiltros">Aplicar</button>
+                    <button type="button" class="btn btn-cancel" id="btnCancelarFiltros">Cancelar</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tabela de Dados -->
+        <div class="table-section">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th class="sortable">
+                            Data
+                            <i class="fas fa-sort sort-icon"></i>
+                        </th>
+                        <th class="sortable">
+                            Expira em
+                            <i class="fas fa-sort sort-icon"></i>
+                        </th>
+                        <th class="sortable">
+                            Recompensa
+                            <i class="fas fa-sort sort-icon"></i>
+                        </th>
+                        <th class="sortable">
+                            Tipo
+                            <i class="fas fa-sort sort-icon"></i>
+                        </th>
+                        <th class="sortable">
+                            Utilizador
+                            <i class="fas fa-sort sort-icon"></i>
+                        </th>
+                        <th class="sortable">
+                            Operador
+                            <i class="fas fa-sort sort-icon"></i>
+                        </th>
+                        <th class="sortable">
+                            Status
+                            <i class="fas fa-sort sort-icon"></i>
+                        </th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% if trocas is empty %}
+                    <tr>
+                        <td colspan="7" style="text-align: center; padding: 40px; color: #6c757d;">
+                            Nenhuma troca encontrada.
+                        </td>
+                    </tr>
+                    {% else %}
+                    {% for troca in trocas %}
+                    <tr class="troca-row-clickable" data-troca-id="{{ troca.id }}" style="cursor: pointer;">
+                        <td>
+                            {% if troca.data %}
+                                {{ troca.data_formatada|default(troca.data|date('d/m/Y')) }}
+                            {% else %}
+                                -
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if troca.expira_em %}
+                                {{ troca.expira_em_formatada|default(troca.expira_em|date('d/m/Y')) }}
+                            {% elseif troca.recompensa_data_expiracao %}
+                                {{ troca.recompensa_data_expiracao|date('d/m/Y') }}
+                            {% elseif troca.expira_em_formatada %}
+                                {{ troca.expira_em_formatada }}
+                            {% else %}
+                                -
+                            {% endif %}
+                        </td>
+                        <td>
+                            {{ troca.recompensa_nome|default(troca.recompensa|default('-')) }}
+                        </td>
+                        <td>
+                            {% if troca.recompensa_tipo %}
+                                {% if troca.recompensa_tipo == 'produto' %}
+                                    Produto
+                                {% elseif troca.recompensa_tipo == 'experiencia' %}
+                                    Experiência
+                                {% elseif troca.recompensa_tipo == 'servico' %}
+                                    Serviço
+                                {% else %}
+                                    {{ troca.recompensa_tipo|capitalize }}
+                                {% endif %}
+                            {% else %}
+                                {{ troca.tipo|default('-')|capitalize }}
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if troca.usuario_nome %}
+                                {{ troca.usuario_nome }}
+                            {% else %}
+                                Todos
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if troca.operador_nome %}
+                                {{ troca.operador_nome }}
+                            {% elseif troca.operador_id_final is defined and troca.operador_id_final is null %}
+                                Todas
+                            {% else %}
+                                Todas
+                            {% endif %}
+                        </td>
+                        <td style="position: relative;">
+                            <div class="status-menu-container" style="position: relative; display: inline-block;">
+                                    {% set status = troca.status|default('pendente')|lower %}
+                                    {% if status == 'disponivel' or status == 'disponível' %}
+                                    <button type="button" class="badge badge-blue badge-with-dropdown" data-id="{{ troca.id }}" data-status="{{ troca.status|default('pendente') }}" onclick="event.stopPropagation(); toggleStatusMenu(this, event);">
+                                        Disponível <i class="fas fa-chevron-down" style="margin-left: 6px; font-size: 10px;"></i>
+                                    </button>
+                                    {% elseif status == 'confirmada' %}
+                                    <button type="button" class="badge badge-green badge-with-dropdown" data-id="{{ troca.id }}" data-status="{{ troca.status|default('pendente') }}" onclick="event.stopPropagation(); toggleStatusMenu(this, event);">
+                                        Confirmada <i class="fas fa-chevron-down" style="margin-left: 6px; font-size: 10px;"></i>
+                                    </button>
+                                    {% elseif status == 'pendente' %}
+                                    <button type="button" class="badge badge-red badge-with-dropdown" data-id="{{ troca.id }}" data-status="{{ troca.status|default('pendente') }}" onclick="event.stopPropagation(); toggleStatusMenu(this, event);">
+                                        Pendente <i class="fas fa-chevron-down" style="margin-left: 6px; font-size: 10px;"></i>
+                                    </button>
+                                    {% elseif status == 'retirada' %}
+                                    <button type="button" class="badge badge-yellow badge-with-dropdown" data-id="{{ troca.id }}" data-status="{{ troca.status|default('pendente') }}" onclick="event.stopPropagation(); toggleStatusMenu(this, event);">
+                                        Retirada <i class="fas fa-chevron-down" style="margin-left: 6px; font-size: 10px;"></i>
+                                    </button>
+                                    {% else %}
+                                    <button type="button" class="badge badge-gray badge-with-dropdown" data-id="{{ troca.id }}" data-status="{{ troca.status|default('pendente') }}" onclick="event.stopPropagation(); toggleStatusMenu(this, event);">
+                                        {{ status|capitalize }} <i class="fas fa-chevron-down" style="margin-left: 6px; font-size: 10px;"></i>
+                                    </button>
+                                {% endif %}
+                                    <div class="status-dropdown-menu">
+                                    <div class="status-menu-item" data-status="disponivel" onclick="changeStatus({{ troca.id }}, 'disponivel', this, event);">
+                                        Disponível
+                                    </div>
+                                        <div class="status-menu-item" data-status="pendente" onclick="changeStatus({{ troca.id }}, 'pendente', this, event);">
+                                            Pendente
+                                        </div>
+                                        <div class="status-menu-item" data-status="confirmada" onclick="changeStatus({{ troca.id }}, 'confirmada', this, event);">
+                                            Confirmada
+                                        </div>
+                                        <div class="status-menu-item" data-status="retirada" onclick="changeStatus({{ troca.id }}, 'retirada', this, event);">
+                                            Retirada
+                                    </div>
+                                </div>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                    {% endif %}
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Paginação -->
+        {% if paginacao.total > 0 %}
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 20px; padding: 20px 32px; background: white; border-top: 1px solid #e9ecef;">
+            <div style="color: #6c757d; font-size: 14px;">
+                Mostrando {{ ((paginacao.pagina - 1) * paginacao.por_pagina) + 1 }} a {{ paginacao.pagina * paginacao.por_pagina > paginacao.total ? paginacao.total : paginacao.pagina * paginacao.por_pagina }} de {{ paginacao.total }} entradas
+            </div>
+            <div style="display: flex; gap: 8px; align-items: center;">
+                {% if paginacao.pagina > 1 %}
+                <a href="?pagina={{ paginacao.pagina - 1 }}" class="btn-pagination">
+                    <i class="fas fa-chevron-left"></i>
+                </a>
+                {% else %}
+                <span class="btn-pagination disabled">
+                    <i class="fas fa-chevron-left"></i>
+                </span>
+                {% endif %}
+                
+                {% for i in 1..paginacao.total_paginas %}
+                    {% if paginacao.total_paginas <= 5 %}
+                        {# Mostrar todas as páginas se houver 5 ou menos #}
+                        {% if i == paginacao.pagina %}
+                            <span class="btn-pagination active">{{ i }}</span>
+                        {% else %}
+                            <a href="?pagina={{ i }}" class="btn-pagination">{{ i }}</a>
+                        {% endif %}
+                    {% elseif i == 1 or i == paginacao.total_paginas %}
+                        {# Sempre mostrar primeira e última página #}
+                        {% if i == paginacao.pagina %}
+                            <span class="btn-pagination active">{{ i }}</span>
+                        {% else %}
+                            <a href="?pagina={{ i }}" class="btn-pagination">{{ i }}</a>
+                        {% endif %}
+                    {% elseif (i >= paginacao.pagina - 1 and i <= paginacao.pagina + 1) %}
+                        {# Mostrar 1 página antes e depois da atual (máximo 3 páginas) #}
+                        {% if i == paginacao.pagina %}
+                            <span class="btn-pagination active">{{ i }}</span>
+                        {% else %}
+                            <a href="?pagina={{ i }}" class="btn-pagination">{{ i }}</a>
+                        {% endif %}
+                    {% elseif (i == 2 and paginacao.pagina > 3) or (i == paginacao.total_paginas - 1 and paginacao.pagina < paginacao.total_paginas - 2) %}
+                        {# Mostrar ellipsis quando necessário #}
+                        <span class="btn-pagination disabled">...</span>
+                    {% endif %}
+                {% endfor %}
+                
+                {% if paginacao.pagina < paginacao.total_paginas %}
+                <a href="?pagina={{ paginacao.pagina + 1 }}" class="btn-pagination">
+                    <i class="fas fa-chevron-right"></i>
+                </a>
+                {% else %}
+                <span class="btn-pagination disabled">
+                    <i class="fas fa-chevron-right"></i>
+                </span>
+                {% endif %}
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Modal de Nova Troca -->
+<div class="offcanvas offcanvas-end custom-offcanvas" tabindex="-1" id="offcanvasTroca">
+    <div class="offcanvas-header">
+        <h2 class="modal-title">Nova Troca</h2>
+        <button type="button" class="btn-close-custom" data-bs-dismiss="offcanvas" aria-label="Close">
+            <i class="fa-solid fa-xmark"></i>
+        </button>
+    </div>
+    <div class="offcanvas-body">
+        <form id="formTroca">
+            <!-- Tipo e Categoria -->
+            <div class="form-row-inline">
+                <div class="form-group">
+                    <label for="tipo" class="form-label">Tipo<span class="required">*</span></label>
+                    <select class="form-control" id="tipo" required>
+                        <option value="">Selecione um tipo primeiro</option>
+                        <option value="produto">Produto</option>
+                        <option value="servico">Serviço</option>
+                        <option value="experiencia">Experiência</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="categoria_id" class="form-label">Categoria<span class="required">*</span></label>
+                    <select class="form-control" id="categoria_id" required disabled>
+                        <option value="">Selecione um tipo primeiro</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Recompensa -->
+            <div class="form-group">
+                <label for="recompensa_id" class="form-label">Recompensa<span class="required">*</span></label>
+                <select class="form-control" id="recompensa_id" required disabled>
+                    <option value="">Selecione uma categoria primeiro</option>
+                </select>
+            </div>
+
+            <!-- Valor original da Recompensa e Qual Moeda? -->
+            <div class="form-row-inline">
+                <div class="form-group">
+                    <label for="valor_original" class="form-label">Valor original da Recompensa</label>
+                    <input type="number" class="form-control" id="valor_original" placeholder="0" value="0" min="0" readonly style="background-color: #e9ecef;">
+                </div>
+                <div class="form-group">
+                    <label for="moeda" class="form-label">Qual Moeda?</label>
+                    <select class="form-control" id="moeda" disabled style="background-color: #e9ecef;">
+                        <option value="ouro">Ouro</option>
+                        <option value="prata">Prata</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Valor final da Recompensa -->
+            <div class="form-group">
+                <label for="valor_final" class="form-label">Valor final da Recompensa</label>
+                <input type="number" class="form-control" id="valor_final" placeholder="0" value="0" min="0">
+            </div>
+
+            <!-- Operador -->
+            <div class="row">
+                <div class="col-12">
+                    <div class="form-group">
+                        <label for="operador_id" class="form-label">Operador<span class="required">*</span></label>
+                        <select class="selectpicker form-select" id="operador_id" name="operador_id" data-live-search="true" required>
+                            <option value="">Selecione um operador</option>
+                            {% if operadores_configurados %}
+                                {% for operador in operadores_configurados %}
+                                    <option value="{{ operador.id }}">{{ operador.nome }}</option>
+                                {% endfor %}
+                            {% endif %}
+                        </select>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Utilizador -->
+            <div class="row">
+                <div class="col-12">
+                    <div class="form-group">
+                        <label for="utilizador_id" class="form-label">Utilizador<span class="required">*</span></label>
+                        <select class="selectpicker form-select" id="utilizador_id" name="usuario_id" data-live-search="true" required disabled>
+                            <option value="">Selecione um operador primeiro</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Botões de Ação -->
+            <div class="form-actions">
+                <button type="button" class="btn btn-cancel" data-bs-dismiss="offcanvas">Cancelar</button>
+                <button type="submit" class="btn btn-register">Registrar</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<style>
+/* Garante que o botão de confirmação fique à esquerda no SweetAlert */
+.swal2-actions {
+    flex-direction: row-reverse !important;
+}
+.swal2-confirm {
+    margin-left: 8px !important; /* Espaçamento entre os botões */
+}
+
+/* Container e Layout */
+.container-fluid {
+    padding: 0;
+    background: #f5f5f5;
+    min-height: 100vh;
+}
+
+.main-block {
+    background: #ffffff;
+    border-radius: 8px;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+    margin: 20px;
+    overflow: hidden;
+}
+
+/* Header Section */
+.header-section {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 24px 32px;
+    border-bottom: 1px solid #e9ecef;
+    background: #ffffff;
+}
+
+.page-title {
+    font-size: 20px;
+    font-weight: 600;
+    color: #2c3e50;
+    margin: 0;
+    line-height: 1.2;
+}
+
+.btn-new-user {
+    background-color: #337ab7;
+    color: #ffffff;
+    border: none;
+    border-radius: 6px;
+    padding: 10px 20px;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    transition: background-color 0.2s ease;
+}
+
+.btn-new-user:hover {
+    background-color: #286090;
+}
+
+/* Seção de Filtros */
+.filters-section {
+    padding: 24px 32px;
+    background: #ffffff;
+    border-bottom: 1px solid #e9ecef;
+}
+
+.filter-row {
+    display: flex;
+    align-items: end;
+    gap: 20px;
+    flex-wrap: wrap;
+}
+
+.filter-group {
+    display: flex;
+    flex-direction: column;
+    min-width: 150px;
+    flex: 1;
+}
+
+.filter-label {
+    font-size: 14px;
+    font-weight: 600;
+    color: #495057;
+    margin-bottom: 8px;
+    line-height: 1.2;
+}
+
+.filter-input, .filter-select {
+    height: 40px;
+    border: 1px solid #ced4da;
+    border-radius: 6px;
+    padding: 0 12px;
+    font-size: 14px;
+    background-color: #ffffff;
+    color: #495057;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.filter-input:focus, .filter-select:focus {
+    border-color: #007bff;
+    outline: none;
+    box-shadow: 0 0 0 3px rgba(0, 123, 255, 0.1);
+}
+
+.filter-select {
+    cursor: pointer;
+    appearance: none !important;
+    -webkit-appearance: none !important;
+    -moz-appearance: none !important;
+    -ms-expand: none !important;
+    background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3e%3cpath stroke='%236b7280' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5' d='m6 8 4 4 4-4'/%3e%3c/svg%3e");
+    background-position: right 12px center;
+    background-repeat: no-repeat;
+    background-size: 16px;
+    padding-right: 40px;
+}
+
+.filter-select::-ms-expand {
+    display: none !important;
+}
+
+.filter-actions {
+    display: flex;
+    gap: 12px;
+    margin-left: auto;
+}
+
+.btn {
+    padding: 10px 20px;
+    border: none;
+    border-radius: 6px;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.btn-apply {
+    background-color: #337ab7;
+    color: #ffffff;
+}
+
+.btn-apply:hover {
+    background-color: #286090;
+}
+
+.btn-cancel {
+    background-color: #dc3545;
+    color: #ffffff;
+}
+
+.btn-cancel:hover {
+    background-color: #c82333;
+}
+
+/* Seção da Tabela */
+.table-section {
+    background: #ffffff;
+    overflow-x: auto;
+    overflow-y: visible;
+    position: relative;
+}
+
+.data-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 14px;
+}
+
+.data-table thead th {
+    background-color: #f8f9fa;
+    color: #495057;
+    font-weight: 600;
+    padding: 16px 24px;
+    text-align: left;
+    border-bottom: 2px solid #e9ecef;
+    position: relative;
+}
+
+.data-table tbody td {
+    padding: 16px 24px;
+    border-bottom: 1px solid #f8f9fa;
+    vertical-align: middle;
+    color: #495057;
+    position: relative;
+    overflow: visible;
+}
+
+.data-table tbody tr:hover {
+    background-color: #f8f9fa;
+}
+
+.data-table tbody tr.troca-row-clickable:hover {
+    background-color: #e9ecef;
+}
+
+/* Status Menu Dropdown */
+.status-menu-container {
+    position: relative;
+}
+
+.status-dropdown-menu {
+    position: fixed;
+    background: white;
+    border: 1px solid #e9ecef;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+    border-radius: 6px;
+    z-index: 1000;
+    min-width: 150px;
+    border-radius: 8px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+    min-width: 160px;
+    z-index: 9999;
+    margin-top: 4px;
+    overflow: hidden;
+    display: none;
+}
+
+.status-dropdown-menu.show {
+    display: block !important;
+}
+
+.status-menu-item {
+    padding: 12px 16px;
+    cursor: pointer;
+    font-size: 14px;
+    color: #495057;
+    transition: background-color 0.2s ease;
+    border: none;
+    background: none;
+    width: 100%;
+    text-align: left;
+}
+
+.status-menu-item:hover {
+    background-color: #f8f9fa;
+}
+
+.status-menu-item.status-menu-delete {
+    color: #dc3545;
+    font-weight: 500;
+}
+
+.status-menu-item.status-menu-delete:hover {
+    background-color: #fee2e2;
+}
+
+.status-menu-divider {
+    height: 1px;
+    background-color: #e9ecef;
+    margin: 4px 0;
+}
+
+/* Cabeçalhos com ordenação */
+.sortable {
+    cursor: pointer;
+    user-select: none;
+    position: relative;
+}
+
+.sort-icon {
+    margin-left: 8px;
+    color: #6c757d;
+    font-size: 12px;
+    opacity: 0.7;
+}
+
+.sortable:hover .sort-icon {
+    opacity: 1;
+}
+
+/* Badges de Status */
+.badge {
+    padding: 6px 12px;
+    border-radius: 12px;
+    font-size: 12px;
+    font-weight: 500;
+    display: inline-block;
+}
+
+.badge-with-dropdown {
+    cursor: pointer;
+    border: none;
+    display: inline-flex;
+    align-items: center;
+    transition: all 0.2s ease;
+    user-select: none;
+}
+
+.badge-with-dropdown:hover {
+    opacity: 0.9;
+    transform: translateY(-1px);
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+.badge-blue {
+    background-color: #DBEAFE;
+    color: #1E40AF;
+}
+
+.badge-green {
+    background-color: #D1FAE5;
+    color: #065F46;
+}
+
+.badge-red {
+    background-color: #FEE2E2;
+    color: #991B1B;
+}
+
+.badge-yellow {
+    background-color: #FEF3C7;
+    color: #92400E;
+}
+
+.badge-gray {
+    background-color: #F3F4F6;
+    color: #374151;
+}
+
+/* Botões de Ação */
+.action-buttons {
+    display: flex;
+    gap: 8px;
+    justify-content: center;
+}
+
+.user-actions {
+    position: relative;
+    z-index: 10;
+}
+
+.btn-action {
+    width: 32px;
+    height: 32px;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s ease;
+}
+
+.btn-action.btn-edit {
+    background-color: #007bff;
+    color: #ffffff;
+}
+
+.btn-action.btn-edit:hover {
+    background-color: #0056b3;
+}
+
+.btn-action.btn-delete {
+    background-color: #dc3545;
+    color: #ffffff;
+}
+
+.btn-action.btn-delete:hover {
+    background-color: #c82333;
+}
+
+.btn-action i {
+    font-size: 12px;
+}
+
+/* Action Buttons */
+.action-buttons {
+    display: flex;
+    gap: 8px;
+    justify-content: center;
+}
+
+.user-actions {
+    position: relative;
+    z-index: 10;
+}
+
+.btn-action {
+    width: 32px;
+    height: 32px;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s ease;
+}
+
+.btn-action.btn-edit {
+    background-color: #007bff;
+    color: #ffffff;
+}
+
+.btn-action.btn-edit:hover {
+    background-color: #0056b3;
+}
+
+.btn-action.btn-delete {
+    background-color: #dc3545;
+    color: #ffffff;
+}
+
+.btn-action.btn-delete:hover {
+    background-color: #c82333;
+}
+
+.btn-action i {
+    font-size: 12px;
+}
+
+.btn-action-menu {
+    background: transparent;
+    border: none;
+    color: #6c757d;
+    cursor: pointer;
+    padding: 6px 8px;
+    border-radius: 4px;
+    transition: all 0.2s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 16px;
+}
+
+.btn-action-menu:hover {
+    background-color: #f8f9fa;
+    color: #495057;
+}
+
+/* Paginação */
+.btn-pagination {
+    padding: 8px 12px;
+    border: 1px solid #e5e7eb;
+    background: white;
+    color: #374151;
+    text-decoration: none;
+    border-radius: 6px;
+    font-size: 14px;
+    transition: all 0.2s;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 36px;
+    height: 36px;
+}
+
+.btn-pagination:hover:not(.disabled):not(.active) {
+    background: #f3f4f6;
+    border-color: #d1d5db;
+}
+
+.btn-pagination.active {
+    background: #3B82F6;
+    color: white;
+    border-color: #3B82F6;
+}
+
+.btn-pagination.disabled {
+    color: #9ca3af;
+    cursor: not-allowed;
+    border-color: #e5e7eb;
+    background: white;
+}
+
+/* Modal offcanvas */
+.custom-offcanvas {
+    width: 650px !important;
+    background: #ffffff;
+}
+
+.offcanvas-header {
+    border-bottom: 1px solid #e9ecef;
+    padding: 1.5rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.modal-title {
+    font-size: 1.25rem;
+    font-weight: 600;
+    color: #2c3e50;
+    margin: 0;
+}
+
+.btn-close-custom {
+    width: 2rem;
+    height: 2rem;
+    background-color: #f8d7da;
+    border: none;
+    border-radius: 0.25rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #721c24;
+    cursor: pointer;
+}
+
+.btn-close-custom:hover {
+    background-color: #f5c6cb;
+}
+
+.offcanvas-body {
+    padding: 1.5rem;
+    overflow-y: auto;
+    max-height: calc(100vh - 80px);
+}
+
+/* Layout do formulário */
+.form-row-inline {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+    margin-bottom: 1rem;
+}
+
+.form-group {
+    margin-bottom: 1.5rem;
+}
+
+.form-label {
+    display: block;
+    font-weight: 600;
+    color: #2c3e50;
+    margin-bottom: 0.5rem;
+    font-size: 0.875rem;
+}
+
+.required {
+    color: #dc3545;
+    margin-left: 0.25rem;
+}
+
+.form-control {
+    width: 100%;
+    padding: 0.75rem;
+    border: 1px solid #ced4da;
+    border-radius: 0.375rem;
+    font-size: 0.875rem;
+    transition: border-color 0.15s ease-in-out, box-shadow 0.15s ease-in-out;
+    background-color: #ffffff;
+    color: #495057;
+}
+
+.form-control:focus {
+    border-color: #007bff;
+    outline: 0;
+    box-shadow: 0 0 0 0.2rem rgba(0, 123, 255, 0.25);
+}
+
+.form-control::placeholder {
+    color: #6c757d;
+}
+
+.form-control select,
+select.form-control {
+    appearance: none !important;
+    -webkit-appearance: none !important;
+    -moz-appearance: none !important;
+    -ms-expand: none !important;
+    cursor: pointer;
+    background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3e%3cpath stroke='%236b7280' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5' d='m6 8 4 4 4-4'/%3e%3c/svg%3e") !important;
+    background-position: right 12px center !important;
+    background-repeat: no-repeat !important;
+    background-size: 16px !important;
+    padding-right: 40px !important;
+}
+
+select.form-control::-ms-expand {
+    display: none !important;
+}
+
+/* Botões de ação */
+.form-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 1rem;
+    margin-top: 2rem;
+    padding-top: 1rem;
+    border-top: 1px solid #e9ecef;
+}
+
+.btn-cancel {
+    background-color: #f8d7da;
+    color: #721c24;
+    border: none;
+    padding: 0.75rem 1.5rem;
+    border-radius: 0.375rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background-color 0.15s ease-in-out;
+}
+
+.btn-cancel:hover {
+    background-color: #f5c6cb;
+}
+
+.btn-register {
+    background-color: #007bff;
+    color: #ffffff;
+    border: none;
+    padding: 0.75rem 1.5rem;
+    border-radius: 0.375rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background-color 0.15s ease-in-out;
+}
+
+.btn-register:hover {
+    background-color: #0056b3;
+}
+
+.btn-update {
+    background-color: #28a745;
+    color: #ffffff;
+}
+
+.btn-update:hover {
+    background-color: #218838;
+}
+</style>
+
+<script>
+// ============================================
+// FUNÇÕES DO MENU DE STATUS (ESCOPO GLOBAL)
+// ============================================
+
+function toggleStatusMenu(button, event) {
+    if (event) {
+        event.stopPropagation();
+    }
+    const menu = button.nextElementSibling;
+    if (!menu || !menu.classList.contains('status-dropdown-menu')) {
+        return;
+    }
+    
+    const allMenus = document.querySelectorAll('.status-dropdown-menu');
+    
+    // Fechar todos os outros menus
+    allMenus.forEach(m => {
+        if (m !== menu) {
+            m.classList.remove('show');
+        }
+    });
+    
+    // Toggle do menu atual
+    menu.classList.toggle('show');
+    
+    // Posicionar o menu abaixo do botão (após toggle para calcular corretamente)
+    if (menu.classList.contains('show')) {
+        const rect = button.getBoundingClientRect();
+        menu.style.top = (rect.bottom + 4) + 'px';
+        menu.style.left = rect.left + 'px';
+        menu.style.minWidth = Math.max(rect.width, 150) + 'px';
+    }
+}
+
+async function changeStatus(trocaId, novoStatus, element, event) {
+    if (event) {
+        event.stopPropagation();
+    }
+    // Fechar menu
+    const menu = element.closest('.status-dropdown-menu');
+    if (menu) {
+        menu.classList.remove('show');
+    }
+
+    if (typeof Swal !== 'undefined') {
+        Swal.fire({
+            title: 'Atualizando...',
+            text: 'Por favor, aguarde',
+            allowOutsideClick: false,
+            allowEscapeKey: false,
+            showConfirmButton: false,
+            didOpen: () => {
+                Swal.showLoading();
+            }
+        });
+    }
+
+    try {
+        const response = await fetch(`/dashboard/api/troca/${trocaId}`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({ status: novoStatus })
+        });
+
+        const result = await response.json();
+
+        if (typeof Swal !== 'undefined') {
+            Swal.close();
+        }
+
+        if (result.success) {
+            if (typeof Swal !== 'undefined') {
+                Swal.fire({
+                    icon: 'success',
+                    title: 'Sucesso!',
+                    text: 'Status atualizado com sucesso!',
+                    timer: 2000,
+                    showConfirmButton: false
+                }).then(() => {
+                    // Atualizar o badge sem recarregar a página
+                    atualizarBadgeStatus(trocaId, novoStatus);
+                });
+            } else {
+                alert('Status atualizado com sucesso!');
+                atualizarBadgeStatus(trocaId, novoStatus);
+            }
+        } else {
+            if (typeof Swal !== 'undefined') {
+                Swal.fire({
+                    icon: 'error',
+                    title: 'Erro!',
+                    text: result.message || 'Erro ao atualizar status',
+                    confirmButtonColor: '#dc3545'
+                });
+            } else {
+                alert('Erro ao atualizar status');
+            }
+        }
+    } catch (error) {
+        console.error('Erro ao atualizar status:', error);
+        if (typeof Swal !== 'undefined') {
+            Swal.close();
+            Swal.fire({
+                icon: 'error',
+                title: 'Erro!',
+                text: 'Erro ao atualizar status',
+                confirmButtonColor: '#dc3545'
+            });
+        } else {
+            alert('Erro ao atualizar status');
+        }
+    }
+}
+
+// Função para atualizar o badge de status sem recarregar a página
+function atualizarBadgeStatus(trocaId, novoStatus) {
+    const statusContainer = document.querySelector(`.status-menu-container button[data-id="${trocaId}"]`);
+    if (!statusContainer) {
+        window.location.reload();
+        return;
+    }
+
+    // Mapear status para classes e textos
+    const statusMap = {
+        'disponivel': { class: 'badge-blue', text: 'Disponível' },
+        'disponível': { class: 'badge-blue', text: 'Disponível' },
+        'pendente': { class: 'badge-red', text: 'Pendente' },
+        'confirmada': { class: 'badge-green', text: 'Confirmada' },
+        'retirada': { class: 'badge-yellow', text: 'Retirada' }
+    };
+
+    const statusInfo = statusMap[novoStatus.toLowerCase()] || { class: 'badge-gray', text: novoStatus.charAt(0).toUpperCase() + novoStatus.slice(1) };
+
+    // Remover todas as classes de badge
+    statusContainer.classList.remove('badge-blue', 'badge-green', 'badge-red', 'badge-yellow', 'badge-gray');
+    // Adicionar a nova classe
+    statusContainer.classList.add(statusInfo.class);
+    // Atualizar o texto e manter a setinha
+    statusContainer.innerHTML = statusInfo.text + ' <i class="fas fa-chevron-down" style="margin-left: 6px; font-size: 10px;"></i>';
+    // Atualizar o atributo data-status
+    statusContainer.setAttribute('data-status', novoStatus);
+}
+
+async function deleteTroca(trocaId, element, event) {
+    if (event) {
+        event.stopPropagation();
+    }
+    // Fechar menu
+    const menu = element.closest('.status-dropdown-menu');
+    if (menu) {
+        menu.classList.remove('show');
+    }
+
+    const row = element.closest('tr');
+    const recompensaNome = row.querySelector('td:nth-child(3)')?.textContent?.trim() || 'esta troca';
+
+    if (typeof Swal !== 'undefined') {
+        Swal.fire({
+            title: 'Tem certeza?',
+            html: `Deseja realmente excluir a troca<br><strong>"${recompensaNome}"</strong>?`,
+            icon: 'warning',
+            showCancelButton: true,
+            confirmButtonColor: '#dc3545',
+            cancelButtonColor: '#6c757d',
+            confirmButtonText: 'Sim, excluir!',
+            cancelButtonText: 'Cancelar',
+            reverseButtons: true
+        }).then(async (confirmResult) => {
+            console.log('Resultado da confirmação:', confirmResult);
+            // Verificar tanto isConfirmed quanto value (dependendo da versão do SweetAlert2)
+            const isConfirmed = confirmResult.isConfirmed || confirmResult.value === true || confirmResult.value === 'confirm';
+            console.log('isConfirmed:', isConfirmed, 'value:', confirmResult.value);
+            if (isConfirmed) {
+                console.log('Exclusão confirmada para troca ID:', trocaId);
+                // Mostrar loading
+                Swal.fire({
+                    title: 'Excluindo...',
+                    text: 'Por favor, aguarde',
+                    allowOutsideClick: false,
+                    allowEscapeKey: false,
+                    showConfirmButton: false,
+                    didOpen: () => {
+                        Swal.showLoading();
+                    }
+                });
+
+                try {
+                    console.log('Fazendo requisição DELETE para:', `/dashboard/api/troca/${trocaId}`);
+                    const response = await fetch(`/dashboard/api/troca/${trocaId}`, {
+                        method: 'DELETE'
+                    });
+
+                    console.log('Resposta recebida:', response.status, response.statusText);
+
+                    // Verificar se a resposta é OK antes de fazer parse
+                    if (!response.ok) {
+                        const errorText = await response.text();
+                        console.error('Erro HTTP:', response.status, errorText);
+                        Swal.close();
+                        Swal.fire({
+                            icon: 'error',
+                            title: 'Erro!',
+                            text: `Erro ao excluir troca (${response.status})`,
+                            confirmButtonColor: '#dc3545'
+                        });
+                        return;
+                    }
+
+                    const result = await response.json();
+                    console.log('Resposta da exclusão:', result);
+
+                    Swal.close();
+
+                    if (result.success) {
+                        console.log('Exclusão bem-sucedida, removendo linha da tabela');
+                        Swal.fire({
+                            icon: 'success',
+                            title: 'Excluído!',
+                            text: 'Troca excluída com sucesso.',
+                            timer: 2000,
+                            showConfirmButton: false
+                        }).then(() => {
+                            // Remover linha da tabela
+                            if (row && row.parentNode) {
+                                console.log('Removendo linha da tabela');
+                                row.style.transition = 'opacity 0.3s ease';
+                                row.style.opacity = '0';
+                                setTimeout(() => {
+                                    row.remove();
+
+                                    // Verificar se não há mais linhas
+                                    const tbody = document.querySelector('.data-table tbody');
+                                    if (tbody && tbody.children.length === 0) {
+                                        tbody.innerHTML = `
+                                            <tr>
+                                                <td colspan="7" style="text-align: center; padding: 40px; color: #6c757d;">
+                                                    Nenhuma troca encontrada.
+                                                </td>
+                                            </tr>
+                                        `;
+                                    }
+                                }, 300);
+                            } else {
+                                console.warn('Linha não encontrada, recarregando página');
+                                // Se não conseguir remover a linha, recarregar a página
+                                window.location.reload();
+                            }
+                        });
+                    } else {
+                        console.error('Exclusão falhou:', result.message);
+                        Swal.fire({
+                            icon: 'error',
+                            title: 'Erro!',
+                            text: result.message || 'Erro ao excluir troca',
+                            confirmButtonColor: '#dc3545'
+                        });
+                    }
+                } catch (error) {
+                    console.error('Erro ao excluir troca:', error);
+                    Swal.close();
+                    Swal.fire({
+                        icon: 'error',
+                        title: 'Erro!',
+                        text: 'Erro ao excluir troca: ' + error.message,
+                        confirmButtonColor: '#dc3545'
+                    });
+                }
+            } else {
+                console.log('Exclusão cancelada pelo usuário');
+            }
+        });
+    } else {
+        // Fallback se SweetAlert não estiver disponível
+        if (confirm('Deseja excluir esta troca?')) {
+            try {
+                const response = await fetch(`/dashboard/api/troca/${trocaId}`, {
+                    method: 'DELETE'
+                });
+                const result = await response.json();
+                if (result.success) {
+                    row.remove();
+                } else {
+                    alert('Erro ao excluir troca');
+                }
+            } catch (error) {
+                console.error('Erro ao excluir troca:', error);
+                alert('Erro ao excluir troca');
+            }
+        }
+    }
+}
+
+document.addEventListener('DOMContentLoaded', function() {
+    // Aplicar filtros
+    const btnAplicar = document.getElementById('btnAplicarFiltros');
+    if (btnAplicar) {
+        btnAplicar.addEventListener('click', function() {
+            const params = new URLSearchParams();
+            
+            const recompensa = document.getElementById('filtroRecompensa')?.value;
+            const tipo = document.getElementById('filtroTipo')?.value;
+            const categoria = document.getElementById('filtroCategoria')?.value;
+            const status = document.getElementById('filtroStatus')?.value;
+            
+            if (recompensa) params.set('recompensa_id', recompensa);
+            if (tipo) params.set('tipo', tipo);
+            if (categoria) params.set('categoria_id', categoria);
+            if (status) params.set('status', status);
+            
+            window.location.href = '/troca?' + params.toString();
+        });
+    }
+    
+    // Cancelar filtros
+    const btnCancelar = document.getElementById('btnCancelarFiltros');
+    if (btnCancelar) {
+        btnCancelar.addEventListener('click', function() {
+            window.location.href = '/troca';
+        });
+    }
+
+    // Inicializar selectpicker se jQuery e bootstrap-select estiverem disponíveis
+    if (typeof $ !== 'undefined' && $.fn.selectpicker) {
+        $('.selectpicker').selectpicker();
+        
+        // Reinicializar quando o offcanvas abrir
+        const offcanvasTroca = document.getElementById('offcanvasTroca');
+        if (offcanvasTroca) {
+            offcanvasTroca.addEventListener('shown.bs.offcanvas', function() {
+                $('.selectpicker').selectpicker('refresh');
+                // Garantir que o campo de utilizadores está bloqueado quando o modal abre (se não houver operador selecionado)
+                const utilizadorSelect = document.getElementById('utilizador_id');
+                const operadorSelect = document.getElementById('operador_id');
+                if (utilizadorSelect && operadorSelect) {
+                    // Verificar se há operador selecionado
+                    let operadorId = null;
+                    if (typeof $ !== 'undefined' && $.fn.selectpicker) {
+                        const valor = $('#operador_id').selectpicker('val');
+                        operadorId = valor && valor !== 'todas' ? valor : null;
+                    } else {
+                        operadorId = operadorSelect.value && operadorSelect.value !== 'todas' ? operadorSelect.value : null;
+                    }
+                    // Se não houver operador selecionado, bloquear campo de utilizadores
+                    if (!operadorId) {
+                        utilizadorSelect.disabled = true;
+                        utilizadorSelect.value = '';
+                        const placeholderOption = utilizadorSelect.querySelector('option[value=""]');
+                        if (placeholderOption) {
+                            placeholderOption.textContent = 'Selecione um operador primeiro';
+                        }
+                        if (typeof $ !== 'undefined' && $.fn.selectpicker) {
+                            $('#utilizador_id').selectpicker('refresh');
+                        }
+                    }
+                }
+            });
+        }
+    }
+
+    // ============================================
+    // LÓGICA EM CASCATA: TIPO → CATEGORIA → RECOMPENSA → VALOR/MOEDA
+    // ============================================
+    
+    const tipoSelect = document.getElementById('tipo');
+    const categoriaSelect = document.getElementById('categoria_id');
+    const recompensaSelect = document.getElementById('recompensa_id');
+    const valorOriginalInput = document.getElementById('valor_original');
+    const moedaSelect = document.getElementById('moeda');
+    
+    // Função para carregar categorias baseado no tipo
+    async function carregarCategoriasPorTipo(tipo) {
+        if (!tipo) {
+            categoriaSelect.disabled = true;
+            categoriaSelect.innerHTML = '<option value="">Selecione um tipo primeiro</option>';
+            recompensaSelect.disabled = true;
+            recompensaSelect.innerHTML = '<option value="">Selecione uma categoria primeiro</option>';
+            valorOriginalInput.value = '0';
+            moedaSelect.disabled = true;
+            moedaSelect.value = 'ouro';
+            return;
+        }
+        
+        try {
+            categoriaSelect.disabled = true;
+            categoriaSelect.innerHTML = '<option value="">Carregando categorias...</option>';
+            
+            const response = await fetch(`/dashboard/api/troca/categorias/${tipo}`);
+            const result = await response.json();
+            
+            if (result.success && result.data) {
+                categoriaSelect.innerHTML = '<option value="">Selecione uma categoria</option>';
+                result.data.forEach(categoria => {
+                    const option = document.createElement('option');
+                    option.value = categoria.id;
+                    option.textContent = categoria.nome;
+                    categoriaSelect.appendChild(option);
+                });
+                categoriaSelect.disabled = false;
+            } else {
+                categoriaSelect.innerHTML = '<option value="">Nenhuma categoria encontrada</option>';
+            }
+            
+            // Limpar recompensa, valor e moeda
+            recompensaSelect.disabled = true;
+            recompensaSelect.innerHTML = '<option value="">Selecione uma categoria primeiro</option>';
+            valorOriginalInput.value = '0';
+            moedaSelect.disabled = true;
+            moedaSelect.value = 'ouro';
+        } catch (error) {
+            console.error('Erro ao carregar categorias:', error);
+            categoriaSelect.innerHTML = '<option value="">Erro ao carregar categorias</option>';
+        }
+    }
+    
+    // Função para carregar recompensas baseado na categoria
+    async function carregarRecompensasPorCategoria(categoriaId) {
+        if (!categoriaId) {
+            recompensaSelect.disabled = true;
+            recompensaSelect.innerHTML = '<option value="">Selecione uma categoria primeiro</option>';
+            valorOriginalInput.value = '0';
+            moedaSelect.disabled = true;
+            moedaSelect.value = 'ouro';
+            return;
+        }
+        
+        try {
+            recompensaSelect.disabled = true;
+            recompensaSelect.innerHTML = '<option value="">Carregando recompensas...</option>';
+            
+            const response = await fetch(`/dashboard/api/troca/recompensas/${categoriaId}`);
+            const result = await response.json();
+            
+            if (result.success && result.data) {
+                recompensaSelect.innerHTML = '<option value="">Selecione uma recompensa</option>';
+                result.data.forEach(recompensa => {
+                    const option = document.createElement('option');
+                    option.value = recompensa.id;
+                    option.textContent = recompensa.nome;
+                    recompensaSelect.appendChild(option);
+                });
+                recompensaSelect.disabled = false;
+            } else {
+                recompensaSelect.innerHTML = '<option value="">Nenhuma recompensa encontrada</option>';
+            }
+            
+            // Limpar valor e moeda
+            valorOriginalInput.value = '0';
+            moedaSelect.disabled = true;
+            moedaSelect.value = 'ouro';
+        } catch (error) {
+            console.error('Erro ao carregar recompensas:', error);
+            recompensaSelect.innerHTML = '<option value="">Erro ao carregar recompensas</option>';
+        }
+    }
+    
+    // Função para carregar informações da recompensa (valor_original e moeda)
+    async function carregarInfoRecompensa(recompensaId) {
+        if (!recompensaId) {
+            valorOriginalInput.value = '0';
+            moedaSelect.disabled = true;
+            moedaSelect.value = 'ouro';
+            return;
+        }
+        
+        try {
+            const response = await fetch(`/dashboard/api/troca/recompensa/${recompensaId}/info`);
+            const result = await response.json();
+            
+            if (result.success && result.data) {
+                valorOriginalInput.value = result.data.valor_original || '0';
+                moedaSelect.value = result.data.moeda || 'ouro';
+                // Campo moeda sempre disabled - apenas exibição, não editável
+                moedaSelect.disabled = true;
+            } else {
+                valorOriginalInput.value = '0';
+                moedaSelect.disabled = true;
+                moedaSelect.value = 'ouro';
+            }
+        } catch (error) {
+            console.error('Erro ao carregar informações da recompensa:', error);
+            valorOriginalInput.value = '0';
+            moedaSelect.disabled = true;
+            moedaSelect.value = 'ouro';
+        }
+    }
+    
+    // Listener para tipo
+    if (tipoSelect) {
+        tipoSelect.addEventListener('change', function() {
+            const tipo = this.value;
+            carregarCategoriasPorTipo(tipo);
+        });
+    }
+    
+    // Listener para categoria
+    if (categoriaSelect) {
+        categoriaSelect.addEventListener('change', function() {
+            const categoriaId = this.value;
+            carregarRecompensasPorCategoria(categoriaId);
+        });
+    }
+    
+    // Listener para recompensa
+    if (recompensaSelect) {
+        recompensaSelect.addEventListener('change', function() {
+            const recompensaId = this.value;
+            carregarInfoRecompensa(recompensaId);
+        });
+    }
+
+    // Carregar utilizadores por operador
+    const operadorSelect = document.getElementById('operador_id');
+    const utilizadorSelect = document.getElementById('utilizador_id');
+    
+    if (operadorSelect && utilizadorSelect) {
+        // Função para carregar utilizadores baseado no operador selecionado
+        const changeHandler = function() {
+            let operadorId = null;
+            if (typeof $ !== 'undefined' && $.fn.selectpicker) {
+                const valor = $('#operador_id').selectpicker('val');
+                operadorId = valor && valor !== '' ? valor : null;
+            } else {
+                operadorId = operadorSelect.value && operadorSelect.value !== '' ? operadorSelect.value : null;
+            }
+            
+            // Habilitar/desabilitar campo de utilizadores baseado na seleção de operador
+            if (!operadorId) {
+                // Se não há operador selecionado, bloquear campo de utilizadores
+                utilizadorSelect.disabled = true;
+                utilizadorSelect.innerHTML = '<option value="">Selecione um operador primeiro</option>';
+                if (typeof $ !== 'undefined' && $.fn.selectpicker) {
+                    $('#utilizador_id').selectpicker('refresh');
+                }
+                return; // Sair da função se não houver operador selecionado
+            }
+            
+            // Carregar usuários via AJAX
+            fetch(`/dashboard/api/troca/usuarios/${operadorId}`)
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success && data.data) {
+                        // Limpar opções existentes (exceto a primeira que é placeholder)
+                        utilizadorSelect.innerHTML = '<option value="">Selecione um utilizador</option>';
+                        
+                        // Adicionar usuários
+                        data.data.forEach(usuario => {
+                            const option = document.createElement('option');
+                            option.value = usuario.id;
+                            option.textContent = usuario.nome; // Já vem com nome e sobrenome concatenados
+                            utilizadorSelect.appendChild(option);
+                        });
+                        
+                        // Habilitar campo e atualizar selectpicker
+                        utilizadorSelect.disabled = false;
+                        if (typeof $ !== 'undefined' && $.fn.selectpicker) {
+                            $('#utilizador_id').selectpicker('refresh');
+                        }
+                    } else {
+                        // Se não houver usuários ou erro
+                        utilizadorSelect.innerHTML = '<option value="">Nenhum utilizador disponível para este operador</option>';
+                        utilizadorSelect.disabled = true;
+                        if (typeof $ !== 'undefined' && $.fn.selectpicker) {
+                            $('#utilizador_id').selectpicker('refresh');
+                        }
+                    }
+                })
+                .catch(error => {
+                    console.error('Erro ao carregar usuários:', error);
+                    utilizadorSelect.innerHTML = '<option value="">Erro ao carregar utilizadores</option>';
+                    utilizadorSelect.disabled = true;
+                    if (typeof $ !== 'undefined' && $.fn.selectpicker) {
+                        $('#utilizador_id').selectpicker('refresh');
+                    }
+                });
+        };
+        
+        // Adicionar listener para selectpicker
+        if (typeof $ !== 'undefined' && $.fn.selectpicker) {
+            $('#operador_id').on('changed.bs.select', changeHandler);
+        }
+        // Adicionar listener padrão como fallback
+        operadorSelect.addEventListener('change', changeHandler);
+    }
+
+    // Limpar formulário quando o offcanvas for fechado
+    const offcanvasTroca = document.getElementById('offcanvasTroca');
+    if (offcanvasTroca) {
+        offcanvasTroca.addEventListener('hidden.bs.offcanvas', function() {
+            const form = document.getElementById('formTroca');
+            if (form) {
+                form.reset();
+                // Remover modo de edição
+                form.removeAttribute('data-troca-id');
+                
+                // Resetar selectpicker se estiver disponível
+                if (typeof $ !== 'undefined' && $.fn.selectpicker) {
+                    $('#operador_id').selectpicker('val', '');
+                    $('#operador_id').selectpicker('refresh');
+                }
+                
+                // Resetar título do modal
+                const modalTitle = document.querySelector('#offcanvasTroca .modal-title');
+                if (modalTitle) {
+                    modalTitle.textContent = 'Nova Troca';
+                }
+                
+                // Resetar botão para "Registrar"
+                const submitBtn = form.querySelector('button[type="submit"]');
+                if (submitBtn) {
+                    submitBtn.textContent = 'Registrar';
+                    submitBtn.classList.remove('btn-update');
+                    submitBtn.classList.add('btn-register');
+                }
+                
+                // Resetar campo de utilizadores: bloquear e restaurar placeholder
+                if (utilizadorSelect) {
+                    utilizadorSelect.disabled = true;
+                    utilizadorSelect.value = '';
+                    const todasOpcoes = utilizadorSelect.querySelectorAll('option');
+                    todasOpcoes.forEach(option => {
+                        option.style.display = 'block';
+                    });
+                    // Restaurar placeholder original
+                    const placeholderOption = utilizadorSelect.querySelector('option[value=""]');
+                    if (placeholderOption) {
+                        placeholderOption.textContent = 'Selecione um operador primeiro';
+                    }
+                    // Atualizar selectpicker do utilizador se estiver disponível
+                    if (typeof $ !== 'undefined' && $.fn.selectpicker) {
+                        $('#utilizador_id').selectpicker('refresh');
+                    }
+                }
+                
+                // Resetar campos em cascata (tipo → categoria → recompensa → valor/moeda)
+                if (tipoSelect) {
+                    tipoSelect.value = '';
+                }
+                if (categoriaSelect) {
+                    categoriaSelect.disabled = true;
+                    categoriaSelect.innerHTML = '<option value="">Selecione um tipo primeiro</option>';
+                }
+                if (recompensaSelect) {
+                    recompensaSelect.disabled = true;
+                    recompensaSelect.innerHTML = '<option value="">Selecione uma categoria primeiro</option>';
+                }
+                if (valorOriginalInput) {
+                    valorOriginalInput.value = '0';
+                }
+                if (moedaSelect) {
+                    moedaSelect.disabled = true;
+                    moedaSelect.value = 'ouro';
+                }
+            }
+        });
+    }
+
+    // ============================================
+    // BOTÕES DE AÇÃO REMOVIDOS DA LISTAGEM
+    // Edição disponível apenas nos detalhes da troca
+    // ============================================
+
+    // ============================================
+    // LINHAS CLICÁVEIS - IR PARA DETALHES
+    // ============================================
+
+    // ============================================
+    // LINHAS CLICÁVEIS - IR PARA DETALHES
+    // ============================================
+    const trocaRows = document.querySelectorAll('.troca-row-clickable');
+    trocaRows.forEach(row => {
+        row.addEventListener('click', function(e) {
+            // Não redirecionar se clicar no botão de ação, no menu dropdown ou nos itens do menu
+            if (e.target.closest('.status-menu-container') || 
+                e.target.closest('.badge-with-dropdown') ||
+                e.target.closest('.status-dropdown-menu') ||
+                e.target.classList.contains('status-menu-item') ||
+                e.target.closest('.btn-action') ||
+                e.target.closest('.action-buttons')) {
+                return;
+            }
+            
+            const trocaId = this.getAttribute('data-troca-id');
+            if (trocaId) {
+                window.location.href = '/troca/' + trocaId;
+            }
+        });
+    });
+
+    // Fechar menus ao clicar fora
+    document.addEventListener('click', function(e) {
+        // Não fechar se clicar dentro do menu ou nos itens do menu
+        if (!e.target.closest('.status-menu-container') && 
+            !e.target.closest('.badge-with-dropdown') && 
+            !e.target.closest('.status-dropdown-menu')) {
+            document.querySelectorAll('.status-dropdown-menu').forEach(menu => {
+                menu.classList.remove('show');
+            });
+        }
+    });
+
+    // Submeter formulário
+    const formTroca = document.getElementById('formTroca');
+    if (formTroca) {
+        formTroca.addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            // Verificar se está em modo de edição
+            const trocaId = formTroca.getAttribute('data-troca-id');
+            const isEditMode = !!trocaId;
+            
+            // Coletar dados do formulário
+            const formData = {
+                recompensa_id: document.getElementById('recompensa_id').value,
+                tipo: document.getElementById('tipo').value,
+                categoria_id: document.getElementById('categoria_id').value,
+                valor_original: document.getElementById('valor_original').value || 0,
+                valor_final: document.getElementById('valor_final').value || 0,
+                moeda: document.getElementById('moeda').value,
+                usuario_id: document.getElementById('utilizador_id').value
+            };
+            
+            // Coletar operador selecionado (seleção única)
+            let operadorId = null;
+            if (typeof $ !== 'undefined' && $.fn.selectpicker) {
+                const operador = $('#operador_id').selectpicker('val');
+                operadorId = operador && operador !== 'todas' ? operador : null;
+            } else {
+                // Fallback se selectpicker não estiver disponível
+                const operadorSelectElement = document.getElementById('operador_id');
+                if (operadorSelectElement && operadorSelectElement.value && operadorSelectElement.value !== 'todas') {
+                    operadorId = operadorSelectElement.value;
+                }
+            }
+            
+            // Adicionar operador_id ao formData
+            formData.operador_id = operadorId || null;
+            
+            // Não incluir status na edição (status é gerenciado separadamente)
+            if (!isEditMode) {
+                formData.data = new Date().toISOString().split('T')[0];
+                formData.status = 'pendente';
+            }
+
+            // Validação básica
+            if (!formData.recompensa_id || !formData.tipo || !formData.categoria_id || 
+                !formData.operador_id || !formData.usuario_id) {
+                if (typeof Swal !== 'undefined') {
+                    Swal.fire({
+                        icon: 'warning',
+                        title: 'Campos obrigatórios',
+                        text: 'Por favor, preencha todos os campos obrigatórios (*)',
+                        confirmButtonText: 'OK',
+                        confirmButtonColor: '#007bff'
+                    });
+                } else {
+                    alert('Por favor, preencha todos os campos obrigatórios (*)');
+                }
+                return;
+            }
+
+            // Desabilitar botão de submit durante o processamento
+            const submitBtn = formTroca.querySelector('button[type="submit"]');
+            const originalText = submitBtn.textContent;
+            submitBtn.disabled = true;
+            submitBtn.textContent = isEditMode ? 'Atualizando...' : 'Registrando...';
+
+            // Mostrar loading com SweetAlert
+            if (typeof Swal !== 'undefined') {
+                Swal.fire({
+                    title: 'Processando...',
+                    text: 'Por favor, aguarde',
+                    allowOutsideClick: false,
+                    allowEscapeKey: false,
+                    showConfirmButton: false,
+                    didOpen: () => {
+                        Swal.showLoading();
+                    }
+                });
+            }
+
+            try {
+                // CORREÇÃO: A rota está configurada como POST, então usar POST mesmo para edição
+                const url = isEditMode ? `/dashboard/api/troca/${trocaId}` : '/dashboard/api/troca';
+                const method = 'POST'; // Sempre usar POST, pois a rota está configurada como POST
+                
+                const response = await fetch(url, {
+                    method: method,
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(formData)
+                });
+
+                const result = await response.json();
+
+                // Fechar loading
+                if (typeof Swal !== 'undefined') {
+                    Swal.close();
+                }
+
+                if (result.success) {
+                    // Sucesso - fechar o offcanvas
+                    const offcanvasTroca = bootstrap.Offcanvas.getInstance(document.getElementById('offcanvasTroca'));
+                    if (offcanvasTroca) {
+                        offcanvasTroca.hide();
+                    }
+                    
+                    // Mostrar mensagem de sucesso com SweetAlert
+                    if (typeof Swal !== 'undefined') {
+                        Swal.fire({
+                            icon: 'success',
+                            title: 'Sucesso!',
+                            text: isEditMode ? 'Troca atualizada com sucesso!' : 'Troca criada com sucesso!',
+                            timer: 2000,
+                            showConfirmButton: false
+                        }).then(() => {
+                            // Recarregar a página para mostrar a troca atualizada
+                            window.location.reload();
+                        });
+                    } else {
+                        alert(isEditMode ? 'Troca atualizada com sucesso!' : 'Troca criada com sucesso!');
+                        window.location.reload();
+                    }
+                } else {
+                    // Erro - mostrar mensagem com SweetAlert
+                    if (typeof Swal !== 'undefined') {
+                        Swal.fire({
+                            icon: 'error',
+                            title: 'Erro!',
+                            text: result.message || (isEditMode ? 'Erro ao atualizar troca' : 'Erro ao criar troca'),
+                            confirmButtonText: 'OK',
+                            confirmButtonColor: '#dc3545'
+                        });
+                    } else {
+                        alert((isEditMode ? 'Erro ao atualizar troca' : 'Erro ao criar troca') + ': ' + (result.message || 'Erro desconhecido'));
+                    }
+                    submitBtn.disabled = false;
+                    submitBtn.textContent = originalText;
+                }
+            } catch (error) {
+                console.error('Erro ao criar troca:', error);
+                
+                // Fechar loading se ainda estiver aberto
+                if (typeof Swal !== 'undefined') {
+                    Swal.close();
+                    Swal.fire({
+                        icon: 'error',
+                        title: 'Erro!',
+                        text: 'Erro ao criar troca. Por favor, tente novamente.',
+                        confirmButtonText: 'OK',
+                        confirmButtonColor: '#dc3545'
+                    });
+                } else {
+                    alert('Erro ao criar troca. Por favor, tente novamente.');
+                }
+                submitBtn.disabled = false;
+                submitBtn.textContent = originalText;
+            }
+        });
+    }
+});
+
+// Função de ordenação de tabelas
+(function() {
+    function initTableSorting() {
+        const tables = document.querySelectorAll('.data-table');
+        
+        tables.forEach(function(table) {
+            const tbody = table.querySelector('tbody');
+            if (!tbody) return;
+            
+            const sortableHeaders = table.querySelectorAll('thead th.sortable');
+            
+            sortableHeaders.forEach(function(header, index) {
+                header.style.cursor = 'pointer';
+                
+                header.addEventListener('click', function() {
+                    const icon = this.querySelector('.sort-icon');
+                    if (!icon) return;
+                    
+                    let isAscending = false;
+                    if (icon.classList.contains('fa-sort-up')) {
+                        isAscending = true;
+                    } else if (icon.classList.contains('fa-sort-down')) {
+                        isAscending = false;
+                    }
+                    
+                    sortableHeaders.forEach(function(otherHeader) {
+                        const otherIcon = otherHeader.querySelector('.sort-icon');
+                        if (otherIcon) {
+                            otherIcon.classList.remove('fa-sort-up', 'fa-sort-down');
+                            otherIcon.classList.add('fa-sort');
+                        }
+                    });
+                    
+                    const newOrder = !isAscending;
+                    
+                    icon.classList.remove('fa-sort', 'fa-sort-up', 'fa-sort-down');
+                    icon.classList.add(newOrder ? 'fa-sort-up' : 'fa-sort-down');
+                    
+                    const rows = Array.from(tbody.querySelectorAll('tr'));
+                    
+                    rows.sort(function(a, b) {
+                        const aCell = a.cells[index];
+                        const bCell = b.cells[index];
+                        
+                        if (!aCell || !bCell) return 0;
+                        
+                        let aText = aCell.textContent.trim();
+                        let bText = bCell.textContent.trim();
+                        
+                        const aNum = parseFloat(aText.replace(/[^\d.-]/g, ''));
+                        const bNum = parseFloat(bText.replace(/[^\d.-]/g, ''));
+                        
+                        if (!isNaN(aNum) && !isNaN(bNum)) {
+                            return newOrder ? aNum - bNum : bNum - aNum;
+                        }
+                        
+                        aText = aText.toLowerCase();
+                        bText = bText.toLowerCase();
+                        
+                        if (newOrder) {
+                            return aText.localeCompare(bText, 'pt', { numeric: true });
+                        } else {
+                            return bText.localeCompare(aText, 'pt', { numeric: true });
+                        }
+                    });
+                    
+                    rows.forEach(function(row) {
+                        tbody.appendChild(row);
+                    });
+                });
+            });
+        });
+    }
+    
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', initTableSorting);
+    } else {
+        initTableSorting();
+    }
+})();
+</script>
+{% endblock %}
+

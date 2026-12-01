@@ -1,0 +1,598 @@
+/* ============================================
+   ESTILOS PARA HEADER (BARRA DE NAVEGAÇÃO)
+   ============================================ */
+
+/* Header - fundo cinza escuro */
+.header {
+    background-color: #2C2C2C !important;
+    border-bottom: none !important;
+    height: 3.125rem !important;
+    display: flex !important;
+    align-items: center !important;
+}
+
+.header-content {
+    padding: 0 1.5rem !important;
+    width: 100% !important;
+}
+
+/* Navbar */
+.navbar {
+    padding: 0 !important;
+    min-height: auto !important;
+    width: 100% !important;
+    display: flex !important;
+    align-items: center !important;
+}
+
+.navbar-nav.header-right {
+    display: flex !important;
+    align-items: center !important;
+    gap: 1.25rem !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    flex-direction: row !important;
+}
+
+.navbar-nav.header-right .nav-item {
+    margin: 0 !important;
+    padding: 0 !important;
+}
+
+/* Ícones do header (Settings e Bell) */
+.header-icon {
+    padding: 0.5rem !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    color: #ffffff !important;
+    transition: all 0.3s ease !important;
+}
+
+.header-icon:hover {
+    opacity: 0.8 !important;
+}
+
+.header-icon svg {
+    width: 20px !important;
+    height: 20px !important;
+    stroke: #ffffff !important;
+}
+
+/* Botão Logout */
+.header-logout-btn {
+    background-color: #FFD700 !important;
+    color: #2C2C2C !important;
+    padding: 0.5rem 1.25rem !important;
+    border-radius: 8px !important;
+    font-weight: 600 !important;
+    font-size: 0.875rem !important;
+    text-decoration: none !important;
+    transition: all 0.3s ease !important;
+    border: none !important;
+    display: inline-block !important;
+    white-space: nowrap !important;
+    line-height: 1 !important;
+}
+
+.header-logout-btn:hover {
+    background-color: #FFC700 !important;
+    color: #2C2C2C !important;
+    transform: translateY(-1px) !important;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2) !important;
+}
+
+/* Separador vertical */
+.header-separator {
+    display: flex !important;
+    align-items: center !important;
+    padding: 0 !important;
+    margin: 0 1rem !important;
+}
+
+.header-separator-line {
+    width: 1px !important;
+    height: 3.125rem !important;
+    background-color: rgba(255, 255, 255, 0.15) !important;
+}
+
+/* Perfil do usuário */
+.header-profile {
+    display: flex !important;
+    align-items: center !important;
+    gap: 0.875rem !important;
+    padding: 0.5rem 0 !important;
+}
+
+/* Avatar placeholder - círculo cinza claro */
+.header-avatar {
+    width: 40px !important;
+    height: 40px !important;
+    border-radius: 50% !important;
+    background-color: #D3D3D3 !important;
+    flex-shrink: 0 !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+}
+
+/* Informações do usuário */
+.header-user-info {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 0.25rem !important;
+}
+
+.header-user-name {
+    color: #ffffff !important;
+    font-size: 0.875rem !important;
+    font-weight: 500 !important;
+    line-height: 1.2 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+}
+
+.header-user-email {
+    color: #ffffff !important;
+    font-size: 0.75rem !important;
+    font-weight: 400 !important;
+    line-height: 1.2 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    opacity: 0.9 !important;
+}
+
+/* Ajustes responsivos */
+@media (max-width: 768px) {
+    .header-user-info {
+        display: none !important;
+    }
+    
+    .header-separator {
+        display: none !important;
+    }
+}
+
+/* Estilos do menu lateral baseados no print */
+.deznav {
+    background-color: #ffffff !important;
+}
+
+/* ============================================
+   ESTILOS PARA NAV-HEADER (LOGO NO TOPO)
+   ============================================ */
+
+/* Nav-header - estado normal (expandido) */
+.nav-header {
+    padding: 1rem !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    transition: all 0.3s ease !important;
+}
+
+/* Logo expandido - mostrar brand-title, esconder logo-abbr */
+.nav-header .brand-logo .logo-abbr {
+    display: none !important;
+}
+
+.nav-header .brand-logo .brand-title {
+    display: block !important;
+    transition: all 0.3s ease !important;
+}
+
+/* Nav-control quando expandido */
+.nav-header .nav-control {
+    display: flex !important;
+    align-items: center !important;
+}
+
+/* Hamburger quando expandido */
+.nav-header .nav-control .hamburger {
+    display: flex !important;
+    flex-direction: column !important;
+    cursor: pointer !important;
+}
+
+.nav-header .nav-control .hamburger .line {
+    display: block !important;
+    width: 20px !important;
+    height: 1px !important;
+    background-color: #ffffff !important;
+    transition: all 0.3s ease !important;
+}
+
+/* Nav-header quando minimizada */
+[data-sidebar-style=mini] .nav-header,
+#main-wrapper.menu-toggle .nav-header {
+    padding: 1rem 0.5rem !important;
+    justify-content: center !important;
+    flex-direction: column !important;
+    align-items: center !important;
+}
+
+/* Logo minimizada - mostrar logo-abbr, esconder brand-title */
+[data-sidebar-style=mini] .nav-header .brand-logo .logo-abbr,
+#main-wrapper.menu-toggle .nav-header .brand-logo .logo-abbr {
+    display: block !important;
+    margin-top: 55px;
+    margin: 90 auto !important;
+    transition: all 0.3s ease !important;
+}
+
+[data-sidebar-style=mini] .nav-header .brand-logo .brand-title,
+#main-wrapper.menu-toggle .nav-header .brand-logo .brand-title {
+    display: none !important;
+}
+
+/* Ajustar tamanho da logo quando minimizada */
+[data-sidebar-style=mini] .nav-header .brand-logo .logo-abbr img,
+#main-wrapper.menu-toggle .nav-header .brand-logo .logo-abbr img {
+    width: 39px !important;
+    height: 23px !important;
+    transition: all 0.3s ease !important;
+}
+
+/* Ajustar brand-logo quando minimizada */
+[data-sidebar-style=mini] .nav-header .brand-logo,
+#main-wrapper.menu-toggle .nav-header .brand-logo {
+    display: flex !important;
+    justify-content: center !important;
+    width: 100% !important;
+    margin-bottom: 15px !important;
+}
+
+/* Ajustar nav-control quando minimizada */
+[data-sidebar-style=mini] .nav-header .nav-control,
+#main-wrapper.menu-toggle .nav-header .nav-control {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    width: 100% !important;
+    padding: 10px 0 !important;
+    position: relative !important;
+    min-height: 50px !important;
+    margin-bottom: 2px;
+}
+
+/* Esconder hamburger quando minimizada */
+[data-sidebar-style=mini] .nav-header .nav-control .hamburger,
+#main-wrapper.menu-toggle .nav-header .nav-control .hamburger {
+    display: none !important;
+}
+
+/* Esconder seta quando expandida */
+.nav-header .nav-control .sidebar-arrow {
+    display: none !important;
+    fill: #FFFFFF;
+}
+
+/* Mostrar e centralizar seta SVG quando minimizada */
+[data-sidebar-style=mini] .nav-header .nav-control .sidebar-arrow,
+#main-wrapper.menu-toggle .nav-header .nav-control .sidebar-arrow {
+    display: block !important;
+    width: 20px !important;
+    height: 20px !important;
+    margin: 0 auto !important;
+    cursor: pointer !important;
+    transition: all 0.3s ease !important;
+    flex-shrink: 0 !important;
+}
+
+/* Ajustar path da seta */
+[data-sidebar-style=mini] .nav-header .nav-control .sidebar-arrow path,
+#main-wrapper.menu-toggle .nav-header .nav-control .sidebar-arrow path {
+    stroke: #2C2C2C !important;
+    stroke-width: 2 !important;
+    transition: all 0.3s ease !important;
+}
+
+/* Hover na seta quando minimizada */
+[data-sidebar-style=mini] .nav-header .nav-control .sidebar-arrow:hover,
+#main-wrapper.menu-toggle .nav-header .nav-control .sidebar-arrow:hover {
+    transform: translateX(2px) !important;
+}
+
+[data-sidebar-style=mini] .nav-header .nav-control .sidebar-arrow:hover path,
+#main-wrapper.menu-toggle .nav-header .nav-control .sidebar-arrow:hover path {
+    stroke: #000000 !important;
+}
+
+/* Títulos das seções do menu */
+.deznav .menu-title {
+    color: #000000 !important;
+    font-weight: 700 !important;
+    font-size: 0.875rem !important;
+    text-transform: uppercase !important;
+    letter-spacing: 0.5px !important;
+    margin: 20px 0 10px 0 !important;
+    padding: 0 20px !important;
+}
+
+/* Links do menu - estado normal */
+.deznav .metismenu > li > a {
+    color: #6c757d !important;
+    padding: 7px 20px !important;
+    border-radius: 8px !important;
+    margin: 2px 10px !important;
+    transition: all 0.3s ease !important;
+}
+
+.deznav .metismenu > li > a:hover {
+    background-color: #f8f9fa !important;
+    color: #6c757d !important;
+}
+
+/* Ícones do menu - estado normal */
+.deznav .metismenu > li > a .menu-icon svg {
+    color: #6c757d !important;
+    width: 20px !important;
+    height: 20px !important;
+    border: none !important;
+    outline: none !important;
+    box-shadow: none !important;
+}
+
+/* Remover bordas e outlines dos ícones */
+.deznav .metismenu > li > a .menu-icon {
+    border: none !important;
+    outline: none !important;
+    box-shadow: none !important;
+}
+
+/* Texto do menu - estado normal */
+.deznav .metismenu > li > a .nav-text {
+    color: #2C2C2C !important;
+    font-size: 14px;
+    font-weight: 400 !important;
+}
+
+/* Item ativo/selecionado - Visão Geral */
+.deznav .metismenu > li.active > a,
+.deznav .metismenu > li > a.active,
+.deznav .metismenu > li > a[aria-expanded="false"]:focus,
+.deznav .metismenu > li > a:hover {
+    background-color: #FFFBEB !important;
+    color: #8B7B5E !important;
+}
+
+.deznav .metismenu > li.active > a .menu-icon svg,
+.deznav .metismenu > li > a.active .menu-icon svg,
+.deznav .metismenu > li > a[aria-expanded="false"]:focus .menu-icon svg,
+.deznav .metismenu > li > a:hover .menu-icon svg {
+    color: #8B7B5E !important;
+}
+
+.deznav .metismenu > li.active > a .nav-text,
+.deznav .metismenu > li > a.active .nav-text,
+.deznav .metismenu > li > a[aria-expanded="false"]:focus .nav-text,
+.deznav .metismenu > li > a:hover .nav-text {
+    color: #8B7B5E !important;
+    font-weight: 500 !important;
+}
+
+
+/* Remover qualquer estilo azul que possa estar sendo aplicado */
+.deznav .metismenu > li > a {
+    background-color: transparent !important;
+}
+
+.deznav .metismenu > li > a:hover {
+    background-color: #f8f9fa !important;
+    color: #6c757d !important;
+}
+
+/* Item ativo/selecionado - aplica apenas quando realmente ativo */
+.deznav .metismenu > li.mm-active > a,
+.deznav .metismenu > li.active > a,
+.deznav .metismenu > li > a.active {
+    background-color: #FFFBEB !important;
+    color: #000000 !important;
+}
+
+.deznav .metismenu > li.mm-active > a .menu-icon svg,
+.deznav .metismenu > li.active > a .menu-icon svg,
+.deznav .metismenu > li > a.active .menu-icon svg {
+    color: #000000 !important;
+    border: none !important;
+    outline: none !important;
+    box-shadow: none !important;
+}
+
+/* Remover bordas do container do ícone quando ativo */
+.deznav .metismenu > li.mm-active > a .menu-icon,
+.deznav .metismenu > li.active > a .menu-icon,
+.deznav .metismenu > li > a.active .menu-icon {
+    border: none !important;
+    outline: none !important;
+    box-shadow: none !important;
+}
+
+.deznav .metismenu > li.mm-active > a .nav-text,
+.deznav .metismenu > li.active > a .nav-text,
+.deznav .metismenu > li > a.active .nav-text {
+    color: #000000 !important;
+    font-weight: 400 !important;
+}
+
+/* Stroke dos ícones para item ativo */
+.deznav .metismenu > li.mm-active > a .menu-icon svg path,
+.deznav .metismenu > li.active > a .menu-icon svg path,
+.deznav .metismenu > li > a.active .menu-icon svg path {
+    stroke: #000000 !important;
+    fill: none !important;
+}
+
+/* Remover qualquer borda ou outline do SVG quando ativo */
+.deznav .metismenu > li.mm-active > a .menu-icon svg,
+.deznav .metismenu > li.active > a .menu-icon svg,
+.deznav .metismenu > li > a.active .menu-icon svg {
+    border: none !important;
+    outline: none !important;
+    box-shadow: none !important;
+    background: transparent !important;
+}
+
+/* Indicador de seta para item ativo */
+.deznav .metismenu > li.mm-active > a:after {
+    border-top: 0.3125rem solid #000000;
+    border-left: 0.3125rem solid #000000;
+    top: 44%;
+    border-width: 1px;
+}
+
+/* Indicador visual para itens do menu */
+[data-sidebar-style=full] .deznav .metismenu ul a:before {
+    content: "";
+    height: 0.125rem;
+    width: 0.375rem;
+    background: rgb(255 215 0);
+    position: absolute;
+    left: 1.8rem;
+    top: 50%;
+    transform: translateY(-50%);
+    transition: all 0.5s;
+}
+
+/* Submenu */
+.deznav .metismenu .mm-collapse li a {
+    color: #6c757d !important;
+    padding: 8px 20px 8px 50px !important;
+    font-size: 0.9rem !important;
+}
+
+.deznav .metismenu .mm-collapse li a:hover {
+    background-color: #f8f9fa !important;
+    color: #495057 !important;
+}
+
+/* Seta do submenu */
+.deznav .metismenu > li.has-arrow > a::after {
+    color: #6c757d !important;
+    font-size: 12px !important;
+}
+
+/* Ajustes gerais do sidebar */
+.deznav-scroll {
+    padding: 10px 0 !important;
+}
+
+/* Espaçamento entre seções */
+.deznav .metismenu > li {
+    margin-bottom: 5px !important;
+}
+
+/* Remover todos os estilos de focus, outline e border dos links do menu */
+.deznav .metismenu > li > a:focus,
+.deznav .metismenu > li > a:focus-visible,
+.deznav .metismenu > li > a:active {
+    outline: none !important;
+    border: none !important;
+    box-shadow: none !important;
+}
+
+/* Remover bordas dos ícones em todos os estados */
+.deznav .metismenu > li > a:focus .menu-icon,
+.deznav .metismenu > li > a:focus-visible .menu-icon,
+.deznav .metismenu > li > a:active .menu-icon,
+.deznav .metismenu > li > a:focus .menu-icon svg,
+.deznav .metismenu > li > a:focus-visible .menu-icon svg,
+.deznav .metismenu > li > a:active .menu-icon svg {
+    border: none !important;
+    outline: none !important;
+    box-shadow: none !important;
+}
+
+/* Item ativo com fundo amarelo claro (Geral) */
+.deznav .metismenu > li > a.active {
+    background-color: #FFFBEB !important;
+}
+
+/* ============================================
+   ESTILOS PARA SIDEBAR MINIMIZADA (RESPONSIVA)
+   ============================================ */
+
+/* Quando sidebar está minimizada (modo mini ou quando hamburger é clicado) */
+[data-sidebar-style=mini] .deznav,
+#main-wrapper.menu-toggle .deznav {
+    width: 3.75rem !important;
+}
+
+/* Esconder títulos das seções quando minimizada */
+[data-sidebar-style=mini] .deznav .menu-title,
+#main-wrapper.menu-toggle .deznav .menu-title {
+    display: none !important;
+}
+
+/* Centralizar ícones quando minimizada */
+[data-sidebar-style=mini] .deznav .metismenu > li > a,
+#main-wrapper.menu-toggle .deznav .metismenu > li > a {
+    justify-content: center !important;
+    padding: 0.813rem 0.875rem !important;
+    margin: 2px 5px !important;
+    display: flex !important;
+    align-items: center !important;
+}
+
+/* Centralizar container do ícone */
+[data-sidebar-style=mini] .deznav .metismenu > li > a .menu-icon,
+#main-wrapper.menu-toggle .deznav .metismenu > li > a .menu-icon {
+    margin: 0 auto !important;
+    display: flex !important;
+    justify-content: center !important;
+    align-items: center !important;
+    width: 100% !important;
+}
+
+/* Esconder texto quando minimizada */
+[data-sidebar-style=mini] .deznav .metismenu > li > a .nav-text,
+#main-wrapper.menu-toggle .deznav .metismenu > li > a .nav-text {
+    display: none !important;
+}
+
+/* Esconder seta quando minimizada */
+[data-sidebar-style=mini] .deznav .metismenu > li.has-arrow > a::after,
+#main-wrapper.menu-toggle .deznav .metismenu > li.has-arrow > a::after {
+    display: none !important;
+}
+
+/* Esconder submenu quando minimizada */
+[data-sidebar-style=mini] .deznav .metismenu .mm-collapse,
+#main-wrapper.menu-toggle .deznav .metismenu .mm-collapse {
+    display: none !important;
+}
+
+/* Ajustar hover quando minimizada */
+[data-sidebar-style=mini] .deznav .metismenu > li > a:hover,
+#main-wrapper.menu-toggle .deznav .metismenu > li > a:hover {
+    background-color: #FFFBEB !important;
+    border-radius: 8px !important;
+}
+
+/* Ajustar item ativo quando minimizada */
+[data-sidebar-style=mini] .deznav .metismenu > li.active > a,
+[data-sidebar-style=mini] .deznav .metismenu > li > a.active,
+#main-wrapper.menu-toggle .deznav .metismenu > li.active > a,
+#main-wrapper.menu-toggle .deznav .metismenu > li > a.active {
+    background-color: #FFFBEB !important;
+}
+
+/* Ajustar scroll quando minimizada */
+[data-sidebar-style=mini] .deznav .deznav-scroll,
+#main-wrapper.menu-toggle .deznav .deznav-scroll {
+    padding: 10px 0 !important;
+    overflow: visible !important;
+}
+
+/* Esconder indicador amarelo quando minimizada */
+[data-sidebar-style=mini] .deznav .metismenu ul a:before,
+#main-wrapper.menu-toggle .deznav .metismenu ul a:before {
+    display: none !important;
+}
+
+/* Ajustar ícones SVG quando minimizada */
+[data-sidebar-style=mini] .deznav .metismenu > li > a .menu-icon svg,
+#main-wrapper.menu-toggle .deznav .metismenu > li > a .menu-icon svg {
+    margin: 0 auto !important;
+    display: block !important;
+}

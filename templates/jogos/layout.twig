@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="pt-BR"{% block html_attrs %}{% endblock %}>
+<head>
+    <meta charset="utf-8">
+    {% block viewport_meta %}<meta name="viewport" content="width=device-width, initial-scale=1">{% endblock %}
+    <meta name="robots" content="noindex, nofollow">
+    <title>{% block title %}{{ title|default('Jogos') }}{% endblock %} — Carris</title>
+    <link rel="shortcut icon" type="image/png" href="/assets/images/favicon.png">
+    <style>
+        *, *::before, *::after { box-sizing: border-box; }
+        html, body {
+            margin: 0;
+            padding: 0;
+            min-height: 100vh;
+            background: #000;
+            color: #f5f5f5;
+            font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+        }
+        .jogos-wrap {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 2rem 1.5rem;
+        }
+        .jogos-header {
+            width: 100%;
+            max-width: 720px;
+            margin-bottom: 2rem;
+        }
+        .jogos-header a {
+            color: #888;
+            text-decoration: none;
+            font-size: 0.875rem;
+        }
+        .jogos-header a:hover { color: #ccc; }
+        .jogos-header h1 {
+            margin: 0.5rem 0 0;
+            font-size: 1.75rem;
+            font-weight: 600;
+            letter-spacing: 0.02em;
+        }
+        .jogos-main {
+            width: 100%;
+            max-width: 720px;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+        .jogos-placeholder {
+            border: 1px dashed #333;
+            border-radius: 8px;
+            padding: 3rem 2rem;
+            text-align: center;
+            color: #666;
+            width: 100%;
+        }
+        .jogos-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 1.25rem;
+            width: 100%;
+        }
+        .jogos-card {
+            display: block;
+            background: #111;
+            border: 1px solid #222;
+            border-radius: 10px;
+            padding: 1.5rem;
+            text-decoration: none;
+            color: inherit;
+            transition: border-color 0.2s, background 0.2s;
+        }
+        .jogos-card:hover {
+            border-color: #444;
+            background: #1a1a1a;
+        }
+        .jogos-card h2 {
+            margin: 0 0 0.5rem;
+            font-size: 1.25rem;
+        }
+        .jogos-card p {
+            margin: 0;
+            color: #888;
+            font-size: 0.9rem;
+        }
+    </style>
+    {% block head %}{% endblock %}
+</head>
+<body>
+    <div class="jogos-wrap{% block wrap_class %}{% endblock %}">
+        {% block header %}
+        <header class="jogos-header">
+            <a href="/jogos">← Voltar aos jogos</a>
+            <h1>{% block page_title %}{{ title|default('Jogos') }}{% endblock %}</h1>
+        </header>
+        {% endblock %}
+        <main class="jogos-main{% block main_class %}{% endblock %}">
+            {% block content %}{% endblock %}
+        </main>
+    </div>
+    {% block scripts %}{% endblock %}
+</body>
+</html>

@@ -1,0 +1,1755 @@
+{% extends "base.twig" %}
+
+{% block content %}
+<div class="container-fluid categoria-page">
+    <!-- Breadcrumb -->
+    <div class="page-title">
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item">
+                    <a href="/">Admin</a>
+                </li>
+                <li class="breadcrumb-item">
+                    <a href="/recompensa/categoria">Configurações</a>
+                </li>
+                <li class="breadcrumb-item">
+                    <a href="/recompensa/categoria">Categorias</a>
+                </li>
+                <li class="breadcrumb-item active" aria-current="page"><strong>Recompensas</strong></li>
+            </ol>
+        </nav>
+    </div>
+
+    <!-- Layout em 2 colunas -->
+    <div class="two-column-layout">
+        <!-- Coluna Esquerda: Formulário -->
+        <div class="left-column">
+            <div class="form-panel">
+                <h2 class="panel-title" id="formTitle">Nova Categoria</h2>
+                
+                <form id="formCategoria" method="post" action="/categoria-recompensa/store">
+                    <input type="hidden" id="categoriaId" name="id" value="">
+                    
+                    <!-- Nome -->
+                    <div class="form-group">
+                        <label for="nome" class="form-label">Nome</label>
+                        <input type="text" class="form-control" id="nome" name="nome" placeholder="Nome da categoria">
+                    </div>
+
+                    <!-- Tipo -->
+                    <div class="form-group">
+                        <label for="tipo" class="form-label">Tipo</label>
+                        <select class="form-control" id="tipo" name="tipo">
+                            <option value="">Selecione</option>
+                            <option value="produto">Produto</option>
+                            <option value="experiencia">Experiência</option>
+                            <option value="servico">Serviço</option>
+                        </select>
+                    </div>
+
+                    <!-- Botões -->
+                    <div class="form-actions">
+                        <button type="submit" class="btn-register-full" id="submitBtn">Registrar</button>
+                        <button type="button" class="btn-cancel-full" id="cancelBtn" style="display: none;">Cancelar</button>
+                    </div>
+                </form>
+        </div>
+    </div>
+
+        <!-- Coluna Direita: Tabela -->
+        <div class="right-column">
+            <div class="table-panel">
+                <div class="table-panel-header">
+                    <h2 class="panel-title">Categorias</h2>
+                    <button type="button" class="btn-export">
+                        <i class="fas fa-file-excel"></i> Exportar Listagem
+                    </button>
+                </div>
+                
+                <!-- Tabela -->
+                <div class="table-wrapper">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Nome</th>
+                                <th>Tipo</th>
+                                <th>Itens</th>
+                                <th>Status</th>
+                                <th>Ações</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% if categorias is empty %}
+                            <tr>
+                                <td colspan="5" style="text-align: center; padding: 2rem; color: #6c757d;">
+                                    Nenhuma categoria encontrada
+                                </td>
+                            </tr>
+                            {% else %}
+                                {% for categoria in categorias %}
+                            <tr>
+                                <td class="categoria-nome">{{ categoria.nome }}</td>
+                                <td class="categoria-tipo">{{ categoria.tipo|default('')|capitalize }}</td>
+                                <td class="categoria-itens">{{ categoria.total_recompensas|default(0) }}</td>
+                                <td>
+                                    {% set situacao = categoria.situacao|default('inativo') %}
+                                    {% set categoriaId = categoria.id|default(categoria.id_categoria|default(0)) %}
+                                    <select class="status-select" 
+                                            data-categoria-id="{{ categoriaId }}"
+                                            data-categoria-nome="{{ categoria.nome|e }}">
+                                        <option value="ativo" {% if situacao == 'ativo' %}selected{% endif %}>Ativo</option>
+                                        <option value="inativo" {% if situacao == 'inativo' %}selected{% endif %}>Inativo</option>
+                                    </select>
+                                </td>
+                                <td class="action-buttons">
+                                    <button type="button" class="btn-action btn-edit" 
+                                            data-categoria-id="{{ categoria.id|default(categoria.id_categoria|default(0)) }}"
+                                            data-categoria-nome="{{ categoria.nome|e }}"
+                                            data-categoria-tipo="{{ categoria.tipo|default('') }}"
+                                            title="Editar categoria">
+                                        <i class="fas fa-edit"></i>
+                                    </button>
+                                    <button type="button" class="btn-action btn-delete" 
+                                            data-categoria-id="{{ categoria.id|default(categoria.id_categoria|default(0)) }}"
+                                            data-categoria-nome="{{ categoria.nome|e }}"
+                                            title="Deletar categoria">
+                                        <i class="fas fa-trash"></i>
+                                    </button>
+                                </td>
+                            </tr>
+                                {% endfor %}
+                            {% endif %}
+                        </tbody>
+                        </table>
+                </div>
+
+                <!-- Paginação -->
+                <div class="pagination-footer">
+                    {% if paginacao is defined %}
+                        {% set inicio = ((paginacao.pagina - 1) * paginacao.por_pagina) + 1 %}
+                        {% set fim = inicio + categorias|length - 1 %}
+                    <div class="pagination-info">
+                            <span>Mostrando {{ inicio }} a {{ fim }} de {{ paginacao.total }} entradas</span>
+                        </div>
+                    <div class="pagination-controls">
+                        {% if paginacao.pagina > 1 %}
+                        <button class="page-btn" onclick="window.location.href='?pagina={{ paginacao.pagina - 1 }}'">
+                            <i class="fas fa-chevron-left"></i>
+                        </button>
+                        {% endif %}
+                        
+                        {% for p in 1..paginacao.total_paginas %}
+                                {% if paginacao.total_paginas <= 5 %}
+                                    {# Mostrar todas as páginas se houver 5 ou menos #}
+                                    <button class="page-btn {% if p == paginacao.pagina %}active{% endif %}" onclick="window.location.href='?pagina={{ p }}'">{{ p }}</button>
+                                {% elseif p == 1 or p == paginacao.total_paginas %}
+                                    {# Sempre mostrar primeira e última página #}
+                                    <button class="page-btn {% if p == paginacao.pagina %}active{% endif %}" onclick="window.location.href='?pagina={{ p }}'">{{ p }}</button>
+                                {% elseif (p >= paginacao.pagina - 1 and p <= paginacao.pagina + 1) %}
+                                    {# Mostrar 1 página antes e depois da atual (máximo 3 páginas) #}
+                                    <button class="page-btn {% if p == paginacao.pagina %}active{% endif %}" onclick="window.location.href='?pagina={{ p }}'">{{ p }}</button>
+                                {% elseif (p == 2 and paginacao.pagina > 3) or (p == paginacao.total_paginas - 1 and paginacao.pagina < paginacao.total_paginas - 2) %}
+                                    {# Mostrar ellipsis quando necessário #}
+                            <span style="padding: 0 8px;">...</span>
+                            {% endif %}
+                        {% endfor %}
+                        
+                        {% if paginacao.pagina < paginacao.total_paginas %}
+                        <button class="page-btn" onclick="window.location.href='?pagina={{ paginacao.pagina + 1 }}'">
+                            <i class="fas fa-chevron-right"></i>
+                        </button>
+                        {% endif %}
+                    </div>
+                    {% else %}
+                        <div class="pagination-info">
+                            <span>Mostrando {{ categorias|length }} entrada(s)</span>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Sidebar Lateral Direita para Edição -->
+    <div id="editSidebar" class="edit-sidebar">
+        <div class="sidebar-overlay" onclick="fecharSidebar()"></div>
+        <div class="sidebar-content">
+            <div class="sidebar-header">
+                <h2 class="sidebar-title">Editar Categoria</h2>
+                <button type="button" class="sidebar-close" onclick="fecharSidebar()" title="Fechar">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            
+            <div class="sidebar-body">
+                <form id="formCategoriaEdit" method="post">
+                    <input type="hidden" id="editCategoriaId" name="id" value="">
+                    
+                    <!-- Nome -->
+                    <div class="form-group">
+                        <label for="editNome" class="form-label">Nome</label>
+                        <input type="text" class="form-control" id="editNome" name="nome" placeholder="Nome da categoria" required>
+                    </div>
+
+                    <!-- Tipo -->
+                    <div class="form-group">
+                        <label for="editTipo" class="form-label">Tipo</label>
+                        <select class="form-control" id="editTipo" name="tipo">
+                            <option value="">Selecione</option>
+                            <option value="produto">Produto</option>
+                            <option value="experiencia">Experiência</option>
+                            <option value="servico">Serviço</option>
+                        </select>
+                    </div>
+
+                    <!-- Botões -->
+                    <div class="form-actions">
+                        <button type="submit" class="btn-update-full" id="updateBtn">Atualizar</button>
+                        <button type="button" class="btn-cancel-full" onclick="fecharSidebar()">Cancelar</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+/* Reset e base desta página (não interfere com outros layouts) */
+.categoria-page {
+    padding: 20px;
+    background-color: #f8f9fa;
+    min-height: 100vh;
+}
+
+/* Layout em 2 colunas */
+.two-column-layout {
+    display: grid;
+    padding-top: 20px;
+    grid-template-columns: 350px 1fr;
+    gap: 20px;
+    max-width: 1400px;
+    margin: 0 auto;
+}
+
+/* Coluna Esquerda */
+.left-column {
+    background: #ffffff;
+    border-radius: 8px;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+    height: fit-content;
+}
+
+.form-panel {
+    padding: 24px;
+}
+
+.panel-title {
+    font-size: 18px;
+    font-weight: 600;
+    color: #2c3e50;
+    margin: 0 0 24px 0;
+}
+
+/* Formulário */
+.form-group {
+    margin-bottom: 24px;
+}
+
+.form-label {
+    display: block;
+    font-weight: 600;
+    color: #2c3e50;
+    margin-bottom: 8px;
+    font-size: 14px;
+}
+
+.form-control {
+    width: 100%;
+    padding: 10px 12px;
+    border: 1px solid #ced4da;
+    border-radius: 6px;
+    font-size: 14px;
+    transition: border-color 0.15s ease-in-out, box-shadow 0.15s ease-in-out;
+    background-color: #ffffff;
+}
+
+.form-control:focus {
+    border-color: #007bff;
+    outline: 0;
+    box-shadow: 0 0 0 0.2rem rgba(0, 123, 255, 0.25);
+}
+
+.form-control::placeholder {
+    color: #6c757d;
+}
+
+select.form-control {
+    cursor: pointer;
+    background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3e%3cpath stroke='%236b7280' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5' d='m6 8 4 4 4-4'/%3e%3c/svg%3e");
+    background-position: right 12px center;
+    background-repeat: no-repeat;
+    background-size: 16px;
+    padding-right: 40px;
+    appearance: none;
+}
+
+.btn-register-full {
+    width: 100%;
+    background-color: #007bff;
+    color: #ffffff;
+    border: none;
+    padding: 12px 20px;
+    border-radius: 6px;
+    font-weight: 500;
+    font-size: 14px;
+    cursor: pointer;
+    transition: all 0.2s ease-in-out;
+    margin-top: 8px;
+}
+
+.btn-register-full:hover {
+    background-color: #0056b3;
+}
+
+.form-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.btn-cancel-full {
+    width: 100%;
+    background-color: #6c757d;
+    color: #ffffff;
+    border: none;
+    padding: 12px 20px;
+    border-radius: 6px;
+    font-weight: 500;
+    font-size: 14px;
+    cursor: pointer;
+    transition: all 0.2s ease-in-out;
+}
+
+.btn-cancel-full:hover {
+    background-color: #5a6268;
+}
+
+/* Coluna Direita */
+.right-column {
+    background: #ffffff;
+    border-radius: 8px;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+    display: flex;
+    flex-direction: column;
+}
+
+.table-panel {
+    padding: 24px;
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+}
+
+.table-panel-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 16px;
+}
+
+.btn-export {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: #e7f1ff;
+    color: #1f6feb;
+    border: 1px solid #d0e4ff;
+    padding: 8px 12px;
+    border-radius: 8px;
+    font-size: 14px;
+    cursor: pointer;
+}
+
+.btn-export i {
+    font-size: 14px;
+}
+
+.btn-export:hover {
+    background: #d0e4ff;
+}
+
+.table-wrapper {
+    flex: 1;
+    overflow-x: auto;
+}
+
+/* Tabela */
+.data-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 14px;
+}
+
+.data-table thead th {
+    background-color: #f8f9fa;
+    color: #495057;
+    font-weight: 600;
+    padding: 12px 16px;
+    text-align: left;
+    border-bottom: 2px solid #e9ecef;
+    white-space: nowrap;
+}
+
+.data-table tbody td {
+    padding: 14px 16px;
+    border-bottom: 1px solid #f8f9fa;
+    vertical-align: middle;
+}
+
+.data-table tbody tr:hover {
+    background-color: #f8f9fa;
+}
+
+/* Células da tabela */
+.categoria-nome {
+    font-weight: 600;
+    color: #2c3e50;
+}
+
+.categoria-itens {
+    color: #6c757d;
+    font-weight: 500;
+}
+
+.categoria-tipo {
+    color: #6c757d;
+    text-transform: capitalize;
+}
+
+/* Status como badges */
+.status-badge {
+    display: inline-block;
+    padding: 4px 14px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.status-ativo {
+    background-color: #d4edda;
+    color: #28a745;
+}
+
+.status-inativo {
+    background-color: #f8d7da;
+    color: #dc3545;
+}
+
+/* Select de status estilizado como badge */
+.status-select {
+    display: inline-block;
+    padding: 4px 28px 4px 14px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 600;
+    border: none;
+    cursor: pointer;
+    appearance: none;
+    background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3e%3cpath stroke='%236b7280' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5' d='m6 8 4 4 4-4'/%3e%3c/svg%3e");
+    background-position: right 8px center;
+    background-repeat: no-repeat;
+    background-size: 12px;
+    transition: all 0.2s ease;
+    outline: none;
+    min-width: 90px;
+}
+
+.status-select:focus {
+    box-shadow: 0 0 0 2px rgba(0, 123, 255, 0.25);
+}
+
+/* Aplicar cor baseado na classe adicionada dinamicamente */
+.status-select.status-ativo {
+    background-color: #d4edda;
+    color: #28a745;
+}
+
+.status-select.status-ativo:hover {
+    background-color: #c3e6cb;
+}
+
+.status-select.status-inativo {
+    background-color: #f8d7da;
+    color: #dc3545;
+}
+
+.status-select.status-inativo:hover {
+    background-color: #f5c6cb;
+}
+
+/* Estilos para as opções do select */
+.status-select option {
+    padding: 8px;
+    background-color: #ffffff;
+    color: #2c3e50;
+}
+
+.status-select option[value="ativo"] {
+    background-color: #d4edda;
+    color: #28a745;
+}
+
+.status-select option[value="inativo"] {
+    background-color: #f8d7da;
+    color: #dc3545;
+}
+
+/* Botões de ação */
+.action-buttons {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    justify-content: center;
+}
+
+.btn-action {
+    width: 36px;
+    height: 36px;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s ease;
+    font-size: 14px;
+}
+
+.btn-edit {
+    background-color: #e7f1ff;
+    color: #1f6feb;
+}
+
+.btn-edit:hover {
+    background-color: #d0e4ff;
+    transform: translateY(-1px);
+}
+
+.btn-delete {
+    background-color: #ffe7e7;
+    color: #dc3545;
+}
+
+.btn-delete:hover {
+    background-color: #ffd0d0;
+    transform: translateY(-1px);
+}
+
+/* Paginação */
+.pagination-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-top: 20px;
+    margin-top: 20px;
+    border-top: 1px solid #e9ecef;
+}
+
+.pagination-info {
+    color: #6c757d;
+    font-size: 14px;
+    font-weight: 500;
+}
+
+.pagination-controls {
+    display: flex;
+    gap: 4px;
+    align-items: center;
+}
+
+.page-btn {
+    min-width: 32px;
+    height: 32px;
+    border: 1px solid #dee2e6;
+    background-color: #ffffff;
+    color: #6c757d;
+    border-radius: 6px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+    font-weight: 500;
+    transition: all 0.2s ease;
+}
+
+.page-btn:hover {
+    background-color: #e9ecef;
+    border-color: #dee2e6;
+    color: #495057;
+}
+
+.page-btn.active {
+    background-color: #007bff;
+    border-color: #007bff;
+    color: #ffffff;
+}
+
+.page-btn i {
+    font-size: 12px;
+}
+
+/* Sidebar de Edição */
+.edit-sidebar {
+    display: none;
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 1050;
+}
+
+.edit-sidebar.active {
+    display: flex;
+}
+
+.sidebar-overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(0, 0, 0, 0.5);
+    z-index: 1;
+}
+
+.sidebar-content {
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: 450px;
+    max-width: 90%;
+    height: 100%;
+    background-color: #ffffff;
+    box-shadow: -2px 0 8px rgba(0, 0, 0, 0.15);
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    animation: slideInRight 0.3s ease-out;
+    overflow-y: auto;
+}
+
+@keyframes slideInRight {
+    from {
+        transform: translateX(100%);
+    }
+    to {
+        transform: translateX(0);
+    }
+}
+
+.sidebar-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 24px;
+    border-bottom: 1px solid #e9ecef;
+    background-color: #f8f9fa;
+}
+
+.sidebar-title {
+    font-size: 20px;
+    font-weight: 600;
+    color: #2c3e50;
+    margin: 0;
+}
+
+.sidebar-close {
+    width: 36px;
+    height: 36px;
+    border: none;
+    background-color: transparent;
+    color: #6c757d;
+    border-radius: 6px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+    transition: all 0.2s ease;
+}
+
+.sidebar-close:hover {
+    background-color: #e9ecef;
+    color: #495057;
+}
+
+.sidebar-body {
+    flex: 1;
+    padding: 24px;
+    overflow-y: auto;
+}
+
+.sidebar-body .form-group {
+    margin-bottom: 24px;
+}
+
+.sidebar-body .form-label {
+    display: block;
+    font-weight: 600;
+    color: #2c3e50;
+    margin-bottom: 8px;
+    font-size: 14px;
+}
+
+.sidebar-body .form-control {
+    width: 100%;
+    padding: 10px 12px;
+    border: 1px solid #ced4da;
+    border-radius: 6px;
+    font-size: 14px;
+    transition: border-color 0.15s ease-in-out, box-shadow 0.15s ease-in-out;
+    background-color: #ffffff;
+}
+
+.sidebar-body .form-control:focus {
+    border-color: #007bff;
+    outline: 0;
+    box-shadow: 0 0 0 0.2rem rgba(0, 123, 255, 0.25);
+}
+
+.sidebar-body select.form-control {
+    cursor: pointer;
+    background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3e%3cpath stroke='%236b7280' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5' d='m6 8 4 4 4-4'/%3e%3c/svg%3e");
+    background-position: right 12px center;
+    background-repeat: no-repeat;
+    background-size: 16px;
+    padding-right: 40px;
+    appearance: none;
+}
+
+.sidebar-body .form-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-top: 32px;
+}
+
+.btn-update-full {
+    width: 100%;
+    background-color: #007bff;
+    color: #ffffff;
+    border: none;
+    padding: 12px 20px;
+    border-radius: 6px;
+    font-weight: 500;
+    font-size: 14px;
+    cursor: pointer;
+    transition: all 0.2s ease-in-out;
+}
+
+.btn-update-full:hover {
+    background-color: #0056b3;
+}
+
+.btn-update-full:disabled {
+    background-color: #6c757d;
+    cursor: not-allowed;
+    opacity: 0.7;
+}
+
+/* Responsividade */
+@media (max-width: 1024px) {
+    .two-column-layout {
+        grid-template-columns: 1fr;
+    }
+    
+    .left-column {
+        margin-bottom: 20px;
+    }
+}
+
+@media (max-width: 768px) {
+    .categoria-page {
+        padding: 10px;
+    }
+    
+    .pagination-footer {
+        flex-direction: column;
+        gap: 16px;
+        text-align: center;
+    }
+    
+    .data-table {
+        font-size: 12px;
+    }
+    
+    .data-table thead th,
+    .data-table tbody td {
+        padding: 10px 8px;
+    }
+    
+    .sidebar-content {
+        width: 100%;
+        max-width: 100%;
+    }
+}
+</style>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    console.log('DOM carregado, inicializando categorias...');
+    
+    const form = document.getElementById('formCategoria');
+
+    // Função para normalizar e tratar mensagens de erro
+    function getFriendlyErrorMessage(errorMessage, statusCode) {
+        if (!errorMessage) {
+            return 'Ocorreu um erro inesperado. Por favor, tente novamente.';
+        }
+
+        const message = errorMessage.toLowerCase();
+        const originalMessage = errorMessage;
+
+        // Erros de validação
+        if (message.includes('campo obrigatório') || 
+            message.includes('required') || 
+            message.includes('obrigatório') ||
+            message.includes('inválido') ||
+            message.includes('invalid')) {
+            return 'Por favor, preencha todos os campos corretamente.';
+        }
+
+        // Erros de duplicação (unique constraint)
+        if (message.includes('duplicate') || 
+            message.includes('duplicado') || 
+            message.includes('already exists') ||
+            message.includes('já existe') ||
+            message.includes('unique constraint') ||
+            message.includes('violates unique constraint') ||
+            message.includes('1062') || // MySQL duplicate entry
+            message.includes('23505')) { // PostgreSQL unique violation
+            return 'Já existe uma categoria com este nome. Por favor, escolha outro nome.';
+        }
+
+        // Erros de conexão com banco de dados
+        if (message.includes('connection') || 
+            message.includes('conexão') ||
+            message.includes('database') ||
+            message.includes('banco de dados') ||
+            message.includes('sqlstate') ||
+            message.includes('sql error') ||
+            message.includes('pdoexception') ||
+            message.includes('mysqli') ||
+            message.includes('query failed')) {
+            return 'Não foi possível conectar ao banco de dados. Por favor, tente novamente em alguns instantes.';
+        }
+
+        // Erros de timeout
+        if (message.includes('timeout') || message.includes('timed out')) {
+            return 'A operação demorou muito para ser concluída. Por favor, tente novamente.';
+        }
+
+        // Erros de permissão
+        if (message.includes('permission') || 
+            message.includes('permissão') ||
+            message.includes('access denied') ||
+            message.includes('forbidden')) {
+            return 'Você não tem permissão para realizar esta ação.';
+        }
+
+        // Erros de servidor (500, 503, etc)
+        if (statusCode >= 500) {
+            return 'O servidor está temporariamente indisponível. Por favor, tente novamente em alguns instantes.';
+        }
+
+        // Erros de requisição (400, 422, etc)
+        if (statusCode >= 400 && statusCode < 500) {
+            // Se a mensagem parece técnica, retornar mensagem genérica
+            if (originalMessage.includes('exception') ||
+                originalMessage.includes('error') ||
+                originalMessage.includes('fatal') ||
+                originalMessage.includes('warning') ||
+                originalMessage.includes('stack trace') ||
+                originalMessage.includes('file:') ||
+                originalMessage.includes('line:')) {
+                return 'Os dados fornecidos são inválidos. Por favor, verifique as informações e tente novamente.';
+            }
+            // Caso contrário, usar a mensagem original se parecer amigável
+            return originalMessage;
+        }
+
+        // Se a mensagem contém informações técnicas, retornar mensagem genérica
+        if (originalMessage.includes('exception') ||
+            originalMessage.includes('fatal error') ||
+            originalMessage.includes('parse error') ||
+            originalMessage.includes('syntax error') ||
+            originalMessage.includes('undefined') ||
+            originalMessage.includes('null pointer') ||
+            originalMessage.includes('stack trace') ||
+            originalMessage.match(/\b(file|line|function):\s*\w+/i)) {
+            return 'Ocorreu um erro ao processar sua solicitação. Por favor, tente novamente. Se o problema persistir, entre em contato com o suporte.';
+        }
+
+        // Retornar mensagem original se parecer amigável
+        return originalMessage;
+    }
+
+    // Função para abrir o sidebar de edição
+    window.abrirSidebar = function() {
+        const sidebar = document.getElementById('editSidebar');
+        if (sidebar) {
+            sidebar.classList.add('active');
+            document.body.style.overflow = 'hidden'; // Prevenir scroll do body
+        }
+    };
+
+    // Função para fechar o sidebar de edição
+    window.fecharSidebar = function() {
+        const sidebar = document.getElementById('editSidebar');
+        if (sidebar) {
+            sidebar.classList.remove('active');
+            document.body.style.overflow = ''; // Restaurar scroll do body
+        }
+        // Limpar o formulário do sidebar
+        const formEdit = document.getElementById('formCategoriaEdit');
+        if (formEdit) {
+            formEdit.reset();
+        }
+    };
+    
+    // Fechar sidebar ao pressionar ESC
+    document.addEventListener('keydown', function(e) {
+        if (e.key === 'Escape') {
+            const sidebar = document.getElementById('editSidebar');
+            if (sidebar && sidebar.classList.contains('active')) {
+                window.fecharSidebar();
+            }
+        }
+    });
+
+    // Função para editar categoria - abre o sidebar
+    window.editarCategoria = function(id, nome, tipo) {
+        console.log('✏️ Editando categoria - ID:', id, 'Nome:', nome, 'Tipo:', tipo);
+        
+        // Preencher o formulário do sidebar
+        document.getElementById('editCategoriaId').value = id;
+        document.getElementById('editNome').value = nome || '';
+        document.getElementById('editTipo').value = tipo || '';
+        document.getElementById('formCategoriaEdit').action = `/categoria-recompensa/update/${id}`;
+        
+        // Abrir o sidebar
+        window.abrirSidebar();
+        
+        // Focar no campo nome após a animação
+        setTimeout(() => {
+            document.getElementById('editNome').focus();
+        }, 300);
+    };
+
+    // Função para deletar categoria (exclusão direta sem confirmação)
+    window.deletarCategoria = function(id, nome) {
+        console.log('=== DELETAR CATEGORIA INICIADO ===');
+        console.log('📥 deletarCategoria chamada - ID:', id, 'Nome:', nome);
+        console.log('🔍 Tipo do ID:', typeof id);
+        console.log('🔍 ID é número válido?', !isNaN(id) && id > 0);
+        
+        // Validar parâmetros
+        if (!id || id <= 0 || isNaN(id)) {
+            console.error('❌ ID inválido:', id);
+            Swal.fire({
+                icon: 'error',
+                title: 'Erro',
+                text: 'ID da categoria inválido.',
+                confirmButtonColor: '#dc3545'
+            });
+            return;
+        }
+        
+        if (!nome) {
+            console.warn('⚠️ Nome não fornecido, usando padrão');
+            nome = 'esta categoria';
+        }
+        
+        console.log('✅ Parâmetros válidos. Executando exclusão direta...');
+        
+        // Chamar diretamente a função de exclusão sem confirmação
+        window.deletarCategoriaConfirmado(id, nome);
+    };
+
+    // Função para confirmar e executar a deleção
+    window.deletarCategoriaConfirmado = async function(id, nome) {
+        console.log('=== DELETAR CATEGORIA CONFIRMADO ===');
+        console.log('ID:', id, 'Nome:', nome);
+        console.log('Tipo do ID:', typeof id);
+        
+        // Validar ID
+        if (!id || id <= 0 || isNaN(id)) {
+            console.error('❌ ID inválido na confirmação:', id);
+            const errorMsg = 'ID da categoria inválido.';
+            console.error(errorMsg);
+            Swal.fire({
+                icon: 'error',
+                title: 'Erro',
+                text: errorMsg,
+                confirmButtonColor: '#dc3545'
+            });
+            return;
+        }
+
+        const url = `/categoria-recompensa/delete/${id}`;
+        console.log('🔗 URL da requisição:', url);
+        console.log('📤 Iniciando requisição POST...');
+        console.log('⏳ Deletando categoria...');
+
+        try {
+
+            // Criar objeto de requisição com mais informações para debug
+            const fetchOptions = {
+                method: 'POST',
+                headers: {
+                    'X-Requested-With': 'XMLHttpRequest',
+                    'Accept': 'application/json'
+                },
+                credentials: 'same-origin' // Incluir cookies
+            };
+            
+            console.log('📋 Opções da requisição:', fetchOptions);
+            console.log('⏳ Enviando fetch para:', url);
+
+            const startTime = Date.now();
+            const response = await fetch(url, fetchOptions);
+            const endTime = Date.now();
+            const duration = endTime - startTime;
+            
+            console.log('✅ Resposta recebida em', duration, 'ms');
+            console.log('📊 Status:', response.status, response.statusText);
+            console.log('✅ OK:', response.ok);
+            console.log('🔗 URL da resposta:', response.url);
+            console.log('📦 Headers da resposta:', Object.fromEntries(response.headers.entries()));
+
+            const text = await response.text();
+            console.log('📄 Resposta (texto):', text.substring(0, 500));
+            console.log('📏 Tamanho da resposta:', text.length, 'caracteres');
+            
+            let data;
+            
+            // Verificar se a resposta é HTML (erro de roteamento)
+            if (text.trim().startsWith('<!DOCTYPE') || text.trim().startsWith('<html') || text.trim().startsWith('<?xml')) {
+                console.error('❌ Resposta é HTML, não JSON! A rota pode não estar configurada.');
+                console.error('Primeiros 200 caracteres:', text.substring(0, 200));
+                data = { 
+                    success: false, 
+                    message: 'Erro ao processar a requisição. A rota pode não estar configurada corretamente. Verifique o Network tab do navegador.'
+                };
+            } else {
+                try {
+                    data = JSON.parse(text);
+                    console.log('✅ JSON parseado com sucesso:', data);
+                } catch (parseError) {
+                    console.error('❌ Erro ao fazer parse do JSON:', parseError);
+                    console.error('Resposta recebida:', text);
+                    // Se não for JSON válido, verificar se é uma mensagem de erro simples
+                    if (text.trim().length > 0 && text.trim().length < 200) {
+                        data = { 
+                            success: false, 
+                            message: `Erro do servidor: ${text.trim()}`
+                        };
+                    } else {
+                        data = { 
+                            success: false, 
+                            message: 'Resposta inválida do servidor. Por favor, verifique o Network tab e tente novamente.'
+                        };
+                    }
+                }
+            }
+
+            // Se o status HTTP indicar erro e não tivermos dados válidos, tratar como erro
+            if (!response.ok && (!data || !data.hasOwnProperty('success'))) {
+                console.error('❌ Status HTTP indica erro:', response.status);
+                data = {
+                    success: false,
+                    message: `Erro HTTP ${response.status}: ${response.statusText || 'Erro desconhecido'}`
+                };
+            }
+
+            console.log('📊 Dados finais processados:', data);
+
+            if (data.success) {
+                console.log('✅ Sucesso! Categoria deletada.');
+                Swal.fire({
+                    icon: 'success',
+                    title: 'Deletado!',
+                    text: data.message || `A categoria "${nome}" foi deletada com sucesso.`,
+                    confirmButtonColor: '#28a745',
+                    timer: 2000
+                }).then(() => {
+                    window.location.reload();
+                });
+            } else {
+                console.error('❌ Erro na resposta:', data);
+                const friendlyMessage = getFriendlyErrorMessage(
+                    data.message || data.error || 'Erro ao deletar categoria',
+                    response.status
+                );
+                console.error('💬 Mensagem amigável:', friendlyMessage);
+                Swal.fire({
+                    icon: 'error',
+                    title: 'Erro ao deletar',
+                    html: `${friendlyMessage}<br><br><small>Status: ${response.status} | Verifique o Network tab para mais detalhes</small>`,
+                    confirmButtonColor: '#dc3545',
+                    confirmButtonText: 'Entendi'
+                });
+            }
+        } catch (error) {
+            console.error('❌❌❌ ERRO CAPTURADO NO CATCH ❌❌❌');
+            console.error('Nome do erro:', error.name);
+            console.error('Mensagem do erro:', error.message);
+            console.error('Stack trace:', error.stack);
+            console.error('Erro completo:', error);
+            
+            let errorMessage = 'Não foi possível conectar ao servidor. Verifique sua conexão com a internet.';
+            
+            if (error.name === 'TypeError' && error.message.includes('fetch')) {
+                errorMessage = 'Erro ao fazer requisição. Verifique se o servidor está funcionando e se a rota está configurada corretamente.';
+                console.error('⚠️ Erro de fetch - Verifique o Network tab!');
+            } else if (error.name === 'NetworkError' || error.message.includes('network')) {
+                errorMessage = 'Erro de conexão. Verifique sua internet e tente novamente.';
+                console.error('⚠️ Erro de rede - Verifique sua conexão!');
+            } else {
+                errorMessage = `Erro inesperado: ${error.message}. Verifique o console e o Network tab.`;
+            }
+            
+            Swal.fire({
+                icon: 'error',
+                title: 'Erro de conexão',
+                html: `${errorMessage}<br><br><small>Erro: ${error.name} - ${error.message}<br>Verifique o Network tab e o Console para mais detalhes</small>`,
+                confirmButtonColor: '#dc3545',
+                confirmButtonText: 'Entendi',
+                width: '600px'
+            });
+        }
+        
+        console.log('=== FIM DELETAR CATEGORIA ===');
+    };
+
+    // Adicionar event listener ao formulário apenas se ele existir
+    if (form) {
+        form.addEventListener('submit', async function (e) {
+        e.preventDefault();
+        
+        const nome = document.getElementById('nome')?.value.trim();
+        const submitButton = form.querySelector('button[type="submit"]');
+        const originalButtonText = submitButton?.textContent;
+            
+        if (!nome) {
+            Swal.fire({
+                icon: 'warning',
+                title: 'Campos obrigatórios',
+                text: 'Preencha o Nome antes de registrar.',
+                confirmButtonColor: '#007bff'
+            });
+            return;
+        }
+            
+        // Desabilitar botão e mostrar loading
+        if (submitButton) {
+            submitButton.disabled = true;
+            submitButton.textContent = 'Registrando...';
+            submitButton.style.opacity = '0.7';
+            submitButton.style.cursor = 'not-allowed';
+        }
+            
+        const formData = new FormData(form);
+            
+        try {
+            const response = await fetch(form.action, {
+                method: 'POST',
+                body: formData
+            });
+                
+            const text = await response.text();
+            let data;
+            
+            try {
+                data = JSON.parse(text);
+            } catch (err) {
+                // Se não for JSON, tratar como erro
+                data = { 
+                    success: false, 
+                    message: text || 'Resposta inválida do servidor'
+                };
+            }
+
+            // Reabilitar botão
+            if (submitButton) {
+                submitButton.disabled = false;
+                submitButton.textContent = originalButtonText;
+                submitButton.style.opacity = '1';
+                submitButton.style.cursor = 'pointer';
+            }
+
+            if (data.success) {
+                const successMessage = data.message || 'Categoria criada com sucesso.';
+                
+                // Limpar formulário
+                form.reset();
+                
+                Swal.fire({
+                    icon: 'success',
+                    title: 'Sucesso!',
+                    text: successMessage,
+                    confirmButtonColor: '#28a745',
+                    timer: 2000,
+                    showConfirmButton: true
+                }).then(() => {
+                    window.location.reload();
+                });
+            } else {
+                const friendlyMessage = getFriendlyErrorMessage(
+                    data.message || data.error || 'Erro desconhecido',
+                    response.status
+                );
+                
+                Swal.fire({
+                    icon: 'error',
+                    title: 'Erro ao registrar',
+                    text: friendlyMessage,
+                    confirmButtonColor: '#dc3545',
+                    confirmButtonText: 'Entendi'
+                });
+            }
+        } catch (error) {
+            console.error('Erro ao enviar formulário:', error);
+            
+            // Reabilitar botão
+            if (submitButton) {
+                submitButton.disabled = false;
+                submitButton.textContent = originalButtonText;
+                submitButton.style.opacity = '1';
+                submitButton.style.cursor = 'pointer';
+            }
+            
+            let errorMessage = 'Não foi possível comunicar com o servidor.';
+            
+            // Detectar tipo de erro de rede
+            if (error.name === 'TypeError' && error.message.includes('fetch')) {
+                errorMessage = 'Não foi possível conectar ao servidor. Verifique sua conexão com a internet.';
+            } else if (error.name === 'NetworkError' || error.message.includes('network')) {
+                errorMessage = 'Erro de conexão. Verifique sua internet e tente novamente.';
+            }
+            
+            Swal.fire({
+                icon: 'error',
+                title: 'Erro de conexão',
+                text: errorMessage,
+                confirmButtonColor: '#dc3545',
+                confirmButtonText: 'Entendi'
+            });
+        }
+        });
+    } // Fim do bloco condicional do formulário
+    
+    // Adicionar event listener ao formulário de edição do sidebar
+    const formEdit = document.getElementById('formCategoriaEdit');
+    if (formEdit) {
+        formEdit.addEventListener('submit', async function (e) {
+            e.preventDefault();
+            
+            const nome = document.getElementById('editNome')?.value.trim();
+            const submitButton = formEdit.querySelector('button[type="submit"]');
+            const originalButtonText = submitButton?.textContent;
+            const categoriaId = document.getElementById('editCategoriaId')?.value;
+            
+            if (!nome) {
+                Swal.fire({
+                    icon: 'warning',
+                    title: 'Campos obrigatórios',
+                    text: 'Preencha o Nome antes de atualizar.',
+                    confirmButtonColor: '#007bff'
+                });
+                return;
+            }
+            
+            if (!categoriaId || categoriaId <= 0) {
+                Swal.fire({
+                    icon: 'error',
+                    title: 'Erro',
+                    text: 'ID da categoria inválido.',
+                    confirmButtonColor: '#dc3545'
+                });
+                return;
+            }
+            
+            // Desabilitar botão e mostrar loading
+            if (submitButton) {
+                submitButton.disabled = true;
+                submitButton.textContent = 'Atualizando...';
+                submitButton.style.opacity = '0.7';
+                submitButton.style.cursor = 'not-allowed';
+            }
+            
+            const formData = new FormData(formEdit);
+            
+            try {
+                const response = await fetch(formEdit.action, {
+                    method: 'POST',
+                    body: formData
+                });
+                
+                const text = await response.text();
+                let data;
+                
+                try {
+                    data = JSON.parse(text);
+                } catch (err) {
+                    data = { 
+                        success: false, 
+                        message: text || 'Resposta inválida do servidor'
+                    };
+                }
+
+                // Reabilitar botão
+                if (submitButton) {
+                    submitButton.disabled = false;
+                    submitButton.textContent = originalButtonText;
+                    submitButton.style.opacity = '1';
+                    submitButton.style.cursor = 'pointer';
+                }
+
+                if (data.success) {
+                    const successMessage = data.message || 'Categoria atualizada com sucesso.';
+                    Swal.fire({
+                        icon: 'success',
+                        title: 'Atualizado!',
+                        text: successMessage,
+                        confirmButtonColor: '#28a745',
+                        timer: 2000
+                    }).then(() => {
+                        window.fecharSidebar();
+                        window.location.reload();
+                    });
+                } else {
+                    const friendlyMessage = getFriendlyErrorMessage(
+                        data.message || data.error || 'Erro desconhecido',
+                        response.status
+                    );
+                    Swal.fire({
+                        icon: 'error',
+                        title: 'Erro ao atualizar',
+                        text: friendlyMessage,
+                        confirmButtonColor: '#dc3545',
+                        confirmButtonText: 'Entendi'
+                    });
+                }
+            } catch (error) {
+                console.error('Erro ao atualizar categoria:', error);
+                
+                // Reabilitar botão
+                if (submitButton) {
+                    submitButton.disabled = false;
+                    submitButton.textContent = originalButtonText;
+                    submitButton.style.opacity = '1';
+                    submitButton.style.cursor = 'pointer';
+                }
+                
+                let errorMessage = 'Não foi possível comunicar com o servidor.';
+                
+                if (error.name === 'TypeError' && error.message.includes('fetch')) {
+                    errorMessage = 'Não foi possível conectar ao servidor. Verifique sua conexão com a internet.';
+                } else if (error.name === 'NetworkError' || error.message.includes('network')) {
+                    errorMessage = 'Erro de conexão. Verifique sua internet e tente novamente.';
+                }
+                
+                Swal.fire({
+                    icon: 'error',
+                    title: 'Erro de conexão',
+                    text: errorMessage,
+                    confirmButtonColor: '#dc3545',
+                    confirmButtonText: 'Entendi'
+                });
+            }
+        });
+    }
+    
+    // Event delegation para tratar cliques nos botões de ação
+    const tableWrapper = document.querySelector('.table-wrapper');
+    console.log('🔍 Table wrapper encontrado:', !!tableWrapper);
+    
+    if (!tableWrapper) {
+        console.error('❌ Table wrapper não encontrado! Os botões de ação não funcionarão.');
+    } else {
+        console.log('✅ Event listener sendo adicionado ao table wrapper');
+        
+        // Contar quantos botões existem
+        const editButtons = tableWrapper.querySelectorAll('.btn-edit');
+        const deleteButtons = tableWrapper.querySelectorAll('.btn-delete');
+        console.log('📊 Botões encontrados - Editar:', editButtons.length, 'Deletar:', deleteButtons.length);
+        
+        tableWrapper.addEventListener('click', function(e) {
+            console.log('🖱️ Clique detectado no table wrapper');
+            console.log('🎯 Elemento clicado:', e.target);
+            console.log('🏷️ Classes do elemento:', e.target.className);
+            console.log('📋 Tag do elemento:', e.target.tagName);
+            
+            // Encontrar o botão clicado (pode ser o botão ou o ícone dentro dele)
+            let button = e.target.closest('.btn-edit') || e.target.closest('.btn-delete');
+            
+            // Se clicou no ícone, encontrar o botão pai
+            if (!button && e.target.tagName === 'I' && e.target.closest('.btn-action')) {
+                button = e.target.closest('.btn-action');
+                console.log('✅ Botão encontrado via ícone');
+            }
+            
+            // Se não for um botão de ação, ignorar
+            if (!button) {
+                console.log('⏭️ Não é um botão de ação, ignorando...');
+                return;
+            }
+            
+            console.log('✅ Botão de ação clicado:', button.className);
+            
+            // Prevenir comportamento padrão apenas para os botões
+            e.preventDefault();
+            e.stopPropagation();
+            
+            // Botão de editar
+            if (button.classList.contains('btn-edit')) {
+                const id = button.getAttribute('data-categoria-id');
+                const nome = button.getAttribute('data-categoria-nome');
+                const tipo = button.getAttribute('data-categoria-tipo') || '';
+                
+                const categoriaId = parseInt(id);
+                console.log('✏️ Botão editar clicado - ID:', categoriaId, 'Nome:', nome, 'Tipo:', tipo);
+                
+                if (categoriaId && categoriaId > 0 && nome && typeof window.editarCategoria === 'function') {
+                    window.editarCategoria(categoriaId, nome, tipo);
+                } else {
+                    console.error('❌ Erro ao editar: dados inválidos ou função não disponível', {
+                        id: categoriaId,
+                        idValido: categoriaId && categoriaId > 0,
+                        nome: nome,
+                        nomeValido: !!nome,
+                        funcaoExiste: typeof window.editarCategoria
+                    });
+                    if (typeof Swal !== 'undefined') {
+                        Swal.fire({
+                            icon: 'error',
+                            title: 'Erro',
+                            text: 'Dados da categoria inválidos ou função não disponível.',
+                            confirmButtonColor: '#dc3545'
+                        });
+                    }
+                }
+                return;
+            }
+            
+            // Botão de deletar
+            if (button.classList.contains('btn-delete')) {
+                const id = button.getAttribute('data-categoria-id');
+                const nome = button.getAttribute('data-categoria-nome');
+                
+                const categoriaId = parseInt(id);
+                console.log('🗑️ Botão deletar clicado - ID:', categoriaId, 'Nome:', nome);
+                console.log('🔍 Verificando dados:', {
+                    id: categoriaId,
+                    idValido: categoriaId && categoriaId > 0,
+                    nome: nome,
+                    nomeValido: !!nome,
+                    funcaoDeletarCategoria: typeof window.deletarCategoria,
+                    funcaoDisponivel: typeof window.deletarCategoria === 'function'
+                });
+                
+                if (categoriaId && categoriaId > 0 && nome && typeof window.deletarCategoria === 'function') {
+                    console.log('✅ Chamando window.deletarCategoria...');
+                    window.deletarCategoria(categoriaId, nome);
+                } else {
+                    console.error('❌ Erro ao deletar: dados inválidos ou função não disponível', {
+                        id: categoriaId, 
+                        idValido: categoriaId && categoriaId > 0,
+                        nome: nome,
+                        nomeValido: !!nome,
+                        funcaoExiste: typeof window.deletarCategoria,
+                        funcaoEhFunction: typeof window.deletarCategoria === 'function'
+                    });
+                    if (typeof Swal !== 'undefined') {
+                        Swal.fire({
+                            icon: 'error',
+                            title: 'Erro',
+                            html: `Dados da categoria inválidos ou função não disponível.<br><br><small>ID: ${categoriaId}<br>Nome: ${nome}<br>Função existe: ${typeof window.deletarCategoria}</small>`,
+                            confirmButtonColor: '#dc3545'
+                        });
+                    } else {
+                        Swal.fire({
+                            icon: 'error',
+                            title: 'Erro',
+                            html: `Dados da categoria inválidos ou função não disponível.<br><br><small>ID: ${categoriaId}<br>Nome: ${nome}<br>Função existe: ${typeof window.deletarCategoria}</small>`,
+                            confirmButtonColor: '#dc3545'
+                        });
+                    }
+                }
+                return;
+            }
+        });
+        
+        console.log('✅ Event listener adicionado com sucesso');
+    }
+    
+    // Função para atualizar o status da categoria
+    window.atualizarStatusCategoria = async function(id, nome, novoStatus) {
+        console.log('=== ATUALIZAR STATUS CATEGORIA ===');
+        console.log('ID:', id, 'Nome:', nome, 'Novo Status:', novoStatus);
+        
+        if (!id || id <= 0 || isNaN(id)) {
+            console.error('❌ ID inválido:', id);
+            Swal.fire({
+                icon: 'error',
+                title: 'Erro',
+                text: 'ID da categoria inválido.',
+                confirmButtonColor: '#dc3545'
+            });
+            return;
+        }
+        
+        if (!novoStatus || !['ativo', 'inativo'].includes(novoStatus)) {
+            console.error('❌ Status inválido:', novoStatus);
+            Swal.fire({
+                icon: 'error',
+                title: 'Erro',
+                text: 'Status inválido.',
+                confirmButtonColor: '#dc3545'
+            });
+            return;
+        }
+        
+        const url = `/categoria-recompensa/update/${id}`;
+        console.log('🔗 URL da requisição:', url);
+        
+        try {
+            const formData = new FormData();
+            formData.append('situacao', novoStatus);
+            
+            console.log('📤 Enviando requisição POST para atualizar status...');
+            
+            const response = await fetch(url, {
+                method: 'POST',
+                body: formData,
+                headers: {
+                    'X-Requested-With': 'XMLHttpRequest'
+                }
+            });
+            
+            console.log('✅ Resposta recebida - Status:', response.status);
+            
+            const text = await response.text();
+            let data;
+            
+            try {
+                data = JSON.parse(text);
+                console.log('✅ JSON parseado:', data);
+            } catch (parseError) {
+                console.error('❌ Erro ao fazer parse do JSON:', parseError);
+                data = { 
+                    success: false, 
+                    message: 'Resposta inválida do servidor'
+                };
+            }
+            
+            if (data.success) {
+                console.log('✅ Status atualizado com sucesso!');
+                // Atualizar a classe CSS do select
+                const selectElement = document.querySelector(`.status-select[data-categoria-id="${id}"]`);
+                if (selectElement) {
+                    selectElement.classList.remove('status-ativo', 'status-inativo');
+                    selectElement.classList.add('status-' + novoStatus);
+                }
+                // Recarregar a página para refletir as mudanças
+                window.location.reload();
+            } else {
+                console.error('❌ Erro ao atualizar status:', data.message);
+                Swal.fire({
+                    icon: 'error',
+                    title: 'Erro ao atualizar status',
+                    text: data.message || 'Erro desconhecido',
+                    confirmButtonColor: '#dc3545',
+                    confirmButtonText: 'Entendi'
+                });
+                // Reverter o select para o valor anterior
+                const selectElement = document.querySelector(`.status-select[data-categoria-id="${id}"]`);
+                if (selectElement) {
+                    const statusAnterior = novoStatus === 'ativo' ? 'inativo' : 'ativo';
+                    selectElement.value = statusAnterior;
+                }
+            }
+        } catch (error) {
+            console.error('❌❌❌ ERRO AO ATUALIZAR STATUS ❌❌❌');
+            console.error('Erro:', error);
+            Swal.fire({
+                icon: 'error',
+                title: 'Erro ao atualizar status',
+                text: 'Erro ao atualizar status. Verifique o console para mais detalhes.',
+                confirmButtonColor: '#dc3545',
+                confirmButtonText: 'Entendi'
+            });
+            // Reverter o select para o valor anterior
+            const selectElement = document.querySelector(`.status-select[data-categoria-id="${id}"]`);
+            if (selectElement) {
+                const statusAnterior = novoStatus === 'ativo' ? 'inativo' : 'ativo';
+                selectElement.value = statusAnterior;
+            }
+        }
+        
+        console.log('=== FIM ATUALIZAR STATUS ===');
+    };
+    
+    // Adicionar event listeners aos selects de status
+    document.querySelectorAll('.status-select').forEach(function(select) {
+        // Adicionar classe inicial baseada no valor
+        const valorAtual = select.value;
+        select.classList.add('status-' + valorAtual);
+        
+        select.addEventListener('change', function(e) {
+            const selectElement = e.target;
+            const categoriaId = parseInt(selectElement.getAttribute('data-categoria-id'));
+            const categoriaNome = selectElement.getAttribute('data-categoria-nome');
+            const novoStatus = selectElement.value;
+            
+            console.log('🔄 Status mudado para:', novoStatus);
+            console.log('ID:', categoriaId, 'Nome:', categoriaNome);
+            
+            // Atualizar status diretamente
+            window.atualizarStatusCategoria(categoriaId, categoriaNome, novoStatus);
+        });
+    });
+    
+    console.log('✅ Event listeners de status adicionados');
+    
+    // Função para exportar listagem para CSV
+    window.exportarListagem = function() {
+        console.log('📊 Iniciando exportação da listagem...');
+        
+        const table = document.querySelector('.data-table');
+        if (!table) {
+            Swal.fire({
+                icon: 'error',
+                title: 'Erro',
+                text: 'Tabela não encontrada.',
+                confirmButtonColor: '#dc3545'
+            });
+            return;
+        }
+        
+        const rows = table.querySelectorAll('tbody tr');
+        if (rows.length === 0) {
+            Swal.fire({
+                icon: 'warning',
+                title: 'Aviso',
+                text: 'Nenhuma categoria para exportar.',
+                confirmButtonColor: '#ffc107'
+            });
+            return;
+        }
+        
+        // Cabeçalhos CSV (usar ponto e vírgula como separador - padrão Excel em português)
+        const separator = ';';
+        const headers = ['Nome', 'Tipo', 'Itens', 'Status'];
+        const csvRows = [headers.join(separator)];
+        
+        // Processar cada linha da tabela
+        rows.forEach(row => {
+            const cells = row.querySelectorAll('td');
+            if (cells.length >= 4) {
+                // Nome
+                const nome = cells[0].textContent.trim();
+                
+                // Tipo
+                const tipo = cells[1].textContent.trim();
+                
+                // Itens
+                const itens = cells[2].textContent.trim();
+                
+                // Status (pegar valor do select)
+                const statusSelect = cells[3].querySelector('select');
+                let status = 'Inativo';
+                if (statusSelect) {
+                    const statusValue = statusSelect.value;
+                    status = statusValue === 'ativo' ? 'Ativo' : 'Inativo';
+                } else {
+                    status = cells[3].textContent.trim();
+                }
+                
+                // Criar linha CSV com ponto e vírgula separando as colunas
+                // Apenas usar aspas se o valor contiver o separador
+                const csvRow = [
+                    nome.includes(separator) ? `"${nome.replace(/"/g, '""')}"` : nome,
+                    tipo,
+                    itens,
+                    status
+                ].join(separator);
+                
+                csvRows.push(csvRow);
+            }
+        });
+        
+        // Criar conteúdo CSV
+        const csvContent = csvRows.join('\n');
+        
+        // Criar BOM para UTF-8 (para caracteres especiais funcionarem no Excel)
+        const BOM = '\uFEFF';
+        const blob = new Blob([BOM + csvContent], { type: 'text/csv;charset=utf-8;' });
+        
+        // Criar link de download
+        const link = document.createElement('a');
+        const url = URL.createObjectURL(blob);
+        
+        // Gerar nome do arquivo com data
+        const now = new Date();
+        const dateStr = now.toISOString().split('T')[0]; // YYYY-MM-DD
+        const timeStr = now.toTimeString().split(' ')[0].replace(/:/g, '-'); // HH-MM-SS
+        const filename = `categorias_recompensas_${dateStr}_${timeStr}.csv`;
+        
+        link.setAttribute('href', url);
+        link.setAttribute('download', filename);
+        link.style.visibility = 'hidden';
+        
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        
+        console.log('✅ Exportação concluída:', filename);
+        Swal.fire({
+            icon: 'success',
+            title: 'Exportação concluída!',
+            html: `Listagem exportada com sucesso!<br><br><small>Arquivo: ${filename}</small>`,
+            confirmButtonColor: '#28a745',
+            timer: 3000
+        });
+    };
+    
+    // Adicionar event listener ao botão de exportar
+    const btnExport = document.querySelector('.btn-export');
+    if (btnExport) {
+        btnExport.addEventListener('click', function(e) {
+            e.preventDefault();
+            window.exportarListagem();
+        });
+        console.log('✅ Botão de exportar configurado');
+    } else {
+        console.warn('⚠️ Botão de exportar não encontrado');
+    }
+    
+    // Garantir que as funções estejam disponíveis globalmente
+    console.log('📋 Funções disponíveis:', {
+        editarCategoria: typeof window.editarCategoria,
+        deletarCategoria: typeof window.deletarCategoria,
+        deletarCategoriaConfirmado: typeof window.deletarCategoriaConfirmado,
+        atualizarStatusCategoria: typeof window.atualizarStatusCategoria,
+        exportarListagem: typeof window.exportarListagem
+    });
+});
+</script>
+
+{% endblock %}
+
+

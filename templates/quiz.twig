@@ -1,0 +1,1916 @@
+{% extends "base.twig" %}
+
+{% block content %}
+<!-- Start - Page Title & Breadcrumb -->
+<div class="page-title">
+	<nav aria-label="breadcrumb">
+		<ol class="breadcrumb">
+			<li class="breadcrumb-item">
+				<a href="/">Admin</a>
+			</li>
+			<li class="breadcrumb-item">
+				<a href="/feedback">Interações</a>
+			</li>
+			<li class="breadcrumb-item active" aria-current="page"><strong>Quiz</strong></li>
+		</ol>
+	</nav>
+</div>
+<!-- End - Page Title & Breadcrumb -->
+
+<div class="container-fluid">
+    <!-- Bloco Principal -->
+    <div class="main-block">
+        <!-- Header com Título e Botão -->
+        <div class="header-section">
+            <h1 class="page-title">Quiz</h1>
+            <button type="button" class="btn-new-user" data-bs-toggle="offcanvas" data-bs-target="#offcanvasQuiz">
+                + Novo Quiz
+            </button>
+        </div>
+
+        <!-- Seção de Filtros -->
+        <div class="filters-section">
+            <div class="filter-row">
+                <div class="filter-group">
+                    <label class="filter-label">Pesquisar</label>
+                    <input type="text" class="filter-input" id="localizar" placeholder="Título do quiz" value="{{ filtros.titulo|default('') }}">
+                </div>
+                <div class="filter-group">
+                    <label class="filter-label">Data de Criação</label>
+                    <input type="text" class="filter-input datepicker" id="dataCriacao" placeholder="dd/mm/aaaa" value="{{ filtros.data_criacao|default('') }}">
+                </div>
+                <div class="filter-group">
+                    <label class="filter-label">Operador</label>
+                    <select class="filter-select" id="operadora">
+                        <option value="">Todos</option>
+                        {% for operador in operadores_configurados %}
+                            {% set operadorValor = operador.id ?? operador.nome %}
+                            <option value="{{ operadorValor }}" {% if filtros.operadora|default('') == operadorValor %}selected{% endif %}>{{ operador.nome }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="filter-group">
+                    <label class="filter-label">Status</label>
+                    <select class="filter-select" id="situacao">
+                        <option value="">Todos</option>
+                        <option value="rascunho" {% if filtros.situacao|default('') == 'rascunho' %}selected{% endif %}>Rascunho</option>
+                        <option value="publicado" {% if filtros.situacao|default('') == 'publicado' %}selected{% endif %}>Publicado</option>
+                        <option value="expirado" {% if filtros.situacao|default('') == 'expirado' %}selected{% endif %}>Expirado</option>
+                        <option value="arquivado" {% if filtros.situacao|default('') == 'arquivado' %}selected{% endif %}>Arquivado</option>
+                    </select>
+                </div>
+                <div class="filter-actions">
+                    <button type="button" class="btn btn-apply" id="aplicar-filtros">Aplicar</button>
+                    <button type="button" class="btn btn-cancel" id="resetar-filtros">Cancelar</button>
+                </div>
+            </div>
+		</div>
+
+        <!-- Tabela de Dados -->
+        <div class="table-section">
+            <table class="data-table">
+				<thead>
+					<tr>
+                        <th class="sortable">
+                            Nome
+                            <i class="fas fa-sort sort-icon"></i>
+                        </th>
+                        <th class="sortable">
+                            Respostas
+                            <i class="fas fa-sort sort-icon"></i>
+                        </th>
+                        <th class="sortable">
+                            Criado Em
+                            <i class="fas fa-sort sort-icon"></i>
+                        </th>
+                        <th class="sortable">
+                            Expira Em
+                            <i class="fas fa-sort sort-icon"></i>
+                        </th>
+                        <th class="sortable">
+                            Operador
+                            <i class="fas fa-sort sort-icon"></i>
+                        </th>
+                        <th class="sortable">
+                            Status
+                            <i class="fas fa-sort sort-icon"></i>
+                        </th>
+                        <th class="sortable">
+                            Ação
+                            <i class="fas fa-sort sort-icon"></i>
+                        </th>
+					</tr>
+				</thead>
+				<tbody>
+					{% if quizzes is defined and quizzes|length > 0 %}
+						{% for quiz in quizzes %}
+							<tr data-id="{{ quiz.id }}">
+								<td class="user-name">
+                                    <div>
+                                        <a href="/quiz/{{ quiz.id }}">{{ quiz.titulo|default('N/A') }}</a>
+                                    </div>
+                                    {% if quiz.descricao is defined and quiz.descricao %}
+                                        <small class="text-muted" style="font-size: 12px; color: #6c757d;">{{ quiz.descricao|slice(0, 50) }}{% if quiz.descricao|length > 50 %}...{% endif %}</small>
+                                    {% endif %}
+                                </td>
+								<td class="user-operator">{{ quiz.total_respostas|default(0) }}</td>
+								<td class="user-operator">{{ quiz.created_at|default(quiz.data_publicacao)|date('d/m/Y') }}</td>
+								<td class="user-operator">{{ quiz.data_expiracao|date('d/m/Y') }}</td>
+								<td class="user-operator">
+									{% if quiz.operadores is defined and quiz.operadores|length > 0 %}
+										{{ quiz.operadores|join(', ') }}
+									{% else %}
+										-
+									{% endif %}
+								</td>
+								<td class="user-status">
+									{% set situacaoAtual = quiz.situacao|default(quiz.status|default('rascunho')) %}
+									<select class="status-select status-{{ situacaoAtual }}" 
+											data-quiz-id="{{ quiz.id }}">
+										<option value="rascunho" {% if situacaoAtual == 'rascunho' %}selected{% endif %}>Rascunho</option>
+										<option value="publicado" {% if situacaoAtual == 'publicado' %}selected{% endif %}>Publicado</option>
+										<option value="expirado" {% if situacaoAtual == 'expirado' %}selected{% endif %}>Expirado</option>
+										<option value="arquivado" {% if situacaoAtual == 'arquivado' %}selected{% endif %}>Arquivado</option>
+									</select>
+								</td>
+								<td class="user-actions">
+									<div class="action-buttons">
+										<button class="btn-action btn-edit" title="Editar">
+											<i class="fas fa-pencil-alt"></i>
+										</button>
+										<button class="btn-action btn-delete" title="Excluir">
+											<i class="fas fa-trash"></i>
+										</button>
+									</div>
+								</td>
+							</tr>
+						{% endfor %}
+					{% else %}
+						<tr>
+							<td colspan="7" style="text-align: center; padding: 40px;">
+								<p>Nenhum quiz encontrado</p>
+							</td>
+						</tr>
+					{% endif %}
+				</tbody>
+			</table>
+		</div>
+
+        <!-- Paginação -->
+        {% if paginacao is defined and paginacao.total_paginas > 1 %}
+        <div class="pagination-section">
+            <div class="pagination-info" data-total-paginas="{{ paginacao.total_paginas }}">
+                <span>Mostrando {{ ((paginacao.pagina - 1) * paginacao.por_pagina + 1) }} a {{ min(paginacao.pagina * paginacao.por_pagina, paginacao.total) }} de {{ paginacao.total }} entradas</span>
+            </div>
+            <div class="pagination-controls">
+                {% if paginacao.pagina > 1 %}
+                <button class="page-btn" id="btn-prev-quiz">
+                    <i class="fas fa-chevron-left"></i>
+                </button>
+                {% endif %}
+                {% for i in 1..paginacao.total_paginas %}
+                    {% if paginacao.total_paginas <= 5 %}
+                        {# Mostrar todas as páginas se houver 5 ou menos #}
+                        <button class="page-btn btn-page-quiz {% if i == paginacao.pagina %}active{% endif %}" data-pagina="{{ i }}">{{ i }}</button>
+                    {% elseif i == 1 or i == paginacao.total_paginas %}
+                        {# Sempre mostrar primeira e última página #}
+                        <button class="page-btn btn-page-quiz {% if i == paginacao.pagina %}active{% endif %}" data-pagina="{{ i }}">{{ i }}</button>
+                    {% elseif (i >= paginacao.pagina - 1 and i <= paginacao.pagina + 1) %}
+                        {# Mostrar 1 página antes e depois da atual (máximo 3 páginas) #}
+                        <button class="page-btn btn-page-quiz {% if i == paginacao.pagina %}active{% endif %}" data-pagina="{{ i }}">{{ i }}</button>
+                    {% elseif (i == 2 and paginacao.pagina > 3) or (i == paginacao.total_paginas - 1 and paginacao.pagina < paginacao.total_paginas - 2) %}
+                        {# Mostrar ellipsis quando necessário #}
+                        <span class="page-btn" style="border: none; background: transparent; cursor: default; padding: 8px 12px;">...</span>
+                    {% endif %}
+                {% endfor %}
+                {% if paginacao.pagina < paginacao.total_paginas %}
+                <button class="page-btn" id="btn-next-quiz">
+                    <i class="fas fa-chevron-right"></i>
+                </button>
+                {% endif %}
+			</div>
+		</div>
+        {% elseif paginacao is defined and paginacao.total > 0 %}
+        <div class="pagination-section">
+            <div class="pagination-info">
+                <span>Mostrando {{ ((paginacao.pagina - 1) * paginacao.por_pagina + 1) }} a {{ min(paginacao.pagina * paginacao.por_pagina, paginacao.total) }} de {{ paginacao.total }} entradas</span>
+            </div>
+        </div>
+        {% endif %}
+	</div>
+</div>
+
+<!-- Modal de Adicionar Quiz -->
+<div class="offcanvas offcanvas-end custom-offcanvas" tabindex="-1" id="offcanvasQuiz">
+    <div class="offcanvas-header">
+        <h2 class="modal-title fs-5">Novo Quiz</h2>
+        <button type="button" class="btn btn-square btn-danger light btn-sm ms-auto" data-bs-dismiss="offcanvas" aria-label="Close">
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="18" y1="6" x2="6" y2="18"></line>
+                <line x1="6" y1="6" x2="18" y2="18"></line>
+            </svg>
+        </button>
+    </div>
+    <div class="offcanvas-body">
+        <form id="formQuiz" method="POST" enctype="multipart/form-data">
+            <!-- Upload de Imagem -->
+            <div class="mb-4">
+                <label class="form-label">Imagem</label>
+                <label for="fileUploadQuiz" class="upload-area-custom" style="cursor: pointer; margin-bottom: 0;">
+                    <div class="upload-icon-wrapper">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="upload-cloud-icon">
+                            <path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z"></path>
+                            <polyline points="12 16 12 8 8 12"></polyline>
+                            <line x1="12" y1="8" x2="16" y2="8"></line>
+                        </svg>
+                    </div>
+                    <p class="upload-text">Escolher Ficheiro</p>
+                    <input type="file" class="d-none" id="fileUploadQuiz" name="imagem" accept="image/*">
+                </label>
+                <div id="previewImagemQuiz" class="mt-2" style="display: none; position: relative;">
+                    <img id="imagemPreviewQuiz" src="" alt="Preview" style="max-width: 100%; max-height: 200px; border-radius: 8px; display: block;">
+                    <button type="button" id="btnRemoverImagemQuiz" class="btn btn-danger btn-sm" style="position: absolute; top: 5px; right: 5px; z-index: 10;" title="Remover imagem">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+                <input type="hidden" id="removerImagemQuiz" name="remover_imagem" value="0">
+            </div>
+
+            <!-- Nome -->
+            <div class="mb-3">
+                <label for="quizTitle" class="form-label">Nome <span class="text-danger">*</span></label>
+                <input type="text" class="form-control" id="quizTitle" name="titulo" placeholder="" required>
+            </div>
+
+            <!-- Data de Expiração e Limite de Respostas -->
+            <div class="row mb-3">
+                <div class="col-xl-6">
+                    <label for="expireDate" class="form-label">Data de Expiração <span class="text-danger">*</span></label>
+                    <input type="text" class="form-control datepicker" id="expireDate" name="data_expiracao" placeholder="dd/mm/aaaa" required>
+                </div>
+                <div class="col-xl-6">
+                    <label for="limiteRespostas" class="form-label">Limite de Respostas <span class="text-danger">*</span></label>
+                    <input type="number" class="form-control" id="limiteRespostas" name="limite_respostas" placeholder="" required>
+                </div>
+            </div>
+
+            <!-- Mínimo de acerto requerido -->
+            <div class="mb-3">
+                <label for="minimoAcerto" class="form-label">Mínimo de acerto requerido <span class="text-danger">*</span></label>
+                <input type="number" class="form-control" id="minimoAcerto" name="pontuacao_minima" placeholder="" min="0" max="100" required>
+            </div>
+
+            <!-- Descrição -->
+            <div class="mb-3">
+                <label for="quizDescription" class="form-label">Descrição <span class="text-danger">*</span></label>
+                <textarea rows="4" class="form-control" id="quizDescription" name="descricao" placeholder="" required></textarea>
+            </div>
+
+            <!-- Instruções -->
+            <div class="mb-3">
+                <label for="quizInstructions" class="form-label">Instruções <span class="text-danger">*</span></label>
+                <textarea rows="4" class="form-control" id="quizInstructions" name="instrucoes" placeholder="" required></textarea>
+            </div>
+
+            <!-- Valor máximo a ganhar (100%) -->
+            <div class="mb-3">
+                <label for="valorMaximoGanhar" class="form-label">Valor máximo a ganhar (100%) <span class="text-danger">*</span></label>
+                <input type="number" class="form-control" id="valorMaximoGanhar" name="valor_maximo_ganhar" placeholder="0" min="0" value="0" required>
+            </div>
+
+            <!-- Qual Moeda? -->
+            <div class="mb-3">
+                <label for="moedaTipoQuiz" class="form-label">Qual Moeda? <span class="text-danger">*</span></label>
+                <select class="form-control" id="moedaTipoQuiz" name="moeda_tipo" required>
+                    <option value="">Selecionar</option>
+                    <option value="ouro">Ouro</option>
+                    <option value="prata">Prata</option>
+                </select>
+            </div>
+
+            <!-- Seção Público -->
+            <div class="col-xl-12 mb-3">
+                <label class="form-label" style="font-weight: 600; color: #495057; margin-bottom: 0.5rem;">Público</label>
+                <hr style="margin: 0.5rem 0 1rem 0;">
+            </div>
+
+            <!-- Operador -->
+            <div class="mb-3">
+                <label class="form-label">Operador <span class="text-danger">*</span></label>
+                <select class="selectpicker form-select" id="operadoresQuiz" name="operadores[]" multiple data-live-search="true" required>
+                    {% if operadores_configurados %}
+                        {% for operador in operadores_configurados %}
+                            <option value="{{ operador.id }}">{{ operador.nome }}</option>
+                        {% endfor %}
+                    {% endif %}
+                </select>
+            </div>
+
+            <div class="clearfix">
+                <button type="button" class="btn btn-danger light" data-bs-dismiss="offcanvas">Cancelar</button>
+                <button type="submit" class="btn btn-primary me-2">Adicionar Quiz</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<style>
+/* Reset e base */
+* {
+    box-sizing: border-box;
+}
+
+.container-fluid {
+    padding: 0;
+    background-color: #f8f9fa;
+    min-height: 100vh;
+}
+
+/* Bloco principal */
+.main-block {
+    background: #ffffff;
+    border-radius: 8px;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+    margin: 20px;
+    overflow: hidden;
+}
+
+/* Header Section */
+.header-section {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 24px 32px;
+    border-bottom: 1px solid #e9ecef;
+    background: #ffffff;
+}
+
+.page-title {
+    font-size: 20px;
+    font-weight: 600;
+    color: #2c3e50;
+    margin: 0;
+    line-height: 1.2;
+}
+
+.btn-new-user {
+    background-color: #337ab7;
+    color: #ffffff;
+    border: none;
+    border-radius: 6px;
+    padding: 10px 20px;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    transition: background-color 0.2s ease;
+}
+
+.btn-new-user:hover {
+    background-color: #286090;
+}
+
+/* Seção de Filtros */
+.filters-section {
+    padding: 24px 32px;
+    background: #ffffff;
+    border-bottom: 1px solid #e9ecef;
+}
+
+.filter-row {
+    display: flex;
+    align-items: end;
+    gap: 20px;
+    flex-wrap: wrap;
+}
+
+.filter-group {
+    display: flex;
+    flex-direction: column;
+    min-width: 150px;
+    flex: 1;
+}
+
+.filter-label {
+    font-size: 14px;
+    font-weight: 600;
+    color: #495057;
+    margin-bottom: 8px;
+    line-height: 1.2;
+}
+
+.filter-input, .filter-select {
+    height: 40px;
+    border: 1px solid #ced4da;
+    border-radius: 6px;
+    padding: 0 12px;
+    font-size: 14px;
+    background-color: #ffffff;
+    color: #495057;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.filter-input:focus, .filter-select:focus {
+    border-color: #007bff;
+    outline: none;
+    box-shadow: 0 0 0 3px rgba(0, 123, 255, 0.1);
+}
+
+.filter-select {
+    appearance: none !important;
+    -webkit-appearance: none !important;
+    -moz-appearance: none !important;
+    -ms-expand: none !important;
+    cursor: pointer;
+    background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3e%3cpath stroke='%236b7280' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5' d='m6 8 4 4 4-4'/%3e%3c/svg%3e") !important;
+    background-position: right 12px center !important;
+    background-repeat: no-repeat !important;
+    background-size: 16px !important;
+    padding-right: 40px !important;
+    text-indent: 0.01px;
+    text-overflow: '';
+}
+
+/* Remover seta nativa do IE/Edge */
+.filter-select::-ms-expand {
+    display: none !important;
+}
+
+.filter-actions {
+    display: flex;
+    gap: 12px;
+    margin-left: auto;
+}
+
+.btn {
+    padding: 10px 20px;
+    border: none;
+    border-radius: 6px;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.btn-apply {
+    background-color: #337ab7;
+    color: #ffffff;
+}
+
+.btn-apply:hover {
+    background-color: #286090;
+}
+
+.btn-cancel {
+    background-color: #dc3545;
+    color: #ffffff;
+}
+
+.btn-cancel:hover {
+    background-color: #c82333;
+}
+
+/* Seção da Tabela */
+.table-section {
+    background: #ffffff;
+}
+
+.data-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 14px;
+}
+
+.data-table thead th {
+    background-color: #f8f9fa;
+    color: #495057;
+    font-weight: 600;
+    padding: 16px 24px;
+    text-align: left;
+    border-bottom: 2px solid #e9ecef;
+    position: relative;
+}
+
+.data-table tbody td {
+    padding: 16px 24px;
+    border-bottom: 1px solid #f8f9fa;
+    vertical-align: middle;
+}
+
+.data-table tbody tr:hover {
+    background-color: #f8f9fa;
+}
+
+/* Cabeçalhos com ordenação */
+.sortable {
+    cursor: pointer;
+    user-select: none;
+    position: relative;
+}
+
+.sort-icon {
+    margin-left: 8px;
+    color: #6c757d;
+    font-size: 12px;
+    opacity: 0.7;
+}
+
+.sortable:hover .sort-icon {
+    opacity: 1;
+}
+
+/* Estilos das células */
+.user-name {
+    font-weight: 600;
+    color: #2c3e50;
+    font-size: 14px;
+}
+
+.user-name a {
+    color: #337ab7;
+    text-decoration: none;
+    font-weight: 600;
+    cursor: pointer;
+    transition: color 0.2s ease;
+}
+
+.user-name a:hover {
+    color: #286090;
+    text-decoration: underline;
+}
+
+.user-operator {
+    color: #6c757d;
+    font-weight: 500;
+    font-size: 14px;
+}
+
+/* Status Select */
+.status-select {
+    display: inline-block;
+    padding: 4px 28px 4px 14px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 600;
+    border: none;
+    cursor: pointer;
+    appearance: none;
+    background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3e%3cpath stroke='%236b7280' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5' d='m6 8 4 4 4-4'/%3e%3c/svg%3e");
+    background-position: right 8px center;
+    background-repeat: no-repeat;
+    background-size: 12px;
+    transition: all 0.2s ease;
+    outline: none;
+    min-width: 120px;
+    text-transform: uppercase;
+}
+
+.status-select:focus {
+    box-shadow: 0 0 0 2px rgba(0, 123, 255, 0.25);
+}
+
+/* Cores baseadas no status */
+.status-select.status-rascunho {
+    background-color: #e9ecef;
+    color: #6c757d;
+}
+
+.status-select.status-rascunho:hover {
+    background-color: #dee2e6;
+}
+
+.status-select.status-publicado {
+    background-color: #d4edda;
+    color: #28a745;
+}
+
+.status-select.status-publicado:hover {
+    background-color: #c3e6cb;
+}
+
+.status-select.status-expirado {
+    background-color: #f8d7da;
+    color: #dc3545;
+}
+
+.status-select.status-expirado:hover {
+    background-color: #f5c6cb;
+}
+
+.status-select.status-arquivado {
+    background-color: #d1ecf1;
+    color: #0c5460;
+}
+
+.status-select.status-arquivado:hover {
+    background-color: #bee5eb;
+}
+
+/* Estilos para as opções do select */
+.status-select option {
+    padding: 8px;
+    background-color: #ffffff;
+    color: #2c3e50;
+}
+
+.status-select option[value="rascunho"] {
+    background-color: #e9ecef;
+    color: #6c757d;
+}
+
+.status-select option[value="publicado"] {
+    background-color: #d4edda;
+    color: #28a745;
+}
+
+.status-select option[value="expirado"] {
+    background-color: #f8d7da;
+    color: #dc3545;
+}
+
+.status-select option[value="arquivado"] {
+    background-color: #d1ecf1;
+    color: #0c5460;
+}
+
+/* Botões de ação */
+.user-actions {
+    text-align: center;
+}
+
+.action-buttons {
+    display: flex;
+    gap: 8px;
+    justify-content: center;
+}
+
+.btn-action {
+    width: 32px;
+    height: 32px;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s ease;
+}
+
+.btn-edit {
+    background-color: #007bff;
+    color: #ffffff;
+}
+
+.btn-edit:hover {
+    background-color: #0056b3;
+}
+
+.btn-delete {
+    background-color: #dc3545;
+    color: #ffffff;
+}
+
+.btn-delete:hover {
+    background-color: #c82333;
+}
+
+.btn-action i {
+    font-size: 12px;
+}
+
+/* Seção de Paginação */
+.pagination-section {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 20px 32px;
+    background-color: #f8f9fa;
+    border-top: 1px solid #e9ecef;
+}
+
+.pagination-info {
+    color: #6c757d;
+    font-size: 14px;
+    font-weight: 500;
+}
+
+.pagination-controls {
+    display: flex;
+    gap: 4px;
+    align-items: center;
+}
+
+.page-btn {
+    width: 40px;
+    height: 40px;
+    border: 1px solid #dee2e6;
+    background-color: #ffffff;
+    color: #6c757d;
+    border-radius: 6px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+    font-weight: 500;
+    transition: all 0.2s ease;
+}
+
+.page-btn:hover {
+    background-color: #e9ecef;
+    border-color: #dee2e6;
+    color: #495057;
+}
+
+.page-btn.active {
+    background-color: #337ab7;
+    border-color: #337ab7;
+    color: #ffffff;
+}
+
+.page-btn i {
+    font-size: 12px;
+}
+
+/* Modal offcanvas */
+.custom-offcanvas {
+    width: 500px !important;
+    background: #ffffff;
+}
+
+.offcanvas-header {
+    border-bottom: 1px solid #e9ecef;
+    padding: 1.5rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.modal-title {
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: #000000;
+    margin: 0;
+    line-height: 1.4;
+}
+
+.btn-square {
+    width: 2rem;
+    height: 2rem;
+    padding: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 0.25rem;
+    font-size: 0.875rem;
+    flex-shrink: 0;
+}
+
+.btn-square svg {
+    width: 16px;
+    height: 16px;
+}
+
+/* Estilo específico para botão de fechar (btn-square) - PRIORIDADE MÁXIMA */
+.offcanvas-header .btn-danger.light.btn-square {
+    padding: 0 !important;
+    background-color: #dc3545 !important;
+    color: #ffffff !important;
+    border: none !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+}
+
+.offcanvas-header .btn-danger.light.btn-square:hover,
+.offcanvas-header .btn-danger.light.btn-square:focus,
+.offcanvas-header .btn-danger.light.btn-square:active {
+    background-color: #c82333 !important;
+    color: #ffffff !important;
+}
+
+.offcanvas-header .btn-danger.light.btn-square svg {
+    width: 16px !important;
+    height: 16px !important;
+    color: #ffffff !important;
+    stroke: #ffffff !important;
+    fill: none !important;
+}
+
+.offcanvas-header .btn-danger.light.btn-square svg line {
+    stroke: #ffffff !important;
+    stroke-width: 2 !important;
+}
+
+.offcanvas-body {
+    padding: 1.5rem;
+}
+
+.form-label {
+    font-weight: 600;
+    color: #495057;
+    margin-bottom: 0.5rem;
+}
+
+.text-danger {
+    color: #dc3545 !important;
+}
+
+.text-muted {
+    color: #6c757d !important;
+}
+
+/* Estilos para upload de imagem */
+.upload-area-custom {
+    border: 2px dashed #dee2e6;
+    border-radius: 0.5rem;
+    padding: 3rem 2rem;
+    text-align: center;
+    background-color: #ffffff;
+    transition: border-color 0.2s ease;
+    cursor: pointer;
+    position: relative;
+    min-height: 180px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+}
+
+.upload-area-custom:hover {
+    border-color: #adb5bd;
+}
+
+.upload-icon-wrapper {
+    display: flex;
+    justify-content: center;
+    margin-bottom: 0.75rem;
+}
+
+.upload-cloud-icon {
+    width: 48px;
+    height: 48px;
+    color: #adb5bd;
+    stroke-width: 1.5;
+    fill: none;
+}
+
+.upload-text {
+    color: #6c757d;
+    font-size: 0.875rem;
+    margin: 0;
+    font-weight: 400;
+}
+
+select.form-control {
+    cursor: pointer;
+    background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3e%3cpath stroke='%236b7280' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5' d='m6 8 4 4 4-4'/%3e%3c/svg%3e");
+    background-position: right 12px center;
+    background-repeat: no-repeat;
+    background-size: 16px;
+    padding-right: 40px;
+    appearance: none;
+}
+
+/* Ajuste específico para campos lado a lado - espaçamento harmonioso */
+.row.mb-3 {
+    gap: 1rem;
+    margin-left: 0;
+    margin-right: 0;
+}
+
+.row.mb-3 > .col-xl-6 {
+    flex: 1 1 calc(50% - 0.5rem);
+    min-width: 0;
+    padding-left: 0;
+    padding-right: 0;
+}
+
+/* Garantir padding zero para col-xl-6 dentro do offcanvas */
+#offcanvasQuiz .row.mb-3 > .col-xl-6 {
+    padding-left: 0 !important;
+    padding-right: 0 !important;
+}
+
+/* Margin bottom para row mb-3 dentro do offcanvas */
+#offcanvasQuiz .row.mb-3 {
+    margin-bottom: 10px !important;
+}
+
+/* Botões de ação */
+.clearfix {
+    display: flex;
+    justify-content: flex-end;
+    gap: 0.5rem;
+    margin-top: 2rem;
+    padding-top: 1rem;
+}
+
+/* Estilo específico para botões de ação (não o botão de fechar) */
+.btn-danger.light:not(.btn-square) {
+    background-color: #f8d7da;
+    color: #721c24;
+    border: none;
+    padding: 0.625rem 1.25rem;
+    border-radius: 0.375rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background-color 0.15s ease-in-out;
+    font-size: 0.875rem;
+}
+
+.btn-danger.light:not(.btn-square):hover {
+    background-color: #f5c6cb;
+    color: #721c24;
+}
+
+.btn-primary {
+    background-color: #007bff;
+    color: #ffffff;
+    border: none;
+    padding: 0.625rem 1.25rem;
+    border-radius: 0.375rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background-color 0.15s ease-in-out;
+    font-size: 0.875rem;
+}
+
+.btn-primary:hover {
+    background-color: #0056b3;
+    color: #ffffff;
+}
+</style>
+
+<script>
+// Variável global para controlar se está editando
+var quizIdEditando = null;
+var paginaAtual = {{ paginacao.pagina|default(1) }};
+
+// Garantir que jQuery está carregado
+function initQuizJS() {
+    if (typeof jQuery === 'undefined') {
+        setTimeout(initQuizJS, 100);
+        return;
+    }
+    
+    var $ = jQuery;
+    
+    $(document).ready(function() {
+        console.log('Quiz JS inicializado');
+        
+        // Verificar se o formulário existe
+        if ($('#formQuiz').length === 0) {
+            console.error('Formulário #formQuiz não encontrado!');
+        } else {
+            console.log('Formulário #formQuiz encontrado');
+        }
+        
+        // Converter data de criação do backend (yyyy-mm-dd) para datepicker (dd/mm/yyyy) se necessário
+        const dataCriacaoVal = $('#dataCriacao').val();
+        if (dataCriacaoVal && dataCriacaoVal.match(/^\d{4}-\d{2}-\d{2}$/)) {
+            const parts = dataCriacaoVal.split('-');
+            $('#dataCriacao').val(parts[2] + '/' + parts[1] + '/' + parts[0]);
+        }
+        
+        // Inicializar Datepicker para os campos de data
+        $('.datepicker').datepicker({
+            format: "dd/mm/yyyy",
+            language: "pt-BR",
+            minViewMode: 0,
+            orientation: 'auto',
+            autoclose: true
+        });
+        
+        // Configuração específica para campo de data de expiração (não permite datas passadas)
+        $('#expireDate').datepicker('destroy').datepicker({
+            format: "dd/mm/yyyy",
+            language: "pt-BR",
+            minViewMode: 0,
+            orientation: 'auto',
+            startDate: '+1d',
+            autoclose: true,
+            daysOfWeekDisabled: ['0']
+        });
+        
+        // Inicializar Selectpicker
+        if ($('.selectpicker').length > 0) {
+            $('.selectpicker').selectpicker();
+        }
+        
+        
+        // Função para carregar quizzes
+        function carregarQuizzes(pagina = 1) {
+            // Converter data de criação de dd/mm/yyyy para yyyy-mm-dd se necessário
+            let dataCriacao = $('#dataCriacao').val() || '';
+            if (dataCriacao) {
+                dataCriacao = converterData(dataCriacao);
+            }
+            
+            const filtros = {
+                titulo: $('#localizar').val() || '',
+                data_criacao: dataCriacao,
+                situacao: $('#situacao').val() || '',
+                operadora: $('#operadora').val() || ''
+            };
+            
+            // Remover filtros vazios
+            Object.keys(filtros).forEach(key => {
+                if (!filtros[key] || filtros[key].trim() === '') {
+                    delete filtros[key];
+                }
+            });
+            
+            const params = new URLSearchParams({ pagina: pagina, ...filtros });
+            window.location.href = 'quiz?' + params.toString();
+        }
+        
+        // Aplicar filtros
+        $('#aplicar-filtros').on('click', function() {
+            paginaAtual = 1;
+            carregarQuizzes(1);
+        });
+        
+        // Cancelar filtros
+        $('#resetar-filtros').on('click', function() {
+            $('#localizar').val('');
+            $('#dataCriacao').val('');
+            $('#situacao').val('');
+            $('#operadora').val('');
+            if ($('.selectpicker').length > 0) {
+                $('.selectpicker').selectpicker('refresh');
+            }
+            // Limpar datepicker se estiver inicializado
+            if ($('#dataCriacao').hasClass('datepicker')) {
+                $('#dataCriacao').datepicker('clearDates');
+            }
+            paginaAtual = 1;
+            carregarQuizzes(1);
+        });
+        
+        // Paginação
+        $(document).on('click', '#btn-prev-quiz', function() {
+            if (paginaAtual > 1) {
+                paginaAtual--;
+                carregarQuizzes(paginaAtual);
+            }
+        });
+        
+        $(document).on('click', '#btn-next-quiz', function() {
+            const totalPaginas = parseInt($('.pagination-info').data('total-paginas') || '1');
+            if (paginaAtual < totalPaginas) {
+                paginaAtual++;
+                carregarQuizzes(paginaAtual);
+            }
+        });
+        
+        $(document).on('click', '.btn-page-quiz', function() {
+            if ($(this).hasClass('active')) return;
+            const pagina = parseInt($(this).data('pagina'));
+            if (!isNaN(pagina) && pagina >= 1) {
+                const totalPaginas = parseInt($('.pagination-info').data('total-paginas') || '1');
+                if (pagina <= totalPaginas) {
+                    paginaAtual = pagina;
+                    carregarQuizzes(paginaAtual);
+                }
+            }
+        });
+        
+        // Botão de editar
+        $(document).on('click', '.btn-edit', function() {
+            const id = $(this).closest('tr').data('id');
+            quizIdEditando = id;
+            
+            // Carregar dados do quiz
+            $.ajax({
+                url: 'dashboard/api/quiz/' + id,
+                method: 'GET',
+                success: function(response) {
+                    if (response.success) {
+                        const quiz = response.data;
+                        
+                        // Armazenar situação atual do quiz para manter ao salvar
+                        if (quiz.situacao) {
+                            $('#formQuiz').data('situacao-original', quiz.situacao);
+                        }
+                        
+                        // Preencher formulário
+                        $('#quizTitle').val(quiz.titulo);
+                        $('#quizDescription').val(quiz.descricao);
+                        $('#quizInstructions').val(quiz.instrucoes || '');
+                        
+                        // Mostrar imagem se existir
+                        if (quiz.imagem) {
+                            const img = new Image();
+                            img.onload = function() {
+                                $('#imagemPreviewQuiz').attr('src', quiz.imagem);
+                                $('#previewImagemQuiz').show();
+                                $('#btnRemoverImagemQuiz').css('display', 'block').show();
+                                $('.upload-text').text('Imagem atual');
+                                $('.upload-text').css('color', '#28a745');
+                                $('#removerImagemQuiz').val('0');
+                            };
+                            img.onerror = function() {
+                                $('#previewImagemQuiz').hide();
+                                $('#btnRemoverImagemQuiz').hide();
+                                $('.upload-text').text('Escolher Ficheiro');
+                                $('.upload-text').css('color', '#6c757d');
+                                $('#removerImagemQuiz').val('0');
+                            };
+                            img.src = quiz.imagem;
+                        } else {
+                            $('#previewImagemQuiz').hide();
+                            $('#btnRemoverImagemQuiz').hide();
+                            $('.upload-text').text('Escolher Ficheiro');
+                            $('.upload-text').css('color', '#6c757d');
+                            $('#removerImagemQuiz').val('0');
+                        }
+                        
+                        // Preencher operadores (selectpicker)
+                        if (quiz.operadores_ids && quiz.operadores_ids.length > 0) {
+                            const operadoresIds = quiz.operadores_ids.map(id => String(id));
+                            $('#operadoresQuiz').selectpicker('val', operadoresIds);
+                            $('#operadoresQuiz').selectpicker('refresh');
+                        } else {
+                            $('#operadoresQuiz').selectpicker('val', []);
+                            $('#operadoresQuiz').selectpicker('refresh');
+                        }
+                        
+                        // Preencher limite de respostas
+                        $('#limiteRespostas').val(quiz.max_tentativas || 3);
+                        
+                        // Preencher mínimo de acerto requerido
+                        $('#minimoAcerto').val(quiz.pontuacao_minima || 70);
+                        
+                        // Preencher valor máximo a ganhar e tipo de moeda
+                        // Se tem recompensa_moeda_ouro, usar ela
+                        // Se tem recompensa_moeda_prata, usar ela
+                        // Se não tem nenhuma, usar 0
+                        const recompensaOuro = parseInt(quiz.recompensa_moeda_ouro) || 0;
+                        const recompensaPrata = parseInt(quiz.recompensa_moeda_prata) || 0;
+                        
+                        if (recompensaOuro > 0) {
+                            $('#valorMaximoGanhar').val(recompensaOuro);
+                            $('#moedaTipoQuiz').val('ouro');
+                        } else if (recompensaPrata > 0) {
+                            $('#valorMaximoGanhar').val(recompensaPrata);
+                            $('#moedaTipoQuiz').val('prata');
+                        } else {
+                            $('#valorMaximoGanhar').val(0);
+                            $('#moedaTipoQuiz').val('');
+                        }
+                        
+                        // Converter data de expiração do banco (yyyy-mm-dd) para datepicker (dd/mm/yyyy)
+                        var dataExpiracao = quiz.data_expiracao;
+                        if (dataExpiracao && dataExpiracao.match(/^\d{4}-\d{2}-\d{2}$/)) {
+                            var parts = dataExpiracao.split('-');
+                            dataExpiracao = parts[2] + '/' + parts[1] + '/' + parts[0];
+                        }
+                        $('#expireDate').val(dataExpiracao);
+                        
+                        // Atualizar título do modal e botão
+                        $('.modal-title').text('Editar Quiz');
+                        $('button[type="submit"]').text('Salvar Alterações');
+                        
+                        // Abrir modal
+                        $('#offcanvasQuiz').offcanvas('show');
+                    }
+                },
+                error: function() {
+                    Swal.fire({
+                        title: 'Erro!',
+                        text: 'Erro ao carregar quiz',
+                        icon: 'error',
+                        confirmButtonText: 'OK'
+                    });
+                }
+            });
+        });
+        
+        // Botão de excluir
+        $(document).on('click', '.btn-delete', function(e) {
+            e.preventDefault();
+            e.stopPropagation();
+            e.stopImmediatePropagation();
+            
+            const $btn = $(this);
+            const $row = $btn.closest('tr');
+            const id = $row.data('id');
+            const tituloQuiz = $row.find('.user-name').text().trim();
+            
+            if (!id) {
+                Swal.fire({
+                    title: 'Erro!',
+                    text: 'ID do quiz não encontrado',
+                    icon: 'error',
+                    confirmButtonText: 'OK'
+                });
+                return false;
+            }
+            
+            Swal.fire({
+                title: 'Tem certeza?',
+                text: 'Deseja realmente excluir o quiz "' + tituloQuiz + '"?',
+                icon: 'warning',
+                showCancelButton: true,
+                confirmButtonColor: '#dc3545',
+                cancelButtonColor: '#6c757d',
+                confirmButtonText: 'Sim, excluir!',
+                cancelButtonText: 'Cancelar',
+                focusConfirm: false,
+                focusCancel: true
+            }).then(function(result) {
+                var foiConfirmado = result && (
+                    result.isConfirmed === true || 
+                    result.value === true
+                );
+                
+                if (foiConfirmado) {
+                    // Mostrar loading
+                    Swal.fire({
+                        title: 'Excluindo...',
+                        text: 'Por favor, aguarde',
+                        allowOutsideClick: false,
+                        allowEscapeKey: false,
+                        showConfirmButton: false,
+                        didOpen: function() {
+                            Swal.showLoading();
+                        }
+                    });
+                    
+                    $.ajax({
+                        url: 'dashboard/api/quiz/' + id,
+                        method: 'DELETE',
+                        dataType: 'json',
+                        timeout: 30000,
+                        success: function(response) {
+                            Swal.close();
+                            if (response && response.success) {
+                                Swal.fire({
+                                    title: 'Excluído!',
+                                    text: 'Quiz excluído com sucesso!',
+                                    icon: 'success',
+                                    confirmButtonText: 'OK'
+                                }).then(function() {
+                                    location.reload();
+                                });
+                            } else {
+                                Swal.fire({
+                                    title: 'Erro!',
+                                    text: (response && response.message) ? response.message : 'Erro ao excluir quiz',
+                                    icon: 'error',
+                                    confirmButtonText: 'OK'
+                                });
+                            }
+                        },
+                        error: function(xhr, status, error) {
+                            Swal.close();
+                            var mensagem = 'Erro ao excluir quiz';
+                            if (xhr.responseJSON && xhr.responseJSON.message) {
+                                mensagem = xhr.responseJSON.message;
+                            } else if (xhr.responseText) {
+                                try {
+                                    const response = JSON.parse(xhr.responseText);
+                                    if (response.message) {
+                                        mensagem = response.message;
+                                    }
+                                } catch(e) {
+                                    mensagem = 'Erro ao excluir quiz: ' + error;
+                                }
+                            }
+                            Swal.fire({
+                                title: 'Erro!',
+                                text: mensagem,
+                                icon: 'error',
+                                confirmButtonText: 'OK'
+                            });
+                        }
+                    });
+                }
+            });
+        });
+        
+        // Upload de arquivo
+        $('#fileUploadQuiz').on('change', function(e) {
+            var file = e.target.files[0];
+            if (file) {
+                $('.upload-text').text(file.name);
+                $('.upload-text').css('color', '#28a745');
+                $('#removerImagemQuiz').val('0');
+                
+                // Mostrar preview da imagem
+                var reader = new FileReader();
+                reader.onload = function(e) {
+                    $('#imagemPreviewQuiz').attr('src', e.target.result);
+                    $('#previewImagemQuiz').show();
+                    $('#btnRemoverImagemQuiz').css('display', 'block').show();
+                };
+                reader.readAsDataURL(file);
+            } else {
+                $('.upload-text').text('Escolher Ficheiro');
+                $('.upload-text').css('color', '#6c757d');
+                $('#previewImagemQuiz').hide();
+                $('#btnRemoverImagemQuiz').hide();
+            }
+        });
+        
+        // Botão para remover imagem
+        $(document).on('click', '#btnRemoverImagemQuiz', function(e) {
+            e.preventDefault();
+            e.stopPropagation();
+            e.stopImmediatePropagation();
+            
+            const isEditing = quizIdEditando !== null;
+            
+            Swal.fire({
+                title: 'Remover imagem?',
+                text: 'Deseja realmente remover esta imagem?',
+                icon: 'warning',
+                showCancelButton: true,
+                confirmButtonColor: '#dc3545',
+                cancelButtonColor: '#6c757d',
+                confirmButtonText: 'Sim, remover!',
+                cancelButtonText: 'Cancelar'
+            }).then(function(result) {
+                var foiConfirmado = result && (
+                    result.isConfirmed === true || 
+                    result.value === true
+                );
+                
+                if (foiConfirmado) {
+                    $('#fileUploadQuiz').val('');
+                    $('#previewImagemQuiz').hide();
+                    $('#imagemPreviewQuiz').attr('src', '');
+                    $('#btnRemoverImagemQuiz').hide();
+                    $('.upload-text').text('Escolher Ficheiro');
+                    $('.upload-text').css('color', '#6c757d');
+                    if (isEditing) {
+                        $('#removerImagemQuiz').val('1');
+                    } else {
+                        $('#removerImagemQuiz').val('0');
+                    }
+                }
+            });
+            
+            return false;
+        });
+
+        // Handler alternativo no botão (caso o submit não funcione)
+        $(document).on('click', '#formQuiz button[type="submit"]', function(e) {
+            e.preventDefault();
+            e.stopPropagation();
+            console.log('Botão clicado - disparando submit do formulário');
+            $('#formQuiz').trigger('submit');
+        });
+        
+        // Submissão do formulário (usar event delegation para garantir que funcione)
+        $(document).on('submit', '#formQuiz', function(e) {
+            e.preventDefault();
+            e.stopPropagation();
+            
+            console.log('Formulário submetido - iniciando validação');
+            
+            // Validar campos obrigatórios
+            const titulo = $('#quizTitle').val()?.trim();
+            const descricao = $('#quizDescription').val()?.trim();
+            const instrucoes = $('#quizInstructions').val()?.trim();
+            // Coletar operadores do selectpicker
+            const operadoresSelecionados = $('#operadoresQuiz').selectpicker('val') || [];
+            const operadores = Array.isArray(operadoresSelecionados) ? operadoresSelecionados.join(',') : '';
+            const dataExpiracao = $('#expireDate').val()?.trim();
+            const limiteRespostas = $('#limiteRespostas').val()?.trim();
+            const minimoAcerto = $('#minimoAcerto').val()?.trim();
+            const valorMaximoGanhar = $('#valorMaximoGanhar').val()?.trim();
+            const moedaTipo = $('#moedaTipoQuiz').val();
+            
+            // Se estiver editando, manter a situação atual; se criando, usar 'rascunho'
+            let situacao = 'rascunho';
+            if (quizIdEditando) {
+                // Buscar situação original armazenada no formulário
+                const situacaoOriginal = $('#formQuiz').data('situacao-original');
+                if (situacaoOriginal) {
+                    situacao = situacaoOriginal;
+                } else {
+                    // Fallback: buscar situação atual do quiz na tabela
+                    const $row = $('tr[data-id="' + quizIdEditando + '"]');
+                    if ($row.length > 0) {
+                        const $statusSelect = $row.find('.status-select');
+                        if ($statusSelect.length > 0) {
+                            situacao = $statusSelect.val() || 'rascunho';
+                        }
+                    }
+                }
+            }
+            
+            const erros = [];
+            
+            if (!titulo || titulo.length === 0) {
+                erros.push('Nome');
+            }
+            if (!descricao || descricao.length === 0) {
+                erros.push('Descrição');
+            }
+            if (!instrucoes || instrucoes.length === 0) {
+                erros.push('Instruções');
+            }
+            // Validação de operadores
+            if (!operadores || operadores.length === 0) {
+                erros.push('Operador');
+            }
+            if (!dataExpiracao || dataExpiracao.length === 0) {
+                erros.push('Data de Expiração');
+            }
+            if (!limiteRespostas || limiteRespostas.length === 0) {
+                erros.push('Limite de Respostas');
+            }
+            if (!minimoAcerto || minimoAcerto.length === 0) {
+                erros.push('Mínimo de acerto requerido');
+            }
+            if (!valorMaximoGanhar || valorMaximoGanhar.length === 0) {
+                erros.push('Valor máximo a ganhar (100%)');
+            }
+            if (!moedaTipo || moedaTipo.length === 0) {
+                erros.push('Qual Moeda?');
+            }
+            
+            if (erros.length > 0) {
+                Swal.fire({
+                    title: 'Campos obrigatórios!',
+                    html: 'Por favor, preencha corretamente os seguintes campos obrigatórios:<br><br>' + erros.join('<br>'),
+                    icon: 'warning',
+                    confirmButtonText: 'OK'
+                });
+                return;
+            }
+            
+            // Validar e converter formato de data de expiração
+            const dataExpiracaoConvertida = converterData(dataExpiracao);
+            if (!dataExpiracaoConvertida || dataExpiracaoConvertida === '') {
+                Swal.fire({
+                    title: 'Data inválida!',
+                    text: 'Por favor, selecione uma data de expiração válida no formato dd/mm/aaaa',
+                    icon: 'error',
+                    confirmButtonText: 'OK'
+                });
+                $('#expireDate').focus();
+                return;
+            }
+            
+            // Validar que data_expiracao >= data atual (data de publicação será automática)
+            const dataAtual = new Date();
+            dataAtual.setHours(0, 0, 0, 0);
+            if (new Date(dataExpiracaoConvertida) < dataAtual) {
+                Swal.fire({
+                    title: 'Data inválida!',
+                    text: 'Data de expiração deve ser maior ou igual à data de hoje',
+                    icon: 'error',
+                    confirmButtonText: 'OK'
+                });
+                $('#expireDate').focus();
+                return;
+            }
+            
+            // Validar pontuacao_minima (mínimo de acerto requerido)
+            if (minimoAcerto) {
+                const pontuacao = parseInt(minimoAcerto);
+                if (pontuacao < 0 || pontuacao > 100) {
+                    Swal.fire({
+                        title: 'Valor inválido!',
+                        text: 'Mínimo de acerto requerido deve estar entre 0 e 100',
+                        icon: 'error',
+                        confirmButtonText: 'OK'
+                    });
+                    $('#minimoAcerto').focus();
+                    return;
+                }
+            }
+            
+            // Validar arquivo antes de criar FormData
+            const arquivoInput = $('#fileUploadQuiz')[0];
+            if (arquivoInput && arquivoInput.files && arquivoInput.files.length > 0) {
+                const arquivo = arquivoInput.files[0];
+                if (arquivo) {
+                    const tiposPermitidos = ['image/jpeg', 'image/png', 'image/gif', 'image/webp'];
+                    if (!tiposPermitidos.includes(arquivo.type)) {
+                        Swal.fire({
+                            title: 'Tipo inválido!',
+                            text: 'Tipo de arquivo não permitido. Use: JPEG, PNG, GIF ou WEBP',
+                            icon: 'error',
+                            confirmButtonText: 'OK'
+                        });
+                        return;
+                    }
+                    if (arquivo.size > 5 * 1024 * 1024) {
+                        Swal.fire({
+                            title: 'Arquivo muito grande!',
+                            text: 'Tamanho máximo permitido: 5MB',
+                            icon: 'error',
+                            confirmButtonText: 'OK'
+                        });
+                        return;
+                    }
+                }
+            }
+            
+            // Criar FormData do formulário HTML (preserva arquivo corretamente)
+            const formElement = document.getElementById('formQuiz');
+            const formData = new FormData(formElement);
+            
+            // IMPORTANTE: Remover campo imagem do FormData se não houver arquivo
+            // Isso deve ser feito ANTES de adicionar outros campos
+            if (!arquivoInput || !arquivoInput.files || arquivoInput.files.length === 0) {
+                formData.delete('imagem');
+            }
+            
+            // Substituir/Adicionar campos com valores processados
+            formData.set('titulo', titulo);
+            formData.set('descricao', descricao);
+            formData.set('instrucoes', instrucoes);
+            formData.set('operadores', operadores);
+            formData.set('data_expiracao', dataExpiracaoConvertida);
+            formData.set('limite_respostas', limiteRespostas);
+            formData.set('pontuacao_minima', minimoAcerto);
+            formData.set('valor_maximo_ganhar', valorMaximoGanhar);
+            formData.set('moeda_tipo', moedaTipo);
+            formData.set('situacao', situacao);
+            
+            // Processar remoção de imagem se estiver editando
+            if (quizIdEditando) {
+                const removerImagem = $('#removerImagemQuiz').val();
+                if (removerImagem === '1' || removerImagem === 1) {
+                    formData.set('remover_imagem', '1');
+                    // Remover arquivo se estiver removendo imagem
+                    formData.delete('imagem');
+                } else {
+                    // Garantir que remover_imagem não está presente
+                    if (formData.has('remover_imagem')) {
+                        formData.delete('remover_imagem');
+                    }
+                    // Garantir que campo imagem está removido se não há arquivo
+                    // (já foi removido acima, mas garantimos novamente aqui)
+                    if (!arquivoInput || !arquivoInput.files || arquivoInput.files.length === 0) {
+                        formData.delete('imagem');
+                    }
+                }
+            } else {
+                // Remover campo remover_imagem se não estiver editando
+                formData.delete('remover_imagem');
+                // Garantir que campo imagem está removido se não há arquivo
+                // (já foi removido acima, mas garantimos novamente aqui)
+            if (!arquivoInput || !arquivoInput.files || arquivoInput.files.length === 0) {
+                    formData.delete('imagem');
+                }
+            }
+            
+            // Determinar URL e método
+            let url, method;
+            
+            if (quizIdEditando) {
+                url = 'dashboard/api/quiz/' + quizIdEditando;
+                method = 'POST';
+            } else {
+                url = 'dashboard/api/quiz';
+                method = 'POST';
+            }
+            
+            // Desabilitar botão de submit durante o envio
+            const submitBtn = $(e.target).find('button[type="submit"]');
+            const originalText = submitBtn.text();
+            submitBtn.prop('disabled', true).text('Salvando...');
+            
+            console.log('Enviando requisição para:', url);
+            console.log('Dados:', {
+                titulo: titulo,
+                data_expiracao: dataExpiracaoConvertida,
+                limite_respostas: limiteRespostas,
+                pontuacao_minima: minimoAcerto,
+                valor_maximo_ganhar: valorMaximoGanhar,
+                moeda_tipo: moedaTipo,
+                situacao: situacao
+            });
+            
+            // Enviar requisição
+            $.ajax({
+                url: url,
+                method: method,
+                data: formData,
+                processData: false,
+                contentType: false,
+                cache: false,
+                success: function(response) {
+                    console.log('Resposta recebida:', response);
+                    if (response.success) {
+                        Swal.fire({
+                            title: 'Sucesso!',
+                            text: quizIdEditando ? 'Quiz atualizado com sucesso!' : 'Quiz criado com sucesso!',
+                            icon: 'success',
+                            confirmButtonText: 'OK'
+                        }).then(function() {
+                            $('#offcanvasQuiz').offcanvas('hide');
+                            setTimeout(function() {
+                                location.reload();
+                            }, 300);
+                        });
+                    } else {
+                        Swal.fire({
+                            title: 'Erro!',
+                            text: response.message || 'Erro desconhecido',
+                            icon: 'error',
+                            confirmButtonText: 'OK'
+                        }).then(function() {
+                            submitBtn.prop('disabled', false).text(originalText);
+                        });
+                    }
+                },
+                error: function(xhr, status, error) {
+                    let mensagem = 'Erro ao salvar quiz';
+                    
+                    if (xhr.responseJSON && xhr.responseJSON.message) {
+                        mensagem = xhr.responseJSON.message;
+                    } else if (xhr.responseText) {
+                        try {
+                            const response = JSON.parse(xhr.responseText);
+                            mensagem = response.message || mensagem;
+                        } catch (e) {
+                            mensagem = xhr.responseText.substring(0, 200);
+                        }
+                    }
+                    
+                    Swal.fire({
+                        title: 'Erro!',
+                        text: mensagem,
+                        icon: 'error',
+                        confirmButtonText: 'OK'
+                    }).then(function() {
+                        submitBtn.prop('disabled', false).text(originalText);
+                    });
+                }
+            });
+        });
+        
+        // Quando o offcanvas for aberto (novo quiz)
+        $('#offcanvasQuiz').on('shown.bs.offcanvas', function() {
+            if (!quizIdEditando) {
+                // Limpar formulário
+                $('#offcanvasQuiz form')[0].reset();
+                // Limpar situação armazenada
+                $('#formQuiz').removeData('situacao-original');
+                // Limpar upload de imagem
+                $('#fileUploadQuiz').val('');
+                $('.upload-text').text('Escolher Ficheiro');
+                $('.upload-text').css('color', '#6c757d');
+                $('#previewImagemQuiz').hide();
+                $('#imagemPreviewQuiz').attr('src', '');
+                $('#btnRemoverImagemQuiz').hide();
+                $('#removerImagemQuiz').val('0');
+                // Limpar campos do formulário
+                $('#limiteRespostas').val('');
+                $('#minimoAcerto').val('');
+                $('#valorMaximoGanhar').val(0);
+                $('#moedaTipoQuiz').val('');
+                // Limpar selectpicker de operadores
+                $('#operadoresQuiz').selectpicker('val', []);
+                $('#operadoresQuiz').selectpicker('refresh');
+                quizIdEditando = null;
+                $('.modal-title').text('Novo Quiz');
+                $('button[type="submit"]').text('Adicionar Quiz');
+            }
+        });
+        
+        // Quando o offcanvas for fechado
+        $('#offcanvasQuiz').on('hidden.bs.offcanvas', function() {
+            quizIdEditando = null;
+        });
+        
+        // Inicializar status-select e adicionar classes baseadas no valor
+        $(document).ready(function() {
+            $('.status-select').each(function() {
+                const $select = $(this);
+                const valorAtual = $select.val();
+                $select.removeClass('status-rascunho status-publicado status-expirado status-arquivado');
+                $select.addClass('status-' + valorAtual);
+                // Salvar status original para poder reverter em caso de erro
+                $select.data('status-original', valorAtual);
+            });
+        });
+        
+        // Event listener para mudança de status
+        $(document).on('change', '.status-select', function(e) {
+            const $select = $(this);
+            const quizId = $select.data('quiz-id');
+            const novoStatus = $select.val();
+            
+            if (!quizId || !novoStatus) {
+                return;
+            }
+            
+            // Pegar status anterior ANTES de salvar o novo
+            const statusAnterior = $select.data('status-original');
+            
+            // Salvar novo status como original
+            $select.data('status-original', novoStatus);
+            
+            // Atualizar classe visual imediatamente
+            $select.removeClass('status-rascunho status-publicado status-expirado status-arquivado');
+            $select.addClass('status-' + novoStatus);
+            
+            // Atualizar status via API
+            atualizarStatusQuiz(quizId, novoStatus, $select, statusAnterior);
+        });
+        
+        // Função para atualizar status do quiz
+        function atualizarStatusQuiz(quizId, novoStatus, $selectElement, statusAnterior) {
+            const url = 'dashboard/api/quiz/' + quizId + '/status/direct';
+            const body = JSON.stringify({ status: novoStatus });
+            
+            fetch(url, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Accept': 'application/json'
+                },
+                body: body
+            })
+            .then(response => {
+                if (!response.ok) {
+                    return response.json().then(err => {
+                        throw new Error(err.message || 'Erro HTTP: ' + response.status);
+                    });
+                }
+                return response.json();
+            })
+            .then(data => {
+                if (data.success) {
+                    // Status atualizado com sucesso, já está atualizado visualmente
+                } else {
+                    // Reverter para status anterior em caso de erro
+                    if ($selectElement && statusAnterior) {
+                        $selectElement.val(statusAnterior);
+                        $selectElement.removeClass('status-rascunho status-publicado status-expirado status-arquivado');
+                        $selectElement.addClass('status-' + statusAnterior);
+                        $selectElement.data('status-original', statusAnterior);
+                    }
+                    Swal.fire({
+                        title: 'Erro!',
+                        text: data.message || 'Erro ao atualizar status',
+                        icon: 'error',
+                        confirmButtonText: 'OK'
+                    });
+                }
+            })
+            .catch(error => {
+                console.error('Erro ao atualizar status:', error);
+                // Reverter para status anterior em caso de erro
+                if ($selectElement && statusAnterior) {
+                    $selectElement.val(statusAnterior);
+                    $selectElement.removeClass('status-rascunho status-publicado status-expirado status-arquivado');
+                    $selectElement.addClass('status-' + statusAnterior);
+                    $selectElement.data('status-original', statusAnterior);
+                }
+                Swal.fire({
+                    title: 'Erro!',
+                    text: 'Erro ao atualizar status: ' + (error.message || 'Erro desconhecido'),
+                    icon: 'error',
+                    confirmButtonText: 'OK'
+                });
+            });
+        }
+        
+        // Funções auxiliares
+        function converterData(data) {
+            if (!data) return '';
+            
+            // Remover espaços
+            data = String(data).trim();
+            
+            // Formato dd/mm/yyyy (formato brasileiro)
+            if (data.match(/^\d{2}\/\d{2}\/\d{4}$/)) {
+                const partes = data.split('/');
+                const primeiro = parseInt(partes[0], 10);
+                const segundo = parseInt(partes[1], 10);
+                const ano = parseInt(partes[2], 10);
+                
+                // Assumir formato brasileiro dd/mm/yyyy
+                const dia = primeiro;
+                const mes = segundo;
+                const dataObj = new Date(ano, mes - 1, dia);
+                if (dataObj.getFullYear() === ano && 
+                    dataObj.getMonth() === (mes - 1) && 
+                    dataObj.getDate() === dia &&
+                    ano >= 1900 && ano <= 2100) {
+                    return String(ano).padStart(4, '0') + '-' + 
+                           String(mes).padStart(2, '0') + '-' + 
+                           String(dia).padStart(2, '0');
+                }
+            }
+            
+            // Formato yyyy-mm-dd (já está correto)
+            if (data.match(/^\d{4}-\d{2}-\d{2}$/)) {
+                const partes = data.split('-');
+                const ano = parseInt(partes[0], 10);
+                const mes = parseInt(partes[1], 10);
+                const dia = parseInt(partes[2], 10);
+                
+                const dataObj = new Date(ano, mes - 1, dia);
+                if (dataObj.getFullYear() === ano && 
+                    dataObj.getMonth() === (mes - 1) && 
+                    dataObj.getDate() === dia) {
+                    return data;
+                }
+            }
+            
+            return '';
+        }
+    });
+}
+
+// Inicializar quando jQuery estiver disponível
+initQuizJS();
+
+// Função de ordenação de tabelas
+(function() {
+    function initTableSorting() {
+        const tables = document.querySelectorAll('.data-table');
+        
+        tables.forEach(function(table) {
+            const tbody = table.querySelector('tbody');
+            if (!tbody) return;
+            
+            const sortableHeaders = table.querySelectorAll('thead th.sortable');
+            
+            sortableHeaders.forEach(function(header, index) {
+                header.style.cursor = 'pointer';
+                
+                header.addEventListener('click', function() {
+                    const icon = this.querySelector('.sort-icon');
+                    if (!icon) return;
+                    
+                    let isAscending = false;
+                    if (icon.classList.contains('fa-sort-up')) {
+                        isAscending = true;
+                    } else if (icon.classList.contains('fa-sort-down')) {
+                        isAscending = false;
+                    }
+                    
+                    sortableHeaders.forEach(function(otherHeader) {
+                        const otherIcon = otherHeader.querySelector('.sort-icon');
+                        if (otherIcon) {
+                            otherIcon.classList.remove('fa-sort-up', 'fa-sort-down');
+                            otherIcon.classList.add('fa-sort');
+                        }
+                    });
+                    
+                    const newOrder = !isAscending;
+                    
+                    icon.classList.remove('fa-sort', 'fa-sort-up', 'fa-sort-down');
+                    icon.classList.add(newOrder ? 'fa-sort-up' : 'fa-sort-down');
+                    
+                    const rows = Array.from(tbody.querySelectorAll('tr'));
+                    
+                    rows.sort(function(a, b) {
+                        const aCell = a.cells[index];
+                        const bCell = b.cells[index];
+                        
+                        if (!aCell || !bCell) return 0;
+                        
+                        let aText = aCell.textContent.trim();
+                        let bText = bCell.textContent.trim();
+                        
+                        const aNum = parseFloat(aText.replace(/[^\d.-]/g, ''));
+                        const bNum = parseFloat(bText.replace(/[^\d.-]/g, ''));
+                        
+                        if (!isNaN(aNum) && !isNaN(bNum)) {
+                            return newOrder ? aNum - bNum : bNum - aNum;
+                        }
+                        
+                        aText = aText.toLowerCase();
+                        bText = bText.toLowerCase();
+                        
+                        if (newOrder) {
+                            return aText.localeCompare(bText, 'pt', { numeric: true });
+                        } else {
+                            return bText.localeCompare(aText, 'pt', { numeric: true });
+                        }
+                    });
+                    
+                    rows.forEach(function(row) {
+                        tbody.appendChild(row);
+                    });
+                });
+            });
+        });
+    }
+    
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', initTableSorting);
+    } else {
+        initTableSorting();
+    }
+})();
+</script>
+{% endblock %}

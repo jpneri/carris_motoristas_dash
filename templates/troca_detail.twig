@@ -1,0 +1,284 @@
+{% extends "base.twig" %}
+
+{% block content %}
+<div class="container-fluid" style="background: #f5f5f5; min-height: 100vh; padding: 20px;">
+    <!-- Breadcrumb -->
+    <div class="page-title">
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item">
+                    <a href="/">Admin</a>
+                </li>
+                <li class="breadcrumb-item">
+                    <a href="/recompensa">Recompensas</a>
+                </li>
+                <li class="breadcrumb-item">
+                    <a href="/troca">Trocas</a>
+                </li>
+                <li class="breadcrumb-item active" aria-current="page">
+                    <strong>ID da Troca</strong>
+                </li>
+            </ol>
+        </nav>
+    </div>
+
+    <div style="display: flex; gap: 20px; flex-wrap: wrap;">
+        <!-- Painel Esquerdo - Informações da Troca -->
+        <div style="flex: 1; min-width: 400px; background: white; border-radius: 8px; padding: 24px; box-shadow: 0 2px 4px rgba(0,0,0,0.1);">
+            <!-- Nome da Recompensa -->
+            <h2 style="margin: 0 0 16px 0; font-size: 24px; font-weight: 600; color: #2c3e50;">
+                {{ troca.recompensa_nome|default('Recompensa') }}
+            </h2>
+
+            <!-- Valor -->
+            <div style="margin-bottom: 24px;">
+                <span style="font-size: 20px; font-weight: 600; color: #ff9800;">
+                    {{ troca.valor_final|default(troca.valor_original|default(0)) }} 
+                    {% if troca.moeda_tipo == 'ouro' %}
+                        Pontos Ouro
+                    {% elseif troca.moeda_tipo == 'prata' %}
+                        Pontos Prata
+                    {% else %}
+                        Pontos
+                    {% endif %}
+                </span>
+            </div>
+
+            <!-- Informações do Usuário -->
+            {% if usuario_info %}
+            <div style="margin-bottom: 24px; padding-top: 24px; border-top: 1px solid #e9ecef;">
+                <div style="margin-bottom: 12px;">
+                    <strong style="color: #2c3e50; display: block; margin-bottom: 4px;">{{ usuario_info.nome }}{% if usuario_info.apelido %} {{ usuario_info.apelido }}{% endif %}</strong>
+                </div>
+                <div style="margin-bottom: 8px; color: #495057;">
+                    <i class="fas fa-envelope" style="margin-right: 8px; color: #6c757d;"></i>
+                    <span style="color: #007bff;">{{ usuario_info.email }}</span>
+                </div>
+                {% if usuario_info.operador_nome %}
+                <div style="color: #495057;">
+                    <i class="fas fa-building" style="margin-right: 8px; color: #6c757d;"></i>
+                    {{ usuario_info.operador_nome }}
+                </div>
+                {% endif %}
+            </div>
+            {% endif %}
+
+            <!-- Status -->
+            <div style="margin-bottom: 24px; padding-top: 24px; border-top: 1px solid #e9ecef;">
+                <label style="display: block; font-weight: 600; color: #2c3e50; margin-bottom: 8px;">Status</label>
+                <select class="form-control" id="statusTroca" style="width: 100%; padding: 8px; border: 1px solid #ced4da; border-radius: 4px;">
+                    <option value="pendente" {% if troca.status == 'pendente' %}selected{% endif %}>Pendente</option>
+                    <option value="confirmada" {% if troca.status == 'confirmada' %}selected{% endif %}>Confirmada</option>
+                    <option value="disponivel" {% if troca.status == 'disponivel' %}selected{% endif %}>Disponível</option>
+                    <option value="retirada" {% if troca.status == 'retirada' %}selected{% endif %}>Retirada</option>
+                </select>
+            </div>
+
+            <!-- Datas -->
+            <div style="padding-top: 24px; border-top: 1px solid #e9ecef;">
+                <div style="margin-bottom: 16px;">
+                    <div style="font-weight: 600; color: #2c3e50; margin-bottom: 4px;">Data da Troca</div>
+                    <div style="color: #495057;">
+                        {% if troca.data %}
+                            {{ troca.data|date('d/m/Y') }}
+                        {% else %}
+                            N/A
+                        {% endif %}
+                    </div>
+                </div>
+                <div>
+                    <div style="font-weight: 600; color: #2c3e50; margin-bottom: 4px;">Expira em</div>
+                    <div style="color: #495057;">
+                        {% if troca.expira_em %}
+                            {{ troca.expira_em|date('d/m/Y') }}
+                        {% elseif troca.recompensa_data_expiracao %}
+                            {{ troca.recompensa_data_expiracao|date('d/m/Y') }}
+                        {% elseif troca.expira_em_formatada %}
+                            {{ troca.expira_em_formatada }}
+                        {% else %}
+                            N/A
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Painel Direito - Histórico -->
+        <div style="flex: 1; min-width: 400px; background: white; border-radius: 8px; padding: 24px; box-shadow: 0 2px 4px rgba(0,0,0,0.1);">
+            <h3 style="margin: 0 0 24px 0; font-size: 20px; font-weight: 600; color: #2c3e50;">Histórico</h3>
+            
+            <div style="position: relative; padding-left: 30px;">
+                {% if historico is empty %}
+                    <div style="color: #6c757d; font-style: italic;">Nenhum evento registrado</div>
+                {% else %}
+                    {% for evento in historico %}
+                        <div style="position: relative; margin-bottom: 24px; padding-bottom: 24px; border-bottom: 1px solid #e9ecef;">
+                            <!-- Linha vertical -->
+                            {% if not loop.last %}
+                                <div style="position: absolute; left: -24px; top: 20px; width: 2px; height: calc(100% + 4px); background: #e9ecef;"></div>
+                            {% endif %}
+                            
+                            <!-- Ponto -->
+                            <div style="position: absolute; left: -30px; top: 4px; width: 12px; height: 12px; border-radius: 50%; 
+                                {% if evento.solido|default(true) %}
+                                    background: 
+                                    {% if evento.cor == 'red' %}#dc3545
+                                    {% elseif evento.cor == 'green' %}#28a745
+                                    {% elseif evento.cor == 'blue' %}#007bff
+                                    {% else %}#6c757d{% endif %};
+                                    border: 2px solid 
+                                    {% if evento.cor == 'red' %}#dc3545
+                                    {% elseif evento.cor == 'green' %}#28a745
+                                    {% elseif evento.cor == 'blue' %}#007bff
+                                    {% else %}#6c757d{% endif %};
+                                {% else %}
+                                    background: white;
+                                    border: 2px solid 
+                                    {% if evento.cor == 'red' %}#dc3545
+                                    {% elseif evento.cor == 'green' %}#28a745
+                                    {% elseif evento.cor == 'blue' %}#007bff
+                                    {% else %}#6c757d{% endif %};
+                                {% endif %}
+                            "></div>
+                            
+                            <!-- Data e Hora -->
+                            <div style="font-size: 12px; color: #6c757d; margin-bottom: 4px;">
+                                {% if evento.data %}
+                                    {{ evento.data|date('d/m/y') }} | {{ evento.data|date('h:i a') }}
+                                {% else %}
+                                    {{ evento.created_at|date('d/m/y') }} | {{ evento.created_at|date('h:i a') }}
+                                {% endif %}
+                            </div>
+                            
+                            <!-- Descrição -->
+                            <div style="color: #2c3e50; line-height: 1.5;">
+                                {{ evento.descricao|default(evento.mensagem|default('Evento')) }}
+                            </div>
+                        </div>
+                    {% endfor %}
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.form-control {
+    width: 100%;
+    padding: 0.75rem;
+    border: 1px solid #ced4da;
+    border-radius: 0.375rem;
+    font-size: 0.875rem;
+    transition: border-color 0.15s ease-in-out, box-shadow 0.15s ease-in-out;
+    background-color: #ffffff;
+    color: #495057;
+}
+
+.form-control:focus {
+    border-color: #007bff;
+    outline: 0;
+    box-shadow: 0 0 0 0.2rem rgba(0, 123, 255, 0.25);
+}
+
+.form-control select,
+select.form-control {
+    appearance: none !important;
+    -webkit-appearance: none !important;
+    -moz-appearance: none !important;
+    -ms-expand: none !important;
+    cursor: pointer;
+    background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3e%3cpath stroke='%236b7280' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5' d='m6 8 4 4 4-4'/%3e%3c/svg%3e") !important;
+    background-position: right 12px center !important;
+    background-repeat: no-repeat !important;
+    background-size: 16px !important;
+    padding-right: 40px !important;
+}
+</style>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Atualizar status da troca
+    const statusSelect = document.getElementById('statusTroca');
+    if (statusSelect) {
+        statusSelect.addEventListener('change', async function() {
+            const novoStatus = this.value;
+            const trocaId = {{ troca.id }};
+            
+            if (typeof Swal !== 'undefined') {
+                Swal.fire({
+                    title: 'Atualizando...',
+                    text: 'Por favor, aguarde',
+                    allowOutsideClick: false,
+                    allowEscapeKey: false,
+                    showConfirmButton: false,
+                    didOpen: () => {
+                        Swal.showLoading();
+                    }
+                });
+            }
+            
+            try {
+                const response = await fetch(`/dashboard/api/troca/${trocaId}`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ status: novoStatus })
+                });
+                
+                const result = await response.json();
+                
+                if (typeof Swal !== 'undefined') {
+                    Swal.close();
+                }
+                
+                if (result.success) {
+                    if (typeof Swal !== 'undefined') {
+                        Swal.fire({
+                            icon: 'success',
+                            title: 'Sucesso!',
+                            text: 'Status atualizado com sucesso!',
+                            timer: 2000,
+                            showConfirmButton: false
+                        }).then(() => {
+                            window.location.reload();
+                        });
+                    } else {
+                        alert('Status atualizado com sucesso!');
+                        window.location.reload();
+                    }
+                } else {
+                    // Reverter seleção em caso de erro
+                    this.value = '{{ troca.status }}';
+                    if (typeof Swal !== 'undefined') {
+                        Swal.fire({
+                            icon: 'error',
+                            title: 'Erro!',
+                            text: result.message || 'Erro ao atualizar status',
+                            confirmButtonColor: '#dc3545'
+                        });
+                    } else {
+                        alert('Erro ao atualizar status');
+                    }
+                }
+            } catch (error) {
+                console.error('Erro ao atualizar status:', error);
+                this.value = '{{ troca.status }}';
+                if (typeof Swal !== 'undefined') {
+                    Swal.close();
+                    Swal.fire({
+                        icon: 'error',
+                        title: 'Erro!',
+                        text: 'Erro ao atualizar status',
+                        confirmButtonColor: '#dc3545'
+                    });
+                } else {
+                    alert('Erro ao atualizar status');
+                }
+            }
+        });
+    }
+});
+</script>
+{% endblock %}
+

@@ -1,0 +1,21 @@
+{% extends "jogos/layout.twig" %}
+
+{% block title %}Jogos{% endblock %}
+
+{% block header %}
+<header class="jogos-header">
+    <h1>Jogos</h1>
+    <p style="margin: 0.5rem 0 0; color: #666; font-size: 0.9rem;">Escolha um jogo para jogar.</p>
+</header>
+{% endblock %}
+
+{% block content %}
+<nav class="jogos-cards" aria-label="Lista de jogos">
+    {% for jogo in jogos %}
+    <a class="jogos-card" href="{{ jogo.url }}">
+        <h2>{{ jogo.nome }}</h2>
+        <p>{{ jogo.descricao }}</p>
+    </a>
+    {% endfor %}
+</nav>
+{% endblock %}

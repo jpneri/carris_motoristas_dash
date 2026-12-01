@@ -1,0 +1,549 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+	<!-- Title -->
+	<title>{% block title %}Carris - Sistema de Gestão{% endblock %}</title>
+	
+	<!-- Meta -->
+	<meta charset="utf-8">
+	<meta http-equiv="X-UA-Compatible" content="IE=edge">
+	<meta name="author" content="Carris">
+	<meta name="robots" content="index, follow">
+	<meta name="format-detection" content="telephone=no">
+	
+	<meta name="keywords" content="carris, gestão, sistema, admin, dashboard">
+	<meta name="description" content="Sistema de gestão Carris - Dashboard administrativo completo">
+	
+	<!-- FAVICONS ICON -->
+	<link rel="shortcut icon" type="image/png" href="/assets/images/favicon.png">
+	
+	<!-- MOBILE SPECIFIC -->
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	
+	<!-- Canonical URL -->
+	<link rel="canonical" href="/">
+	
+	<!-- Base Path Configuration -->
+	<script>
+		window.BASE_PATH = '/';
+	</script>
+	
+	<!-- Plugins Stylesheet -->
+	<link href="{{ asset('/assets/vendor/metismenu/dist/metisMenu.min.css') }}" rel="stylesheet">
+	<link href="{{ asset('/assets/vendor/bootstrap-select/dist/css/bootstrap-select.min.css') }}" rel="stylesheet">
+	
+	<link href="{{ asset('/assets/vendor/@yaireo/tagify/dist/tagify.css') }}" rel="stylesheet">
+	<link href="{{ asset('/assets/vendor/datatables/css/jquery.dataTables.min.css') }}" rel="stylesheet">
+	<link href="{{ asset('/assets/vendor/bootstrap-datetimepicker/css/bootstrap-datetimepicker.min.css') }}" rel="stylesheet">
+	<link href="{{ asset('/assets/vendor/jqvmap/css/jqvmap.min.css') }}" rel="stylesheet">
+	<link href="{{ asset('/assets/vendor/bootstrap-datepicker/css/bootstrap-datepicker3.min.css') }}" rel="stylesheet">
+	<link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap-datepicker/1.6.4/css/bootstrap-datepicker.min.css" rel="stylesheet"/>	
+	<link href="{{ asset('/assets/vendor/dropzone/dropzone.min.css') }}" rel="stylesheet">
+	<link href="{{ asset('/assets/vendor/clockpicker/css/bootstrap-clockpicker.min.css') }}" rel="stylesheet">
+	<link href="{{ asset('/demo/assets/vendor/sweetalert2/dist/sweetalert2.min.css') }}" rel="stylesheet">
+	
+	<!-- Start - Style CSS -->
+	<link class="main-plugins" href="{{ asset('/assets/css/plugins.css') }}" rel="stylesheet">
+	<link class="main-css" href="{{ asset('/assets/css/style.css') }}" rel="stylesheet">
+	<link href="{{ asset('/assets/css/custom-fixes.css') }}" rel="stylesheet">
+	<!-- End - Style CSS -->
+	
+</head>
+<body>
+
+<!-- 
+================================================================================
+INFORMAÇÃO DE PERMISSÃO DO USUÁRIO LOGADO
+================================================================================
+Nível de Permissão: {{ usuario_permissao_nome|default('Não definido') }} ({{ usuario_permissao|default('N/A') }})
+Tipo de Usuário: {{ usuario_tipo|default('N/A') }}
+ID do Usuário: {{ usuario_id|default('N/A') }}
+================================================================================
+-->
+
+    <!-- Start - Main Wrapper -->
+	<div id="main-wrapper">
+		
+		<!-- Start - Nav Header -->
+		<div class="nav-header">
+			<a href="/" class="brand-logo" aria-label="Brand Logo">
+				<img src="/assets/images/logo-carris.svg" alt="Carris" class="logo-abbr" width="39" height="23">
+				<img src="/assets/images/logo-carris.svg" alt="Carris" class="brand-title" width="120" height="30">
+			</a>
+			<div class="nav-control">
+				<div class="hamburger">
+					<span class="line"></span>
+					<span class="line"></span>
+					<span class="line"></span>
+				</div>
+				<!-- Seta SVG para quando minimizada -->
+				<svg class="sidebar-arrow" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 20 20" fill="none">
+					<path d="M7.5 5L12.5 10L7.5 15" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+				</svg>
+			</div>
+		</div>
+		<!-- End - Nav Header -->
+		
+		<!-- Start - Sidebar Chat Box  -->
+		<div class="chatbox">
+			<div class="chatbox-close"></div>
+			<div class="clearfix">
+				<ul class="nav nav-underline">
+					<li class="nav-item">
+						<a class="nav-link" data-bs-toggle="tab" href="#notes">Notes</a>
+					</li>
+					<li class="nav-item">
+						<a class="nav-link" data-bs-toggle="tab" href="#alerts">Alerts</a>
+					</li>
+					<li class="nav-item">
+						<a class="nav-link active" data-bs-toggle="tab" href="#chat">Chat</a>
+					</li>
+				</ul>
+				<div class="tab-content">
+					<div class="tab-pane fade active show" id="chat">
+						<div class="card mb-sm-3 mb-md-0 contacts_card dz-chat-user-box">
+							<div class="card-header chat-list-header text-center">
+								<a href="javascript:void(0);">
+									<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24">
+										<g stroke="none" stroke-width="1" fill="none" fill-rule="evenodd">
+											<rect fill="var(--bs-heading-color)" x="4" y="11" width="16" height="2" rx="1"/>
+											<rect fill="var(--bs-heading-color)" opacity="1.0" transform="translate(12.000000, 12.000000) rotate(-270.000000) translate(-12.000000, -12.000000) " x="4" y="11" width="16" height="2" rx="1"/>
+										</g>
+									</svg>
+								</a>
+								<div class="clearfix">
+									<h6 class="mb-1">Chat List</h6>
+									<p class="mb-0">Show All</p>
+								</div>
+								<a href="javascript:void(0);">
+									<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24">
+										<g stroke="none" stroke-width="1" fill="none" fill-rule="evenodd">
+											<rect x="0" y="0" width="24" height="24"/>
+											<circle fill="var(--bs-heading-color)" cx="5" cy="12" r="2"/>
+											<circle fill="var(--bs-heading-color)" cx="12" cy="12" r="2"/>
+											<circle fill="var(--bs-heading-color)" cx="19" cy="12" r="2"/>
+										</g>
+									</svg>
+								</a>
+							</div>
+							<div class="card-body contacts_body p-0 dz-scroll  " id="DZ_W_Contacts_Body">
+								<ul class="contacts">
+									<li class="name-first-letter">A</li>
+									<li class="active dz-chat-user">
+										<div class="d-flex bd-highlight">
+											<div class="img_cont">
+												<span class="online_icon"></span>
+											</div>
+											<div class="user_info">
+												<span>Archie Parker</span>
+												<p>Kalid is online</p>
+											</div>
+										</div>
+									</li>
+									<li class="dz-chat-user">
+										<div class="d-flex bd-highlight">
+											<div class="img_cont">
+												<span class="online_icon offline"></span>
+											</div>
+											<div class="user_info">
+												<span>Alfie Mason</span>
+												<p>Taherah left 7 mins ago</p>
+											</div>
+										</div>
+									</li>
+								</ul>
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
+		</div>
+		<!-- End - Sidebar Chat Box  -->
+		
+		<!-- Start - Sidebar -->
+		<div class="deznav">
+			<div class="deznav-scroll mm-active" style="display: flex; flex-direction: column; height: 100%;">
+				<ul class="metismenu mm-show" id="menu" style="flex: 1;">
+					<li class="menu-title">MENU</li>
+					<li>
+						<a href="/" aria-expanded="false">
+							<div class="menu-icon">
+								<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 20 20" fill="none">
+									<path d="M7.5 17.5V12.5C7.5 12.058 7.67559 11.634 7.98816 11.3215C8.30072 11.0089 8.72464 10.8333 9.16667 10.8333H10.8333C11.2754 10.8333 11.6993 11.0089 12.0118 11.3215C12.3244 11.634 12.5 12.058 12.5 12.5V17.5M4.16667 10H2.5L10 2.5L17.5 10H15.8333V15.8333C15.8333 16.2754 15.6577 16.6993 15.3452 17.0118C15.0326 17.3244 14.6087 17.5 14.1667 17.5H5.83333C5.39131 17.5 4.96738 17.3244 4.65482 17.0118C4.34226 16.6993 4.16667 16.2754 4.16667 15.8333V10Z" stroke="black" stroke-linecap="round" stroke-linejoin="round"/>
+								</svg>
+							</div>	
+							<span class="nav-text">Visão Geral</span>
+						</a>
+					</li>
+					<li>
+						<a class="has-arrow" href="javascript:void(0);" aria-expanded="false">
+							<div class="menu-icon">
+<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 20 20" fill="none">
+  <path d="M5 17.5V15.8333C5 14.9493 5.35119 14.1014 5.97631 13.4763C6.60143 12.8512 7.44928 12.5 8.33333 12.5H11.6667C12.5507 12.5 13.3986 12.8512 14.0237 13.4763C14.6488 14.1014 15 14.9493 15 15.8333V17.5M6.66667 5.83333C6.66667 6.71739 7.01786 7.56523 7.64298 8.19036C8.2681 8.81548 9.11595 9.16667 10 9.16667C10.8841 9.16667 11.7319 8.81548 12.357 8.19036C12.9821 7.56523 13.3333 6.71739 13.3333 5.83333C13.3333 4.94928 12.9821 4.10143 12.357 3.47631C11.7319 2.85119 10.8841 2.5 10 2.5C9.11595 2.5 8.2681 2.85119 7.64298 3.47631C7.01786 4.10143 6.66667 4.94928 6.66667 5.83333Z" stroke="black" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
+							</div>
+							<span class="nav-text">Utilizadores</span>
+						</a>
+						<ul aria-expanded="false" class="mm-collapse left">
+							{% if usuario_permissao != 'admin-operador' and usuario_permissao != 'operador' %}
+							<li>
+								<a href="/administracao">Administração</a>
+							</li>
+							{% endif %}
+							<li>
+								<a href="/aplicacao">Aplicação</a>
+							</li>
+						</ul>
+					</li>
+					
+					<li class="menu-title">INTERAÇÕES</li>
+					<li>
+						<a href="/feedback" aria-expanded="false">
+							<div class="menu-icon">
+								<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 20 20" fill="none">
+									<path d="M17.5 17.5L12.5 12.5M5.83333 8.33333L7.5 10L10.8333 6.66667M2.5 8.33333C2.5 9.09938 2.65088 9.85792 2.94404 10.5657C3.23719 11.2734 3.66687 11.9164 4.20854 12.4581C4.75022 12.9998 5.39328 13.4295 6.10101 13.7226C6.80875 14.0158 7.56729 14.1667 8.33333 14.1667C9.09938 14.1667 9.85792 14.0158 10.5657 13.7226C11.2734 13.4295 11.9164 12.9998 12.4581 12.4581C12.9998 11.9164 13.4295 11.2734 13.7226 10.5657C14.0158 9.85792 14.1667 9.09938 14.1667 8.33333C14.1667 7.56729 14.0158 6.80875 13.7226 6.10101C13.4295 5.39328 12.9998 4.75022 12.4581 4.20854C11.9164 3.66687 11.2734 3.23719 10.5657 2.94404C9.85792 2.65088 9.09938 2.5 8.33333 2.5C7.56729 2.5 6.80875 2.65088 6.10101 2.94404C5.39328 3.23719 4.75022 3.66687 4.20854 4.20854C3.66687 4.75022 3.23719 5.39328 2.94404 6.10101C2.65088 6.80875 2.5 7.56729 2.5 8.33333Z" stroke="black" stroke-linecap="round" stroke-linejoin="round"/>
+								</svg>
+							</div>	
+							<span class="nav-text">Feedbacks</span>
+						</a>
+					</li>
+					<li>
+						<a href="/quiz" aria-expanded="false">
+							<div class="menu-icon">
+								<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 20 20" fill="none">
+									<path d="M12.5 16.6668H4.16667C3.72464 16.6668 3.30072 16.4912 2.98816 16.1787C2.67559 15.8661 2.5 15.4422 2.5 15.0002V5.00016C2.5 4.55814 2.67559 4.13421 2.98816 3.82165C3.30072 3.50909 3.72464 3.3335 4.16667 3.3335H15.8333C16.2754 3.3335 16.6993 3.50909 17.0118 3.82165C17.3244 4.13421 17.5 4.55814 17.5 5.00016V9.16683M7.5 14.1668H11.25M15.8333 18.3335V18.3418M15.8333 15.8335C16.2069 15.8323 16.5693 15.7058 16.8625 15.4743C17.1557 15.2428 17.3627 14.9196 17.4505 14.5564C17.5382 14.1933 17.5016 13.8112 17.3465 13.4714C17.1914 13.1315 16.9268 12.8535 16.595 12.6818C16.2635 12.512 15.8843 12.4594 15.519 12.5324C15.1538 12.6055 14.824 12.8 14.5833 13.0843" stroke="black" stroke-linecap="round" stroke-linejoin="round"/>
+								</svg>
+							</div>	
+							<span class="nav-text">Quiz</span>
+						</a>
+					</li>
+					<li>
+						<a href="/desafio" aria-expanded="false">
+							<div class="menu-icon">
+								<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 20 20" fill="none">
+									<path d="M10 5.8333C9.17591 5.8333 8.37033 6.07767 7.68512 6.53551C6.99992 6.99335 6.46587 7.64409 6.1505 8.40545C5.83514 9.16681 5.75262 10.0046 5.9134 10.8128C6.07417 11.6211 6.471 12.3635 7.05372 12.9462C7.63644 13.529 8.37887 13.9258 9.18712 14.0866C9.99538 14.2473 10.8332 14.1648 11.5945 13.8495C12.3559 13.5341 13.0066 13 13.4645 12.3148C13.9223 11.6296 14.1667 10.8241 14.1667 9.99996M10.8333 2.54579C9.28839 2.37246 7.72776 2.68352 6.36733 3.43593C5.0069 4.18834 3.91391 5.34492 3.23953 6.74567C2.56516 8.14643 2.34275 9.72213 2.60305 11.2548C2.86336 12.7875 3.59352 14.2014 4.69253 15.301C5.79155 16.4006 7.2051 17.1314 8.73766 17.3925C10.2702 17.6536 11.846 17.432 13.2471 16.7583C14.6482 16.0846 15.8053 14.9922 16.5584 13.6322C17.3115 12.2721 17.6234 10.7117 17.4508 9.16662M12.5 7.49996V4.99996L15 2.49996V4.99996H17.5L15 7.49996H12.5ZM12.5 7.49996L10 9.99996M9.16667 9.99996C9.16667 10.221 9.25446 10.4329 9.41074 10.5892C9.56702 10.7455 9.77899 10.8333 10 10.8333C10.221 10.8333 10.433 10.7455 10.5893 10.5892C10.7455 10.4329 10.8333 10.221 10.8333 9.99996C10.8333 9.77895 10.7455 9.56699 10.5893 9.41071C10.433 9.25443 10.221 9.16663 10 9.16663C9.77899 9.16663 9.56702 9.25443 9.41074 9.41071C9.25446 9.56699 9.16667 9.77895 9.16667 9.99996Z" stroke="black" stroke-linecap="round" stroke-linejoin="round"/>
+								</svg>
+							</div>	
+							<span class="nav-text">Desafios</span>
+						</a>
+					</li>
+					<li>
+						<a href="/formacao" aria-expanded="false">
+							<div class="menu-icon">
+								<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 20 20" fill="none">
+									<path d="M10.8333 14.5834V18.3334L12.5 17.0834L14.1667 18.3334V14.5834M8.33333 15.8334H4.16667C3.72464 15.8334 3.30072 15.6578 2.98816 15.3453C2.67559 15.0327 2.5 14.6088 2.5 14.1667V5.83341C2.5 4.91675 3.25 4.16675 4.16667 4.16675H15.8333C16.2754 4.16675 16.6993 4.34234 17.0118 4.6549C17.3244 4.96746 17.5 5.39139 17.5 5.83341V14.1667C17.4997 14.459 17.4225 14.7461 17.2763 14.9991C17.13 15.2522 16.9198 15.4623 16.6667 15.6084M5 7.50008H15M5 10.0001H7.5M5 12.5001H6.66667M10 12.5001C10 13.1631 10.2634 13.799 10.7322 14.2678C11.2011 14.7367 11.837 15.0001 12.5 15.0001C13.163 15.0001 13.7989 14.7367 14.2678 14.2678C14.7366 13.799 15 13.1631 15 12.5001C15 11.837 14.7366 11.2012 14.2678 10.7323C13.7989 10.2635 13.163 10.0001 12.5 10.0001C11.837 10.0001 11.2011 10.2635 10.7322 10.7323C10.2634 11.2012 10 11.837 10 12.5001Z" stroke="black" stroke-linecap="round" stroke-linejoin="round"/>
+								</svg>
+							</div>	
+							<span class="nav-text">Formações</span>
+						</a>
+					</li>
+				<li class="menu-title">RECOMPENSAS</li>
+				<li>
+					<a href="/recompensa" aria-expanded="false">
+						<div class="menu-icon">
+							<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 20 20" fill="none">
+								<path d="M10 6.66653V17.4999M10 6.66653C9.69856 5.42437 9.17954 4.36243 8.51061 3.61918C7.84169 2.87593 7.0539 2.48587 6.25 2.49988C5.69747 2.49988 5.16756 2.71937 4.77686 3.11007C4.38616 3.50077 4.16667 4.03068 4.16667 4.58321C4.16667 5.13574 4.38616 5.66565 4.77686 6.05635C5.16756 6.44705 5.69747 6.66654 6.25 6.66654M10 6.66653C10.3014 5.42437 10.8205 4.36243 11.4894 3.61918C12.1583 2.87593 12.9461 2.48587 13.75 2.49988C14.3025 2.49988 14.8324 2.71937 15.2231 3.11007C15.6138 3.50077 15.8333 4.03068 15.8333 4.58321C15.8333 5.13574 15.6138 5.66565 15.2231 6.05635C14.8324 6.44705 14.3025 6.66654 13.75 6.66654M15.8333 9.99987V15.8332C15.8333 16.2752 15.6577 16.6992 15.3452 17.0117C15.0326 17.3243 14.6087 17.4999 14.1667 17.4999H5.83333C5.39131 17.4999 4.96738 17.3243 4.65482 17.0117C4.34226 16.6992 4.16667 16.2752 4.16667 15.8332V9.99987M2.5 7.49987C2.5 7.27885 2.5878 7.06689 2.74408 6.91061C2.90036 6.75433 3.11232 6.66653 3.33333 6.66653H16.6667C16.8877 6.66653 17.0996 6.75433 17.2559 6.91061C17.4122 7.06689 17.5 7.27885 17.5 7.49987V9.16653C17.5 9.38755 17.4122 9.59951 17.2559 9.75579C17.0996 9.91207 16.8877 9.99987 16.6667 9.99987H3.33333C3.11232 9.99987 2.90036 9.91207 2.74408 9.75579C2.5878 9.59951 2.5 9.38755 2.5 9.16653V7.49987Z" stroke="black" stroke-linecap="round" stroke-linejoin="round"/>
+							</svg>
+						</div>	
+						<span class="nav-text">Recompensas</span>
+					</a>
+				</li>
+				<li>
+					<a href="/troca" aria-expanded="false">
+						<div class="menu-icon">
+							<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 20 20" fill="none">
+								<path d="M5 10.0002V8.3335C5 7.00741 5.52679 5.73564 6.46447 4.79796C7.40215 3.86028 8.67392 3.3335 10 3.3335C11.3261 3.3335 12.5979 3.86028 13.5355 4.79796C14.4732 5.73564 15 7.00741 15 8.3335V10.0002M15 10.0002L12.5 7.50016M15 10.0002L17.5 7.50016M3.33333 15.0002C3.33333 15.4422 3.50893 15.8661 3.82149 16.1787C4.13405 16.4912 4.55797 16.6668 5 16.6668C5.44203 16.6668 5.86595 16.4912 6.17851 16.1787C6.49107 15.8661 6.66667 15.4422 6.66667 15.0002C6.66667 14.5581 6.49107 14.1342 6.17851 13.8217C5.86595 13.5091 5.44203 13.3335 5 13.3335C4.55797 13.3335 4.13405 13.5091 3.82149 13.8217C3.50893 14.1342 3.33333 14.5581 3.33333 15.0002ZM13.3333 15.0002C13.3333 15.4422 13.5089 15.8661 13.8215 16.1787C14.1341 16.4912 14.558 16.6668 15 16.6668C15.442 16.6668 15.866 16.4912 16.1785 16.1787C16.4911 15.8661 16.6667 15.4422 16.6667 15.0002C16.6667 14.5581 16.4911 14.1342 16.1785 13.8217C15.866 13.5091 15.442 13.3335 15 13.3335C14.558 13.3335 14.1341 13.5091 13.8215 13.8217C13.5089 14.1342 13.3333 14.5581 13.3333 15.0002Z" stroke="black" stroke-linecap="round" stroke-linejoin="round"/>
+							</svg>
+						</div>	
+						<span class="nav-text">Trocas</span>
+					</a>
+				</li>
+					{% if usuario_permissao != 'admin-operador' %}
+				<li class="menu-title">CONFIGURAÇÕES</li>
+				<li>
+					<a href="/configuracao" aria-expanded="false">
+						<div class="menu-icon">
+							<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 20 20" fill="none">
+  <path d="M10.8333 4.16683H17.5M10.8333 7.50016H15M10.8333 12.5002H17.5M10.8333 15.8335H15M2.5 4.16683C2.5 3.94582 2.5878 3.73385 2.74408 3.57757C2.90036 3.42129 3.11232 3.3335 3.33333 3.3335H6.66667C6.88768 3.3335 7.09964 3.42129 7.25592 3.57757C7.4122 3.73385 7.5 3.94582 7.5 4.16683V7.50016C7.5 7.72118 7.4122 7.93314 7.25592 8.08942C7.09964 8.2457 6.88768 8.3335 6.66667 8.3335H3.33333C3.11232 8.3335 2.90036 8.2457 2.74408 8.08942C2.5878 7.93314 2.5 7.72118 2.5 7.50016V4.16683ZM2.5 12.5002C2.5 12.2791 2.5878 12.0672 2.74408 11.9109C2.90036 11.7546 3.11232 11.6668 3.33333 11.6668H6.66667C6.88768 11.6668 7.09964 11.7546 7.25592 11.9109C7.4122 12.0672 7.5 12.2791 7.5 12.5002V15.8335C7.5 16.0545 7.4122 16.2665 7.25592 16.4228C7.09964 16.579 6.88768 16.6668 6.66667 16.6668H3.33333C3.11232 16.6668 2.90036 16.579 2.74408 16.4228C2.5878 16.2665 2.5 16.0545 2.5 15.8335V12.5002Z" stroke="black" stroke-linecap="round" stroke-linejoin="round"/>
+							</svg>
+						</div>	
+						<span class="nav-text">Geral</span>
+					</a>
+				</li>
+					<li>
+						<a class="has-arrow" href="javascript:void(0);" aria-expanded="false">
+							<div class="menu-icon">
+<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 20 20" fill="none">
+  <path d="M10.8333 4.16683H17.5M10.8333 7.50016H15M10.8333 12.5002H17.5M10.8333 15.8335H15M2.5 4.16683C2.5 3.94582 2.5878 3.73385 2.74408 3.57757C2.90036 3.42129 3.11232 3.3335 3.33333 3.3335H6.66667C6.88768 3.3335 7.09964 3.42129 7.25592 3.57757C7.4122 3.73385 7.5 3.94582 7.5 4.16683V7.50016C7.5 7.72118 7.4122 7.93314 7.25592 8.08942C7.09964 8.2457 6.88768 8.3335 6.66667 8.3335H3.33333C3.11232 8.3335 2.90036 8.2457 2.74408 8.08942C2.5878 7.93314 2.5 7.72118 2.5 7.50016V4.16683ZM2.5 12.5002C2.5 12.2791 2.5878 12.0672 2.74408 11.9109C2.90036 11.7546 3.11232 11.6668 3.33333 11.6668H6.66667C6.88768 11.6668 7.09964 11.7546 7.25592 11.9109C7.4122 12.0672 7.5 12.2791 7.5 12.5002V15.8335C7.5 16.0545 7.4122 16.2665 7.25592 16.4228C7.09964 16.579 6.88768 16.6668 6.66667 16.6668H3.33333C3.11232 16.6668 2.90036 16.579 2.74408 16.4228C2.5878 16.2665 2.5 16.0545 2.5 15.8335V12.5002Z" stroke="black" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
+							</div>
+							<span class="nav-text">Categorias</span>
+						</a>
+						<ul aria-expanded="false" class="mm-collapse left">
+							<li>
+								<a href="/recompensa/categoria">Recompensas</a>
+							</li>
+							<li>
+								<a href="/formacao/categoria">Formações</a>
+							</li>
+						</ul>
+					</li>
+					{% endif %}
+				</ul>
+			</div>
+		</div>
+		<!-- End - Sidebar -->
+		
+		<!-- Start - Header -->
+		<div class="header">
+			<div class="header-content">
+				<nav class="navbar navbar-expand">
+					<div class="collapse navbar-collapse justify-content-end">
+						<ul class="navbar-nav header-right">
+							<!-- Settings Icon -->
+							<li class="nav-item">
+								<a class="nav-link header-icon" href="javascript:void(0);" aria-label="Settings">
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none">
+  <path d="M10.325 4.317C10.751 2.561 13.249 2.561 13.675 4.317C13.7389 4.5808 13.8642 4.82578 14.0407 5.032C14.2172 5.23822 14.4399 5.39985 14.6907 5.50375C14.9414 5.60764 15.2132 5.65085 15.4838 5.62987C15.7544 5.60889 16.0162 5.5243 16.248 5.383C17.791 4.443 19.558 6.209 18.618 7.753C18.4769 7.98466 18.3924 8.24634 18.3715 8.51677C18.3506 8.78721 18.3938 9.05877 18.4975 9.30938C18.6013 9.55999 18.7627 9.78258 18.9687 9.95905C19.1747 10.1355 19.4194 10.2609 19.683 10.325C21.439 10.751 21.439 13.249 19.683 13.675C19.4192 13.7389 19.1742 13.8642 18.968 14.0407C18.7618 14.2172 18.6001 14.4399 18.4963 14.6907C18.3924 14.9414 18.3491 15.2132 18.3701 15.4838C18.3911 15.7544 18.4757 16.0162 18.617 16.248C19.557 17.791 17.791 19.558 16.247 18.618C16.0153 18.4769 15.7537 18.3924 15.4832 18.3715C15.2128 18.3506 14.9412 18.3938 14.6906 18.4975C14.44 18.6013 14.2174 18.7627 14.0409 18.9687C13.8645 19.1747 13.7391 19.4194 13.675 19.683C13.249 21.439 10.751 21.439 10.325 19.683C10.2611 19.4192 10.1358 19.1742 9.95929 18.968C9.7828 18.7618 9.56011 18.6001 9.30935 18.4963C9.05859 18.3924 8.78683 18.3491 8.51621 18.3701C8.24559 18.3911 7.98375 18.4757 7.752 18.617C6.209 19.557 4.442 17.791 5.382 16.247C5.5231 16.0153 5.60755 15.7537 5.62848 15.4832C5.64942 15.2128 5.60624 14.9412 5.50247 14.6906C5.3987 14.44 5.23726 14.2174 5.03127 14.0409C4.82529 13.8645 4.58056 13.7391 4.317 13.675C2.561 13.249 2.561 10.751 4.317 10.325C4.5808 10.2611 4.82578 10.1358 5.032 9.95929C5.23822 9.7828 5.39985 9.56011 5.50375 9.30935C5.60764 9.05859 5.65085 8.78683 5.62987 8.51621C5.60889 8.24559 5.5243 7.98375 5.383 7.752C4.443 6.209 6.209 4.442 7.753 5.382C8.753 5.99 10.049 5.452 10.325 4.317Z" stroke="white" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M9 12C9 12.7956 9.31607 13.5587 9.87868 14.1213C10.4413 14.6839 11.2044 15 12 15C12.7956 15 13.5587 14.6839 14.1213 14.1213C14.6839 13.5587 15 12.7956 15 12C15 11.2044 14.6839 10.4413 14.1213 9.87868C13.5587 9.31607 12.7956 9 12 9C11.2044 9 10.4413 9.31607 9.87868 9.87868C9.31607 10.4413 9 11.2044 9 12Z" stroke="white" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
+								</a>
+							</li>
+							
+							<!-- Notification Bell Icon -->
+							<li class="nav-item">
+								<a class="nav-link header-icon" href="javascript:void(0);" aria-label="Notifications">
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none">
+  <path d="M9 17V18C9 18.7956 9.31607 19.5587 9.87868 20.1213C10.4413 20.6839 11.2044 21 12 21C12.7956 21 13.5587 20.6839 14.1213 20.1213C14.6839 19.5587 15 18.7956 15 18V17M10 5C10 4.46957 10.2107 3.96086 10.5858 3.58579C10.9609 3.21071 11.4696 3 12 3C12.5304 3 13.0391 3.21071 13.4142 3.58579C13.7893 3.96086 14 4.46957 14 5C15.1484 5.54303 16.1274 6.38833 16.8321 7.4453C17.5367 8.50227 17.9404 9.73107 18 11V14C18.0753 14.6217 18.2954 15.2171 18.6428 15.7381C18.9902 16.2592 19.4551 16.6914 20 17H4C4.54494 16.6914 5.00981 16.2592 5.35719 15.7381C5.70457 15.2171 5.92474 14.6217 6 14V11C6.05956 9.73107 6.4633 8.50227 7.16795 7.4453C7.8726 6.38833 8.85159 5.54303 10 5Z" stroke="white" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
+								</a>
+							</li>
+							
+							<!-- Logout Button -->
+							<li class="nav-item">
+								<a class="nav-link header-logout-btn" href="/logout">
+									Logout
+								</a>
+							</li>
+							
+							<!-- Vertical Separator -->
+							<li class="nav-item header-separator">
+								<div class="header-separator-line"></div>
+							</li>
+							
+							<!-- User Profile -->
+							<li class="nav-item">
+								<div class="header-profile">
+									<div class="header-avatar">
+										<!-- Avatar placeholder - círculo cinza claro -->
+									</div>
+									<div class="header-user-info">
+										<div class="header-user-name">{{ usuario_nome ?: 'Usuário' }}</div>
+										<div class="header-user-email">{{ usuario_email ?: '' }}</div>
+									</div>
+								</div>
+							</li>
+						</ul>
+					</div>
+				</nav>
+			</div>
+		</div>
+		<!-- End - Header -->
+		
+		<!-- Start - Content Body -->
+		<div class="content-body">
+			<div class="container-fluid">
+				{% block content %}{% endblock %}
+			</div>
+		</div>
+		<!-- End - Content Body -->
+		
+		<!-- Start - Footer -->
+		<div class="footer">
+			<div class="copyright">
+				<p>Copyright © {{ "now"|date("Y") }} Carris. Todos os direitos reservados.</p>
+			</div>
+		</div>
+		<!-- End - Footer -->
+		
+	</div>
+	<!-- End - Main Wrapper -->
+
+	<!-- Start - Scripts -->
+	<script src="{{ asset('/assets/vendor/jquery/dist/jquery.min.js') }}"></script>
+	<script src="{{ asset('/assets/js/disable-unused.js') }}"></script>
+	<script src="{{ asset('/assets/js/path-fixer.js') }}"></script>
+	<script src="{{ asset('/assets/vendor/bootstrap/dist/js/bootstrap.bundle.min.js') }}"></script>
+	<script src="{{ asset('/assets/vendor/metismenu/dist/metisMenu.min.js') }}"></script>
+	<script src="{{ asset('/assets/vendor/bootstrap-select/dist/js/bootstrap-select.min.js') }}"></script>
+	<script src="{{ asset('/assets/vendor/moment/moment.min.js') }}"></script>
+	<script src="{{ asset('/assets/vendor/bootstrap-datepicker/js/bootstrap-datepicker.min.js') }}"></script>
+	<script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap-datepicker/1.6.4/js/bootstrap-datepicker.js"></script>
+	<script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap-datepicker/1.6.4/locales/bootstrap-datepicker.pt-BR.min.js"></script>
+	<script src="{{ asset('/assets/vendor/bootstrap-datetimepicker/js/bootstrap-datetimepicker.min.js') }}"></script>
+	<script src="{{ asset('/assets/vendor/datatables/js/jquery.dataTables.bundle.min.js') }}"></script>
+	<script src="{{ asset('/assets/vendor/apexcharts/dist/apexcharts.min.js') }}"></script>
+	<script src="{{ asset('/assets/vendor/lightgallery/js/lightgallery-all.min.js') }}"></script>
+	<script src="{{ asset('/assets/vendor/dropzone/dropzone.min.js') }}"></script>
+	<script src="{{ asset('/assets/vendor/@yaireo/tagify/dist/tagify.js') }}"></script>
+	<script src="{{ asset('/demo/assets/vendor/sweetalert2/dist/sweetalert2.min.js') }}"></script>
+	<!-- Wrapper para compatibilidade: converte 'icon' para 'type' (versão 7.x usa 'type', versões 8+ usam 'icon') -->
+	<script>
+		(function() {
+			'use strict';
+			
+			// Verificar se Swal está disponível
+			if (typeof Swal === 'undefined' || !Swal) {
+				console.warn('SweetAlert2 não encontrado');
+				return;
+			}
+			
+			// Salvar a função original
+			const originalSwalFire = Swal.fire;
+			
+			// Criar wrapper que converte 'icon' para 'type'
+			Swal.fire = function() {
+				// Pegar os argumentos
+				let args = Array.from(arguments);
+				
+				// Se o primeiro argumento for um objeto
+				if (args.length > 0 && typeof args[0] === 'object' && args[0] !== null) {
+					// Criar uma cópia do objeto para não modificar o original
+					const config = Object.assign({}, args[0]);
+					
+					// Se tiver 'icon' mas não tiver 'type', converter
+					if (config.hasOwnProperty('icon') && !config.hasOwnProperty('type')) {
+						config.type = config.icon;
+						delete config.icon;
+					}
+					
+					// Substituir o primeiro argumento
+					args[0] = config;
+				}
+				
+				// Chamar a função original com os argumentos modificados
+				return originalSwalFire.apply(this, args);
+			};
+			
+			// Manter outras propriedades e métodos do Swal.fire
+			Object.getOwnPropertyNames(originalSwalFire).forEach(function(name) {
+				if (name !== 'length' && name !== 'name' && name !== 'prototype') {
+					try {
+						Swal.fire[name] = originalSwalFire[name];
+					} catch (e) {
+						// Ignorar propriedades que não podem ser copiadas
+					}
+				}
+			});
+			
+			// Manter o prototype
+			Object.setPrototypeOf(Swal.fire, originalSwalFire);
+		})();
+	</script>
+	<script src="{{ asset('/assets/vendor/jqvmap/js/jquery.vmap.min.js') }}"></script>
+	<script src="{{ asset('/assets/vendor/jqvmap/js/jquery.vmap.world.js') }}"></script>
+	<script src="{{ asset('/assets/vendor/fullcalendar/js/main.min.js') }}"></script>
+	<script src="{{ asset('/assets/vendor/star-rating/jquery.star-rating-svg.js') }}"></script>
+	<script src="{{ asset('/assets/vendor/draggable/draggable.js') }}"></script>
+	<script src="https://cdn.jsdelivr.net/npm/sortablejs@latest/Sortable.min.js"></script>
+	<!-- Wrapper para compatibilidade: converte Sortable.default para Sortable -->
+	<script>
+		(function() {
+			'use strict';
+			
+			// Verificar se Sortable está disponível
+			if (typeof Sortable === 'undefined' || !Sortable) {
+				console.warn('Sortable.js não encontrado');
+				return;
+			}
+			
+			// Se Sortable.default não existir, criar compatibilidade
+			if (typeof Sortable.default === 'undefined') {
+				// Criar Sortable.default como alias para Sortable
+				Sortable.default = Sortable;
+			}
+		})();
+	</script>
+	<script src="{{ asset('/assets/vendor/jquery-nice-select/js/jquery.nice-select.min.js') }}"></script>
+	<script src="{{ asset('/assets/vendor/i18n/i18n.js') }}"></script>
+	<script src="{{ asset('/assets/js/custom.js') }}"></script>
+	<script src="{{ asset('/assets/js/deznav-init.js') }}"></script>
+	<script src="{{ asset('/assets/js/dashboard/dashboard.js') }}"></script>
+	<script src="{{ asset('/assets/js/dashboard/chat.js') }}"></script>
+	<script src="{{ asset('/assets/js/plugins-init/fullcalendar-init.js') }}"></script>
+	<script src="{{ asset('/assets/js/translator.js') }}"></script>
+	
+	<!-- Logo Carris - Controle de exibição com tamanhos diferentes -->
+	<script>
+		$(document).ready(function() {
+			// Função para controlar a exibição das logos
+			function toggleLogos() {
+				var isMinimized = $('.deznav').hasClass('mm-collapse') || 
+								   $('#main-wrapper').hasClass('menu-toggle') ||
+								   $('body').attr('data-sidebar-style') === 'mini';
+				
+				if (isMinimized) {
+					// Sidebar minimizada - mostra pequena, esconde grande
+					$('.brand-logo .logo-abbr').show();
+					$('.brand-logo .brand-title').hide();
+				} else {
+					// Sidebar expandida - esconde pequena, mostra grande
+					$('.brand-logo .logo-abbr').hide();
+					$('.brand-logo .brand-title').show();
+				}
+			}
+			
+			// Executar na inicialização
+			toggleLogos();
+			
+			// Executar quando o hamburger for clicado
+			$('.nav-control .hamburger').on('click', function() {
+				setTimeout(function() {
+					toggleLogos();
+				}, 200);
+			});
+			
+			// Executar quando a janela for redimensionada
+			$(window).on('resize', function() {
+				toggleLogos();
+			});
+			
+			// Observar mudanças no atributo data-sidebar-style
+			var observer = new MutationObserver(function(mutations) {
+				mutations.forEach(function(mutation) {
+					if (mutation.type === 'attributes' && mutation.attributeName === 'data-sidebar-style') {
+						setTimeout(function() {
+							toggleLogos();
+						}, 100);
+					}
+				});
+			});
+			
+			// Observar mudanças na classe menu-toggle
+			var wrapperObserver = new MutationObserver(function(mutations) {
+				mutations.forEach(function(mutation) {
+					if (mutation.type === 'attributes' && mutation.attributeName === 'class') {
+						setTimeout(function() {
+							toggleLogos();
+						}, 100);
+					}
+				});
+			});
+			
+			// Iniciar observadores
+			if ($('body').length) {
+				observer.observe($('body')[0], { attributes: true, attributeFilter: ['data-sidebar-style'] });
+			}
+			if ($('#main-wrapper').length) {
+				wrapperObserver.observe($('#main-wrapper')[0], { attributes: true, attributeFilter: ['class'] });
+			}
+		});
+	</script>
+	<!-- Chart.js for Reports -->
+	<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+	
+	<!-- End - Scripts -->
+
+</body>
+</html>

@@ -1,0 +1,149 @@
+# Permitir acesso público a todos os arquivos da pasta assets
+<IfModule mod_headers.c>
+    # Permitir CORS para todos os tipos de arquivos
+    Header always set Access-Control-Allow-Origin "*"
+    Header always set Access-Control-Allow-Methods "GET, OPTIONS"
+    Header always set Access-Control-Allow-Headers "Origin, X-Requested-With, Content-Type, Accept, Authorization"
+    
+    # Configurar CORS para imagens
+    <FilesMatch "\.(jpg|jpeg|png|gif|webp|svg|ico)$">
+        Header set Access-Control-Allow-Origin "*"
+        Header set Access-Control-Expose-Headers "Content-Length"
+    </FilesMatch>
+    
+    # Configurar CORS para vídeos
+    <FilesMatch "\.(mp4|webm|ogg|mov)$">
+        Header set Access-Control-Allow-Origin "*"
+        Header set Access-Control-Expose-Headers "Content-Length, Content-Range"
+        Header set Accept-Ranges "bytes"
+    </FilesMatch>
+    
+    # Configurar CORS para áudios
+    <FilesMatch "\.(mp3|wav|ogg|m4a)$">
+        Header set Access-Control-Allow-Origin "*"
+    </FilesMatch>
+    
+    <FilesMatch "\.(pdf)$">
+        Header set Content-Type "application/pdf"
+        Header set Access-Control-Allow-Origin "*"
+        Header set Content-Disposition "inline"
+    </FilesMatch>
+    
+    # Permitir CORS para fontes
+    <FilesMatch "\.(woff|woff2|ttf|otf|eot)$">
+        Header set Access-Control-Allow-Origin "*"
+        Header set Access-Control-Allow-Methods "GET, OPTIONS"
+    </FilesMatch>
+    
+    # Permitir CORS para CSS e JS
+    <FilesMatch "\.(css|js)$">
+        Header set Access-Control-Allow-Origin "*"
+    </FilesMatch>
+</IfModule>
+
+# Configurar tipos MIME
+<IfModule mod_mime.c>
+    # Imagens
+    AddType image/jpeg .jpg .jpeg
+    AddType image/png .png
+    AddType image/gif .gif
+    AddType image/webp .webp
+    AddType image/svg+xml .svg .svgz
+    AddType image/x-icon .ico
+    
+    # Vídeos
+    AddType video/mp4 .mp4
+    AddType video/webm .webm
+    AddType video/ogg .ogv
+    AddType video/quicktime .mov
+    AddType video/x-msvideo .avi
+    
+    # Áudios
+    AddType audio/mpeg .mp3
+    AddType audio/ogg .ogg
+    AddType audio/wav .wav
+    AddType audio/mp4 .m4a
+    
+    # Documentos
+    AddType application/pdf .pdf
+    
+    # Fontes
+    AddType font/woff .woff
+    AddType font/woff2 .woff2
+    AddType font/ttf .ttf
+    AddType font/otf .otf
+    AddType application/vnd.ms-fontobject .eot
+</IfModule>
+
+# Permitir acesso a todos os arquivos (sem restrições)
+<Files "*">
+    Require all granted
+</Files>
+
+# Não permitir listagem de diretório
+Options -Indexes
+
+# Permitir acesso a arquivos de imagem, vídeo e outros assets
+<FilesMatch "\.(jpg|jpeg|png|gif|webp|svg|ico|mp4|webm|ogg|mov|mp3|wav|pdf|css|js|woff|woff2|ttf|otf|eot)$">
+    Require all granted
+</FilesMatch>
+
+# Cache para assets estáticos
+<IfModule mod_expires.c>
+    ExpiresActive On
+    # Imagens - cache de 1 ano
+    ExpiresByType image/png "access plus 1 year"
+    ExpiresByType image/jpg "access plus 1 year"
+    ExpiresByType image/jpeg "access plus 1 year"
+    ExpiresByType image/gif "access plus 1 year"
+    ExpiresByType image/webp "access plus 1 year"
+    ExpiresByType image/svg+xml "access plus 1 year"
+    ExpiresByType image/x-icon "access plus 1 year"
+    
+    # Vídeos - cache de 1 mês
+    ExpiresByType video/mp4 "access plus 1 month"
+    ExpiresByType video/webm "access plus 1 month"
+    ExpiresByType video/ogg "access plus 1 month"
+    
+    # Áudios - cache de 1 mês
+    ExpiresByType audio/mpeg "access plus 1 month"
+    ExpiresByType audio/ogg "access plus 1 month"
+    
+    # CSS e JavaScript - cache de 1 ano
+    ExpiresByType text/css "access plus 1 year"
+    ExpiresByType application/javascript "access plus 1 year"
+    ExpiresByType text/javascript "access plus 1 year"
+    
+    # Fontes - cache de 1 ano
+    ExpiresByType font/woff "access plus 1 year"
+    ExpiresByType font/woff2 "access plus 1 year"
+    ExpiresByType font/ttf "access plus 1 year"
+    ExpiresByType font/otf "access plus 1 year"
+</IfModule>
+
+# Headers de cache
+<IfModule mod_headers.c>
+    # Cache para imagens
+    <FilesMatch "\.(jpg|jpeg|png|gif|webp|svg|ico)$">
+        Header set Cache-Control "public, max-age=31536000, immutable"
+    </FilesMatch>
+    
+    # Cache para vídeos
+    <FilesMatch "\.(mp4|webm|ogg|mov)$">
+        Header set Cache-Control "public, max-age=2592000"
+    </FilesMatch>
+    
+    # Cache para fontes
+    <FilesMatch "\.(woff|woff2|ttf|otf|eot)$">
+        Header set Cache-Control "public, max-age=31536000, immutable"
+    </FilesMatch>
+</IfModule>
+
+# Habilitar compressão (se disponível)
+<IfModule mod_deflate.c>
+    AddOutputFilterByType DEFLATE image/svg+xml
+    AddOutputFilterByType DEFLATE text/css
+    AddOutputFilterByType DEFLATE application/javascript
+    AddOutputFilterByType DEFLATE text/javascript
+</IfModule>
+

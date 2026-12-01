@@ -1,0 +1,26 @@
+{% extends "base.twig" %}
+
+{% block content %}
+<div class="row justify-content-center">
+	<div class="col-xl-6 col-lg-8">
+		<div class="card">
+			<div class="card-body text-center">
+				<div class="mb-4">
+					<svg xmlns="http://www.w3.org/2000/svg" width="80" height="80" viewBox="0 0 24 24" fill="none" stroke="#ff7979" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+						<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
+						<polyline points="16 17 21 12 16 7"></polyline>
+						<line x1="21" y1="12" x2="9" y2="12"></line>
+					</svg>
+				</div>
+				<h3 class="mb-3">Sair do Sistema</h3>
+				<p class="text-muted mb-4">Tem certeza que deseja sair do sistema Carris?</p>
+				<div class="d-flex justify-content-center gap-3">
+					<a href="/" class="btn btn-secondary">Cancelar</a>
+					<a href="/" class="btn btn-danger">Confirmar Logout</a>
+				</div>
+			</div>
+		</div>
+	</div>
+</div>
+{% endblock %}
+
