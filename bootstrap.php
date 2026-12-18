@@ -18,6 +18,16 @@ if (session_status() === PHP_SESSION_NONE) {
 require_once __DIR__ . '/config/env.php';
 $appDebug = filter_var((string) app_env('APP_DEBUG', '0'), FILTER_VALIDATE_BOOLEAN);
 
+// Em producao, falhar explicitamente se faltar configuracao obrigatoria.
+if (app_env('APP_ENV', 'production') === 'production') {
+    $obrigatorias = ['APP_URL', 'DB_HOST', 'DB_NAME', 'DB_USER', 'DB_PASSWORD', 'JWT_SECRET', 'REMEMBER_ME_SECRET'];
+    foreach ($obrigatorias as $chave) {
+        if ((string) app_env($chave, '') === '') {
+            throw new RuntimeException('Variavel de ambiente obrigatoria nao configurada: ' . $chave);
+        }
+    }
+}
+
 // Configuração do container
 $container = new Container([
     'settings' => [
@@ -36,7 +46,7 @@ ini_set('display_startup_errors', $appDebug ? '1' : '0');
 // Suprimir avisos de depreciação (E_DEPRECATED) do Slim Framework 3
 // que não é totalmente compatível com PHP 8.1+
 // Manter outros erros visíveis para debug
-error_reporting(E_ALL & ~E_DEPRECATED & ~E_STRICT);
+error_reporting(E_ALL & ~E_DEPRECATED);
 
 // Handler personalizado para filtrar avisos de depreciação do Slim
 $originalErrorHandler = set_error_handler(function ($errno, $errstr, $errfile, $errline) use (&$originalErrorHandler) {
@@ -296,4 +306,3 @@ $container['notFoundHandler'] = function ($container) {
 
 // Retornar a aplicação configurada
 return $app;
-

@@ -10,7 +10,8 @@ require_once __DIR__ . '/env.php';
 define('DB_HOST', (string) app_env('DB_HOST', ''));
 define('DB_NAME', (string) app_env('DB_NAME', ''));
 define('DB_USER', (string) app_env('DB_USER', ''));
-define('DB_PASS', (string) app_env('DB_PASS', ''));
+// Aceita DB_PASSWORD (nome documentado) e, por compatibilidade, DB_PASS.
+define('DB_PASS', (string) app_env('DB_PASSWORD', (string) app_env('DB_PASS', '')));
 define('DB_CHARSET', (string) app_env('DB_CHARSET', 'utf8mb4'));
 
 /**
@@ -48,4 +49,3 @@ function getDatabase(): PDO
     
     return $pdo;
 }
-

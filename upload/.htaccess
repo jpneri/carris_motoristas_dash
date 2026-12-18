@@ -1,0 +1,4 @@
+# Bloquear execucao de scripts nesta pasta (apenas ficheiros estaticos/upload)
+<FilesMatch "\.(php|phtml|phar|pl|py|cgi|sh)$">
+    Require all denied
+</FilesMatch>

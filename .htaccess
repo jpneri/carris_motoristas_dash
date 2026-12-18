@@ -1,23 +1,28 @@
+Options -Indexes
+DirectoryIndex index.php
 RewriteEngine On
 
-# Bloquear acesso HTTP a arquivos/diretórios sensíveis
-<FilesMatch "(?i)^(\.env.*|composer\.(json|lock)|.*\.(sql|log|bak|backup|ini))$">
+# --- Bloqueios de seguranca -------------------------------------------------
+<FilesMatch "(?i)^(\.env.*|composer\.(json|lock)|.*\.(sql|log|bak|backup|ini|sqlite|sqlite3))$">
     Require all denied
 </FilesMatch>
 RewriteRule (^|/)\.(env|git)(/|$) - [F,L]
-RewriteRule ^(config|vendor|sql|cron)(/|$) - [F,L]
+RewriteRule ^(config|vendor|sql|cron|tests|database)(/|$) - [F,L]
 
-# Permitir acesso direto a assets sem passar pelo index.php
-RewriteCond %{REQUEST_URI} ^/assets/
-RewriteRule ^(.*)$ - [L]
+# Impedir execucao de PHP em diretorios de uploads/estaticos
+RewriteRule ^(assets|upload)/.*\.(php|phtml|phar|pl|py|cgi|sh)$ - [F,L]
 
-# Redirecionar todas as requisições para index.php (exceto assets)
+# Permitir acesso direto a assets e uploads sem passar pelo index.php
+RewriteCond %{REQUEST_URI} ^/(assets|upload)/
+RewriteRule ^ - [L]
+
+# Redirecionar todas as requisicoes para index.php (exceto assets/uploads/ficheiros existentes)
 RewriteCond %{REQUEST_FILENAME} !-f
 RewriteCond %{REQUEST_FILENAME} !-d
-RewriteCond %{REQUEST_URI} !^/assets/
+RewriteCond %{REQUEST_URI} !^/(assets|upload)/
 RewriteRule ^(.*)$ index.php [QSA,L]
 
-# Configurações de segurança
+# Configuracoes de seguranca
 <Files "composer.json">
     Require all denied
 </Files>
@@ -26,15 +31,12 @@ RewriteRule ^(.*)$ index.php [QSA,L]
     Require all denied
 </Files>
 
-# Cache para assets estáticos
+# Cache para assets estaticos
 <IfModule mod_expires.c>
     ExpiresActive On
-    # CSS e JavaScript - cache de 1 ano (com versionamento via query string)
     ExpiresByType text/css "access plus 1 year"
     ExpiresByType application/javascript "access plus 1 year"
     ExpiresByType text/javascript "access plus 1 year"
-    
-    # Imagens - cache de 1 ano
     ExpiresByType image/png "access plus 1 year"
     ExpiresByType image/jpg "access plus 1 year"
     ExpiresByType image/jpeg "access plus 1 year"
@@ -42,14 +44,10 @@ RewriteRule ^(.*)$ index.php [QSA,L]
     ExpiresByType image/webp "access plus 1 year"
     ExpiresByType image/svg+xml "access plus 1 year"
     ExpiresByType image/x-icon "access plus 1 year"
-    
-    # Vídeos - cache de 1 mês
     ExpiresByType video/mp4 "access plus 1 month"
     ExpiresByType video/webm "access plus 1 month"
     ExpiresByType video/ogg "access plus 1 month"
     ExpiresByType video/quicktime "access plus 1 month"
-    
-    # Fontes - cache de 1 ano
     ExpiresByType font/woff "access plus 1 year"
     ExpiresByType font/woff2 "access plus 1 year"
     ExpiresByType application/font-woff "access plus 1 year"
@@ -59,35 +57,28 @@ RewriteRule ^(.*)$ index.php [QSA,L]
     ExpiresByType application/vnd.ms-fontobject "access plus 1 year"
 </IfModule>
 
-# Headers de cache adicionais
+# Headers de cache, CORS de midia e seguranca
 <IfModule mod_headers.c>
-    # Cache para CSS e JS com versionamento
+    Header always set X-Content-Type-Options "nosniff"
+    Header always set Referrer-Policy "strict-origin-when-cross-origin"
+
     <FilesMatch "\.(css|js)$">
         Header set Cache-Control "public, max-age=31536000, immutable"
-        # Permitir cache mesmo quando há query string (para versionamento)
         Header append Vary "Accept-Encoding"
     </FilesMatch>
-    
-    # Cache para imagens e CORS
     <FilesMatch "\.(jpg|jpeg|png|gif|webp|svg|ico)$">
         Header set Cache-Control "public, max-age=31536000, immutable"
         Header set Access-Control-Allow-Origin "*"
     </FilesMatch>
-    
-    # CORS para vídeos
     <FilesMatch "\.(mp4|webm|ogg|mov)$">
         Header set Access-Control-Allow-Origin "*"
         Header set Access-Control-Allow-Methods "GET, OPTIONS"
         Header set Accept-Ranges "bytes"
     </FilesMatch>
-    
-    # Cache para fontes
     <FilesMatch "\.(woff|woff2|ttf|otf|eot)$">
         Header set Cache-Control "public, max-age=31536000, immutable"
         Header set Access-Control-Allow-Origin "*"
     </FilesMatch>
-    
-    # Desabilitar cache para HTML
     <FilesMatch "\.(html|htm|php)$">
         Header set Cache-Control "no-cache, no-store, must-revalidate"
         Header set Pragma "no-cache"
@@ -95,3 +86,5 @@ RewriteRule ^(.*)$ index.php [QSA,L]
     </FilesMatch>
 </IfModule>
 
+# NOTA: o handler PHP (mod_php/PHP-FPM) deve ser configurado no vhost Apache da TML.
+# Este .htaccess nao contem AddHandler/SetHandler para ser compativel com FPM e mod_php.

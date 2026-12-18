@@ -13,13 +13,27 @@ composer.phar
 *.log
 *.csv
 
+# Uploads de runtime (conteudo enviado por utilizadores/admin; nao versionar)
+/upload/*
+!/upload/.gitkeep
+!/upload/.htaccess
+/assets/formacao/aula/*
+!/assets/formacao/aula/.gitkeep
+/assets/images/feedback/*
+!/assets/images/feedback/.gitkeep
+/assets/images/recompensas/*
+!/assets/images/recompensas/.gitkeep
+/assets/images/quiz/*
+!/assets/images/quiz/.gitkeep
+/assets/images/formacao/*
+!/assets/images/formacao/.gitkeep
+
 # Dumps de banco (migrations continuam versionadas)
 sql/*.sql
 !sql/migrations/
 
 # Deploy/infra local
 pull.sh
-.user.ini
 verificar_php.php
 test_feedback.php
 

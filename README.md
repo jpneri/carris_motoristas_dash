@@ -83,14 +83,86 @@ Toda a configuração vem de variáveis de ambiente. O arquivo `.env` fica apena
 
 ## Instalação
 
-1. Instalar dependências com o Composer.
-2. Criar o arquivo `.env` no servidor.
-3. Configurar o servidor web apontando para a raiz do projeto.
-4. Configurar os workers de cron, se utilizados.
+1. Instalar dependências:
+
+~~~bash
+composer install --no-dev --optimize-autoloader
+composer check-platform-reqs
+~~~
+
+2. Copiar .env.example para .env e preencher (nunca versionar o .env). Em produção (APP_ENV=production) a aplicação falha explicitamente se faltarem APP_URL, DB_*, JWT_SECRET ou REMEMBER_ME_SECRET.
+
+3. Criar a base de dados e importar o schema consolidado e o seed de referência entregues no pacote SQL (não versionados neste repositório público):
+
+~~~bash
+mysql -u <user> -p <db> < SQL/motoristas-schema.sql
+mysql -u <user> -p <db> < SQL/motoristas-seed.sql
+~~~
+
+4. Criar o primeiro administrador:
+
+~~~bash
+php scripts/create-admin.php --email=admin@exemplo.pt --nome="Administrador" --apelido="Geral" --password="<defina-uma-senha-forte>"
+~~~
+
+5. Criar as pastas de upload com escrita para o utilizador do PHP: upload/, assets/images/feedback/, assets/images/recompensas/, assets/images/quiz/, assets/images/formacao/, assets/formacao/aula/. O .htaccess existente bloqueia execução de PHP nesses diretórios.
+
+6. Configurar o Apache (AllowOverride All, mod_rewrite, mod_headers, mod_expires; PHP-FPM ou mod_php). O .htaccess não contém AddHandler/SetHandler de PHP; o handler é definido no vhost/pool. Para PHP-FPM, usar .user.ini ou o pool.
+
+7. Configurar SMTP e, quando aplicável, Firebase (FCM) e o service account fora do webroot.
 
 ## Base de dados
 
-Os scripts SQL e o schema **não são publicados** neste repositório. O banco deve ser criado e mantido no ambiente de destino.
+- 48 tabelas + 2 views (vw_administracao_lista, vw_aplicacao_lista), criadas com SQL SECURITY INVOKER e sem DEFINER.
+- Schema, seed e eventuais dados/uploads de produção são entregues fora do repositório público (pacote SQL / repositório privado / canal seguro).
+- Charset utf8mb4 / utf8mb4_unicode_ci; InnoDB; utilizador localhost com privilégios DML/DDL/CREATE VIEW.
+- Migrações em sql/migrations/ (para bases existentes).
+
+## Scripts
+
+| Script | Função |
+|---|---|
+| scripts/create-admin.php | Cria/atualiza administrador do painel (permissão super-admin por omissão) |
+| scripts/test-email.php | Envia e-mail de teste via SMTP configurado |
+| cron/processar_notificacoes.php | Worker principal do motor de notificações (a cada minuto) |
+| cron/expirar_conteudo.php | Avisos de expiração de conteúdo (diário 08:00) |
+| cron/lembrete_troca.php | Lembretes de troca (de hora a hora) |
+| cron/moedas_expirando.php | Saldos de moedas a expirar (diário 09:00) |
+| cron/conta_inativa.php | Contas aprovadas sem senha (diário 10:00) |
+
+## Cron
+
+Usar sempre o binário PHP 8.2 CLI explícito e o fuso Europe/Lisbon (ou ajustar as horas ao fuso do servidor). Garantir escrita em NOTIF_WORKER_LOCK e nos logs.
+
+~~~cron
+* * * * * /usr/bin/php8.2 /caminho/do/projeto/cron/processar_notificacoes.php >> /var/log/carris-motoristas/notif-worker.log 2>&1
+0 8 * * * /usr/bin/php8.2 /caminho/do/projeto/cron/expirar_conteudo.php >> /var/log/carris-motoristas/notif-cron.log 2>&1
+0 * * * * /usr/bin/php8.2 /caminho/do/projeto/cron/lembrete_troca.php >> /var/log/carris-motoristas/notif-cron.log 2>&1
+0 9 * * * /usr/bin/php8.2 /caminho/do/projeto/cron/moedas_expirando.php >> /var/log/carris-motoristas/notif-cron.log 2>&1
+0 10 * * * /usr/bin/php8.2 /caminho/do/projeto/cron/conta_inativa.php >> /var/log/carris-motoristas/notif-cron.log 2>&1
+~~~
+
+## E-mail, push e jogos
+
+- E-mail: PHPMailer SMTP; testar com php scripts/test-email.php <email>; configurar SPF/DKIM/DMARC na TML.
+- Push: FCM HTTP v1; definir FCM_ENABLED=1, FCM_PROJECT_ID e FCM_CREDENTIALS_PATH (service account fora do webroot). Sem Firebase configurado, o app funciona em modo sem push (inbox/API mantêm-se).
+- Deep links: NOTIF_DEEP_LINK_PREFIX=camposapp:// e NOTIF_CTA_BASE_URL=https://<host>.
+- Jogos: /jogos, /jogos/tetris, /jogos/cobra são servidos por esta aplicação (o app PPA abre-os em WebView via GAME_BASE_URL). O .htaccess permite /assets/ e /upload/ diretamente.
+
+## Documentação da API
+
+A rota /doc_api e a coleção Postman não são servidas nesta entrega (templates removidos do repositório público). O contrato da API está descrito nos controllers/routes e no relatório de entrega.
+
+## Testes de fumo
+
+~~~bash
+curl -sI https://<host>/login
+curl -sI https://<host>/jogos
+curl -s https://<host>/api/auth/me
+curl -sI https://<host>/.env
+php scripts/test-email.php <email>
+php cron/processar_notificacoes.php
+~~~
 
 ## Segurança
 
